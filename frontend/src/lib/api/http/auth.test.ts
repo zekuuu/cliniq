@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MockAuthError, RecoveryError } from '../../mock-db'
 import * as data from '../../data'
-import { bootstrapApiSession, forgetApiSession, keepAlive, lastIdleMinutes } from './auth'
+import {
+  bootstrapApiSession,
+  forgetApiSession,
+  keepAlive,
+  lastIdleMinutes,
+  sessionEndedNotice,
+} from './auth'
 
 type Call = { url: string; method: string; body: unknown }
 let calls: Call[]
-let replies: Array<{ status: number; body?: unknown }>
+let replies: Array<{ status: number; body?: unknown; headers?: Record<string, string> }>
 
 beforeEach(() => {
   calls = []
@@ -24,6 +30,7 @@ beforeEach(() => {
       const next = replies.shift() ?? { status: 204 }
       return new Response(next.status === 204 ? null : JSON.stringify(next.body), {
         status: next.status,
+        headers: next.headers,
       })
     }),
   )
@@ -98,6 +105,73 @@ describe('AUTH in API mode (S1)', () => {
     replies.push({ status: 401, body: { code: 'unauthenticated', message: 'x' } })
     await bootstrapApiSession()
     expect(data.getAuthenticatedUser()).toBeNull()
+    expect(sessionEndedNotice()).toBe(false)
+  })
+
+  it('keeps the session through a failed start-up call and tries again', async () => {
+    vi.useFakeTimers()
+    try {
+      // Status 0 makes the stub's Response throw, as fetch does when the server does not answer.
+      replies.push({ status: 500, body: {} }, { status: 0 })
+      replies.push({
+        status: 200,
+        body: {
+          data: {
+            user: staff,
+            mustChangePassword: false,
+            idleSignoutMinutes: 60,
+            idleSecondsLeft: 3600,
+          },
+        },
+      })
+      const restored = bootstrapApiSession()
+      await vi.runAllTimersAsync()
+      await restored
+      expect(calls.filter((call) => call.url === '/api/auth/me')).toHaveLength(3)
+      expect(data.getAuthenticatedUser()).toEqual(staff)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('waits out a 429 at start-up and restores the session instead of showing Login', async () => {
+    vi.useFakeTimers()
+    try {
+      const onWait = vi.fn()
+      replies.push({
+        status: 429,
+        body: { code: 'too_many_requests' },
+        headers: { 'Retry-After': '40' },
+      })
+      replies.push({
+        status: 200,
+        body: {
+          data: {
+            user: staff,
+            mustChangePassword: false,
+            idleSignoutMinutes: 60,
+            idleSecondsLeft: 3600,
+          },
+        },
+      })
+      const restored = bootstrapApiSession(onWait)
+      await vi.advanceTimersByTimeAsync(39_000)
+      expect(calls.filter((call) => call.url === '/api/auth/me')).toHaveLength(1)
+      await vi.advanceTimersByTimeAsync(1_000)
+      await restored
+      expect(onWait).toHaveBeenCalledWith(40)
+      expect(calls.filter((call) => call.url === '/api/auth/me')).toHaveLength(2)
+      expect(data.getAuthenticatedUser()).toEqual(staff)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says the session ended when start-up finds it ended for idleness', async () => {
+    replies.push({ status: 401, body: { code: 'session_idle', message: 'x' } })
+    await bootstrapApiSession()
+    expect(data.getAuthenticatedUser()).toBeNull()
+    expect(sessionEndedNotice()).toBe(true)
   })
 
   it('signs out with the idle reason, and a 401 still ends it here', async () => {

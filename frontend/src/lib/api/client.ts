@@ -41,8 +41,10 @@ export class ApiError extends Error {
   readonly requestId?: string
   readonly attemptsLeft?: number
   readonly lockedUntil?: string
+  /** Seconds the server asks to wait after a 429 (`Retry-After`). */
+  readonly retryAfter?: number
 
-  constructor(status: number, body: ApiErrorBody) {
+  constructor(status: number, body: ApiErrorBody, retryAfter?: number) {
     super(body.message || friendlyMessage(status, body.request_id))
     this.name = 'ApiError'
     this.status = status
@@ -52,6 +54,7 @@ export class ApiError extends Error {
     this.requestId = body.request_id
     this.attemptsLeft = body.attempts_left
     this.lockedUntil = body.locked_until
+    this.retryAfter = retryAfter
   }
 }
 
@@ -169,7 +172,11 @@ async function call<T>(
   } & ApiErrorBody
   if (response.ok) return { data: body.data as T, meta: body.meta }
 
-  const error = new ApiError(response.status, body)
+  const error = new ApiError(
+    response.status,
+    body,
+    Number(response.headers.get('Retry-After')) || undefined,
+  )
   if (response.status === 401 && SESSION_END_CODES.has(error.code) && !options.quiet401) {
     window.dispatchEvent(new CustomEvent(SESSION_ENDED_EVENT, { detail: error.code }))
   }

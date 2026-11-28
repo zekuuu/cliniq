@@ -23,7 +23,14 @@ document.addEventListener('focusin', (event) => {
 
 // API mode: restore the session from the server's cookie before the first screen (ADR-080). A
 // server that does not answer leaves nobody signed in; Login then says it cannot reach it.
-const ready = apiMode('AUTH') === 'api' ? bootstrapApiSession().catch(() => undefined) : null
+// Past the API limit (rapid refreshing), it waits and says so here; React replaces the line.
+const ready =
+  apiMode('AUTH') === 'api'
+    ? bootstrapApiSession((seconds) => {
+        document.getElementById('root')!.textContent =
+          `Too many requests at once. CLINIQ will open in about ${seconds} seconds.`
+      }).catch(() => undefined)
+    : null
 
 void Promise.resolve(ready).then(() =>
   createRoot(document.getElementById('root')!).render(

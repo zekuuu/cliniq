@@ -51,17 +51,34 @@ interface MeResponse {
   idleSecondsLeft: number
 }
 
-/** Start-up: restores the session from the server's cookie. A 401 means nobody is signed in. */
-export async function bootstrapApiSession(): Promise<void> {
-  try {
-    const me = await http.get<MeResponse>('/auth/me', { quiet401: true })
-    current = me.mustChangePassword ? null : me.user
-    idleMinutes = me.idleSignoutMinutes
-    pending = me.mustChangePassword ? me.user : null
-  } catch (error) {
-    if (!(error instanceof ApiError && error.status === 401)) throw error
-    current = null
-    pending = null
+/**
+ * Start-up: restores the session from the server's cookie. A 401 means nobody is signed in; when the
+ * server says it ended the session (idle, 7 days), Login says so. Any other failure (no answer, a
+ * 5xx) is tried twice more, so a blip during a refresh does not sign the person out. A 429 (rapid
+ * refreshing past the API limit) waits the server's `Retry-After`, at most a minute, and `onWait` is
+ * told how long, so the session is restored instead of showing Login.
+ */
+export async function bootstrapApiSession(onWait?: (seconds: number) => void): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const me = await http.get<MeResponse>('/auth/me', { quiet401: true })
+      current = me.mustChangePassword ? null : me.user
+      idleMinutes = me.idleSignoutMinutes
+      pending = me.mustChangePassword ? me.user : null
+      return
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        current = null
+        pending = null
+        if (error.code === 'session_idle' || error.code === 'session_expired') sessionEnded = true
+        return
+      }
+      if (attempt >= 2) throw error
+      const limited = error instanceof ApiError && error.status === 429
+      const wait = limited ? Math.min(error.retryAfter ?? 5, 60) * 1000 : 500 * 2 ** attempt
+      if (limited) onWait?.(wait / 1000)
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
   }
 }
 
