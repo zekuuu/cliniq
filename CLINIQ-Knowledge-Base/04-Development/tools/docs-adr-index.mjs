@@ -30,10 +30,16 @@ const rows = readdirSync(DIR)
     const text = readFileSync(join(DIR, file), 'utf8').replace(/\r/g, '')
     const [, num, title] = text.match(/^# ADR-(\d+):?\s*(.+)$/m) || [, file.slice(4, 7), file]
     const statusLine = (text.match(/^\*\*Status:\*\*\s*(.+)$/m) || [, ''])[1]
-    const status = (statusLine.match(/^(Accepted|Superseded|Replaced|Amended|Proposed|Rejected|Deprecated)[^.(;]*/i) || [statusLine.split(/[.(;]/)[0]])[0].trim()
+    // Also stops at a colon or a quotation, so a Status line quoting the request keeps only its verdict (ADR-096).
+    const status = (statusLine.match(/^(Accepted|Superseded|Replaced|Amended|Proposed|Rejected|Deprecated)[^.(;:"“]*/i) || [statusLine.split(/[.(;:"“]/)[0]])[0].trim()
     const date = shortDate((text.match(/^\*\*Date:\*\*\s*(.+)$/m) || [, ''])[1]) || shortDate(statusLine)
-    const consequences = (text.match(/^## Consequences\n([\s\S]*?)(?=^## |\s*$)/m) || [, ''])[1]
-    const docs = [...new Set([...consequences.matchAll(/([A-Za-z][\w-]+\.md)\b/g)].map((m) => m[1].replace('.md', '')))].slice(0, 3).join(', ')
+    // Up to the next heading or the end of the file (`\s*$` alone stopped at the first blank line).
+    const consequences = (text.match(/^## Consequences\n([\s\S]*?)(?=^## |(?![\s\S]))/m) || [, ''])[1]
+    // A Markdown file named in Consequences, or one of the five canonical documents named in words.
+    // Knowledge-base pages are capitalised; lowercase names are session logs, not changed documents.
+    const named = [...consequences.matchAll(/([A-Z][\w-]+\.md)\b/g)].map((m) => m[1].replace('.md', ''))
+    const canonical = [...consequences.matchAll(/Project Plan|Modules & Features|Frontend Context Brief|Frontend Design Reference|Related Systems Review/g)].map((m) => m[0])
+    const docs = [...new Set([...named, ...canonical])].slice(0, 3).join(', ')
     return `| [${+num}](${file}) | ${title.replace(/\|/g, '\\|')} | ${status.slice(0, 40)} | ${date} | ${effectFor(+num)} | ${docs || '—'} |`
   })
 

@@ -20,7 +20,16 @@ const SHEET = join(KB, '00-Project-Core', 'Facts-Sheet.md')
 
 const read = (p) => readFileSync(join(ROOT, p), 'utf8')
 const has = (p) => existsSync(join(ROOT, p))
-const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+// The full Vitest output passes the default 1 MB buffer, and execSync then throws ENOBUFS.
+const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 }).trim()
+// A suite with failures exits non-zero; cmd.exe has no `true` for `|| true`, so keep the output of a failed run.
+const shAll = (cmd, cwd) => {
+  try {
+    return sh(`${cmd} 2>&1`, cwd)
+  } catch (e) {
+    return `${e.stdout ?? ''}${e.stderr ?? ''}`
+  }
+}
 const count = (text, re) => (text.match(re) || []).length
 
 function walk(dir, keep, out = []) {
@@ -212,14 +221,16 @@ function setupNode() {
 async function runTests() {
   const out = {}
   try {
-    const fe = sh('npx vitest run 2>&1 || true', join(ROOT, 'frontend'))
+    const fe = shAll('npx vitest run', join(ROOT, 'frontend'))
     out.frontend = (fe.match(/Tests\s+(.+\(\d+\))/) || [, 'no summary line'])[1].replace(/\x1b\[[0-9;]*m/g, '')
   } catch (e) {
     out.frontend = `could not run (${e.message.split('\n')[0]})`
   }
   if (!BE_LOCAL) out.backend = `not run here: no backend code on this branch; run \`composer test\` on \`backend\``
   else try {
-    const be = sh('composer test 2>&1 || true', join(ROOT, 'backend')).replace(/\x1b\[[0-9;]*m/g, '')
+    // Pest empties the database it runs on: default to the scratch database, never cliniq_testing or cliniq_dev.
+    process.env.DB_DATABASE ||= 'cliniq_check_pest'
+    const be = shAll('composer test', join(ROOT, 'backend')).replace(/\x1b\[[0-9;]*m/g, '')
     out.backend = (be.match(/Tests:\s+(.+)/) || [, 'no summary line'])[1].trim()
   } catch (e) {
     out.backend = `could not run (${e.message.split('\n')[0]})`
@@ -227,7 +238,7 @@ async function runTests() {
   // Schema parity and constraint tests on a scratch database (reads the database settings itself).
   if (!BE_LOCAL) out.db = 'not run here: no backend code on this branch'
   else try {
-    const db = sh('php tools/db-checks.php 2>&1 || true', join(ROOT, 'backend'))
+    const db = shAll('php tools/db-checks.php', join(ROOT, 'backend'))
     const parity = ['tables', 'columns', 'indexes', 'checks', 'foreign keys'].map((k) => `${k} ${(db.match(new RegExp(`^${k}\\s+(\\w+ \\(\\d+\\))`, 'm')) || [, '?'])[1]}`).join(', ')
     const ct = db.match(/\|\s*NULL\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/)
     out.db = `${parity}; constraint tests ${ct ? `${ct[2]} of ${ct[1]} passed, ${ct[3]} failed` : '?'}; ${/ALL PASS/.test(db) ? 'ALL PASS' : 'NOT all pass'}`
