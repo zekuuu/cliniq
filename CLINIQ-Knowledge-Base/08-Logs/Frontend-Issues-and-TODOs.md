@@ -17,7 +17,7 @@
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 24 · DECIDE 2 · LATER 15 | Notes: NOTE 82 · VERIFY 29 | Done: 522 (all in Issues-Done-Archive.md) (recounted Friday, November 27, 2026 — 07:26 PHT: Visit and Incident list navigation issue resolved).
+Open: FIX 0 · AUDIT 0 · DOC 24 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 523 (all in Issues-Done-Archive.md) (recounted Saturday, November 28, 2026 — 19:08 PHT: the frontend deploy done).
 
 - [ ] **[DOC]** **Canonical toast visuals need ADR-096 review** (logged Thursday, November 26, 2026 — 22:43 PHT). The Frontend Context Brief and Frontend Design Reference should replace their white-toast description with light semantic fills and accent borders. The knowledge-base Design System and shared toast skill are updated. Session: [2026-11-26-authenticator-qr-and-toast-colors](Agent-Sessions/2026-11-26-authenticator-qr-and-toast-colors.md).
 
@@ -593,3 +593,7 @@ All entries in this section are resolved. They are in [Issues-Done-Archive.md](I
 ## Action menu canonical-document follow-up — Thursday, November 26, 2026 — 20:00 PHT
 
 - [ ] **[DOC]** **Update the canonical screen descriptions for ADR-095.** The canonical Frontend Context Brief still says the Staff List has a visible Import List button; Modules & Features still says the Student Profile has a Review letter link and a View letter action. Those remain reachable via the new menu or date-range link. Review the Frontend Design Reference for the same button-layout drift through /update-docs and /apply-docs. The groupmate-owned Project Plan and SRS were not changed; Project Plan figures 10 (Student list), 12 (Student profile header) and 27 (Inventory list) show the earlier button layout and need her decision on refreshing screenshots. Session: [action-menu session](Agent-Sessions/2026-11-26-action-menus.md).
+
+## Sign-outs and load errors at the defense — Saturday, November 28, 2026 — 17:23 PHT
+
+- **[NOTE]** **Screens still on the neutral load-error line** (logged Saturday, November 28, 2026 — 17:23 PHT). Only the Dashboard, the Calendar and 12 lists pass their error to ErrorState; detail and form screens show "Something went wrong while loading. Try again." Pass `error={loadError}` the same way when one is touched. Session: [2026-11-28-backend-signouts-load-errors-env-race](Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)

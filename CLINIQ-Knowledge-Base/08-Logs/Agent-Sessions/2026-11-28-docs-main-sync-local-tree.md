@@ -1,0 +1,17 @@
+Date/Day/Time: Saturday, November 28, 2026 — 19:21 PHT (system clock)
+Agent: Claude Code (Claude Opus 5.5)
+Task: /update-docs, based on the local working tree instead of `main`.
+Status: Completed (not committed)
+Prompt/Request: Zean ran `/update-docs`; when told it stops on uncommitted changes, Zean answered: "do it here now, even with uncommitted just base it with the local not remote".
+Files Modified: README.md; README_ORIGINAL.md; CLINIQ-Knowledge-Base/README.md; CLINIQ-Knowledge-Base/00-Project-Core/Start-Here-For-SRS-And-Project-Plan.md; CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md; CLINIQ-Knowledge-Base/04-Development/API-Contract.md; CLINIQ-Knowledge-Base/10-Project-Documents/WHAT-CHANGED.md; backend/README.md; frontend/README.md; frontend/src/hooks/README.md; frontend/src/components/README.md; 08-Logs/Main-Sync-2026-11-28/NOTES.md (new); Main-Sync-Log.md; Frontend-Changelog.md.
+Changes Made: "Last checked" and "Last synced" lines now name the local tree (`main` `960db50c` plus uncommitted changes). Backend test counts 262/261 → 264 (1,819 assertions) and the fixed Larastan failure. New text for the `.env` thread fix, the start-up session restore (retry, 429 wait), ErrorState's cause lines, `npm run prod` and the code-split build. API-Contract 429 row lists every limit and `Retry-After`. `scripts/` added to the folder tables. Start-Here digest "Changes since the last sync (Thursday, November 26, 2026 — 22:20 PHT)". Project documents: no changes (baseline checksums match; no Plan or SRS sentence contradicted).
+Reason: `docs:check` failed on six stale "Last checked" lines, and the docs did not yet describe the session-stability work.
+Testing Performed: `docs:facts`, `docs:check` (all pass), `docs:trace`, `docs:documents -- --check`; `docs:adrs` run and its output discarded. An independent read-only reviewer re-checked every changed claim; its two doc findings were fixed. No database or test suite run.
+Known Issues: the docs describe uncommitted code. The other four items were fixed in the follow-up below.
+Follow-up Saturday, November 28, 2026 — 19:44 PHT, Zean: "fix those need my call. then also modify the command if needed and apply to all agents that have it".
+- `setup-step.md`: creates `cliniq_dev` and loads the demo school there (step 15 A).
+- `docs-adr-index.mjs`: Status stops at a colon or quotation; Consequences read to the next heading; "Changed" names canonical documents written in words and skips session-log names. `ADR-Index.md` regenerated: ADR-096 fixed, 72 rows gained their "Changed" documents.
+- `COMMANDS.md`: "All scripts" table with every npm and composer script.
+- `docs-facts.mjs --tests`: Pest defaults to `cliniq_check_pest`; 256 MB output buffer; a failed suite's output is kept (cmd.exe has no `true`). Recorded at 19:36 PHT: frontend 1 failed, 1,309 passed (1,310; a rerun at 19:40 passed 1,310 of 1,310, so the failure was a load timeout), backend 265 passed (1,823 assertions), database parity and 259 of 259 constraint tests. READMEs and the digest now cite 265.
+- The `/update-docs` command updated in `~/.claude/skills/update-docs/SKILL.md`, `~/.agents/skills/update-docs/SKILL.md` (Codex links to it) and the synced copy under `~/.claude/skills/synced/`.
+Next Steps: Zean reviews, commits and merges `feat/session-stability`; then decide the items under "Needs your call" in [NOTES](../Main-Sync-2026-11-28/NOTES.md).
