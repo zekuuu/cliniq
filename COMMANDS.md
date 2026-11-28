@@ -1,6 +1,6 @@
 # CLINIQ Commands
 
-The commands worth remembering in this repository: the ones that delete or overwrite data, need a special setup, or are easy to get wrong. Everyday commands (`npm install`, `npm run dev`, lint, format, Git) are left out.
+The commands worth remembering in this repository: the ones that delete or overwrite data, need a special setup, or are easy to get wrong. Every `npm` and `composer` script is also listed once, with what it does, under [All scripts](#all-scripts) (added Saturday, November 28, 2026); `npm install` and Git are left out.
 
 Where to run them:
 - **Frontend** commands: from `frontend/`.
@@ -10,6 +10,7 @@ Where to run them:
 Databases:
 - `cliniq` is the development database. Treat it as real data.
 - `cliniq_testing` is for tests and the demo (load-test) school. It may be emptied at any time; reseed it with the demo seeder.
+- `cliniq_dev` is the database for a running demo on this machine (the 8081 vhost and `backend/.env`; added Saturday, November 28, 2026 — 17:23 PHT). Never point tests at it. To add new migrations, run `$env:DB_DATABASE="cliniq_dev"; php artisan migrate --env=testing --force; Remove-Item Env:DB_DATABASE` (the `Remove-Item` stops a later `composer test` in the same window from emptying it). To wipe and reseed it: `$env:DB_DATABASE="cliniq_dev"; php artisan migrate:fresh --seed --env=testing --force; Remove-Item Env:DB_DATABASE` (or `--seeder="App\Shared\Database\DemoSchoolSeeder"` in place of `--seed`). The seeders accept it since Saturday, November 28, 2026 — 18:57 PHT. Plain `migrate:fresh --seed` without `--env=testing` connects as `cliniq_app`, which cannot drop `audit_logs`, and fails at its first step. Create it once with `backend/storage/load/setup-cliniq_dev.cmd` (asks the MariaDB root password).
 - `cliniq_check_*` are scratch databases (Pest with `DB_DATABASE=cliniq_check_pest`, `db-checks.php`, trials of the demo seeder).
 
 ⚠ = deletes or overwrites data.
@@ -29,6 +30,7 @@ Databases:
 | `npm run docs:clear-markers` | root | Clear the reviewed change markers from the Project Plan and SRS section files |
 | `set DB_DATABASE=cliniq_check_pest` then `composer check` | backend | Pint + PHPStan + Pest on a scratch database |
 | `composer test` / `composer check` | backend | ⚠ Without the line above, empties `cliniq_testing` |
+| `npm run prod` (builds with `VITE_API_URL=/api`, clears `backend/public/assets/`, copies `frontend/dist/*` into `backend/public/`) | root | Deploy the built frontend for Apache (8081 or the clinic PC); keep `index.php` and `.htaccess` |
 | `php artisan migrate:fresh --seeder="App\Shared\Database\DemoSchoolSeeder" --env=testing --force` | backend | ⚠ Wipe `cliniq_testing` and seed the demo school (five years, to February 28, 2027) |
 | `php artisan migrate:fresh --seed --env=testing --force` | backend | ⚠ Wipe `cliniq_testing` with the migration account, then seed five linked fictional records per daily-use list |
 | `php artisan migrate:fresh` | backend | ⚠ Drop every table and migrate again |
@@ -47,6 +49,37 @@ Databases:
 | `node capture.mjs` | `screenshots/_capture/` | Retake all 34 screenshots |
 | `C:\xampp\mysql\bin\mysqldump.exe -u root -p cliniq > cliniq-backup.sql` | any | Export `cliniq` to SQL |
 | `C:\xampp\mysql\bin\mysql.exe -u root -p cliniq < cliniq-backup.sql` | any | ⚠ Import SQL into `cliniq` |
+
+
+## All scripts
+
+Every script in `package.json` (root), `frontend/package.json` and `backend/composer.json`. `npm run docs:check` does not check this list; `/update-docs` does.
+
+| Script | Folder | Runs | What it does |
+|---|---|---|---|
+| `npm run dev` | root | `cd frontend && npm run dev` | The frontend dev server, from the root |
+| `npm run prod` | root | `node scripts/prod.mjs` | Build the frontend with `VITE_API_URL=/api`, clear `backend/public/assets/`, copy `frontend/dist/` into `backend/public/` |
+| `npm run docs:facts` | root | `docs-facts.mjs` | Regenerate the Facts sheet (`-- --tests` also runs both suites and `db-checks.php`: ⚠ database) |
+| `npm run docs:check` | root | `docs-check.mjs` | Check numbers, links, Mermaid, "Last checked" dates, removed features, AGENTS = CLAUDE |
+| `npm run docs:trace` | root | `docs-trace.mjs` | Regenerate the traceability table in `Functional-Requirements.md` |
+| `npm run docs:diagrams` | root | `docs-diagrams.mjs` | Export the Mermaid diagrams (needs Chrome) |
+| `npm run docs:adrs` | root | `docs-adr-index.mjs` | Regenerate `ADR-Index.md` |
+| `npm run docs:documents` | root | `docs-documents-build.mjs` | Rebuild the combined Project Plan and SRS copies (`-- --check` verifies, `-- --diagrams` redraws figures) |
+| `npm run docs:clear-markers` | root | `docs-clear-markers.mjs` | Clear the reviewed change markers in the Project Plan and SRS section files |
+| `npm run dev` | frontend | `vite --host localhost --port 5173` | Dev server at `http://localhost:5173` |
+| `npm run build` | frontend | `tsc -b && vite build` | Type-check and build into `dist/` (for Apache use `npm run prod` from the root) |
+| `npm run preview` | frontend | `vite preview` | Serve the last build locally |
+| `npm run test` | frontend | `vitest run` | All Vitest tests once; run from `D:\` with a capital D |
+| `npm run test:watch` | frontend | `vitest` | Vitest in watch mode |
+| `npm run typecheck` | frontend | `tsc -b` | Type-check only |
+| `npm run lint` | frontend | `eslint .` | ESLint |
+| `npm run format` | frontend | `prettier --write .` | Format every file with Prettier |
+| `npm run format:check` | frontend | `prettier --check .` | Report files Prettier would change |
+| `composer test` | backend | `vendor/bin/pest` | ⚠ Every Pest test; empties the database it runs on (`set DB_DATABASE=cliniq_check_pest` first) |
+| `composer lint` | backend | `vendor/bin/pint --test` | Code style check (no changes) |
+| `composer analyse` | backend | `vendor/bin/phpstan analyse --memory-limit=1G` | Larastan static analysis |
+| `composer check` | backend | `lint`, `analyse`, `test` | All three; ⚠ same database warning as `composer test` |
+| `post-autoload-dump`, `pre-package-uninstall` | backend | Laravel's package hooks | Run by Composer itself; never called by hand |
 
 ---
 

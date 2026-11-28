@@ -174,19 +174,22 @@ Then run:
 ```sql
 CREATE DATABASE IF NOT EXISTS cliniq CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS cliniq_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS cliniq_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE USER 'cliniq_app'@'localhost' IDENTIFIED BY '<app password>';
 CREATE USER 'cliniq_migrate'@'localhost' IDENTIFIED BY '<migrate password>';
 
 GRANT ALL PRIVILEGES ON cliniq.* TO 'cliniq_migrate'@'localhost';
 GRANT ALL PRIVILEGES ON cliniq_testing.* TO 'cliniq_migrate'@'localhost';
+GRANT ALL PRIVILEGES ON cliniq_dev.* TO 'cliniq_migrate'@'localhost';
 GRANT ALL PRIVILEGES ON `cliniq\_check\_%`.* TO 'cliniq_migrate'@'localhost';
 FLUSH PRIVILEGES;
 exit
 ```
 
 - `cliniq` is the development database. Treat what is in it as real.
-- `cliniq_testing` holds the tests and the demo school. It may be wiped at any time.
+- `cliniq_testing` holds the tests. It may be wiped at any time.
+- `cliniq_dev` holds the demo school that the app shows (step 15). The tests never use it, so a test run cannot empty it.
 - `cliniq_check_*` are scratch databases the checks create and drop by themselves.
 
 `cliniq_app` gets its rights in step 14, after the tables exist.
@@ -274,13 +277,17 @@ DB_PASSWORD=<app password>
 
 Choose one. Both use only fictional people.
 
-**A. The demo school, in `cliniq_testing`** (900 students, 60 staff, this school year up to now; about 40 seconds):
+**A. The demo school, in `cliniq_dev`** (900 students, 60 staff, five school years up to February 28, 2027; about 5.5 minutes):
 
 ```bat
+set DB_DATABASE=cliniq_dev
 php artisan migrate:fresh --seeder="App\Shared\Database\DemoSchoolSeeder" --env=testing --force
+php tools/load/app-grants.php cliniq_dev > storage/load/grants-cliniq_dev.sql
+set DB_DATABASE=
+mysql -u root -p < storage/load/grants-cliniq_dev.sql
 ```
 
-This wipes `cliniq_testing` first. Run it again whenever you want the demo school to reach today. To use it in the app, set `DB_DATABASE=cliniq_testing` in `.env`.
+This wipes `cliniq_dev` first. `--env=testing` uses the migration account; `set DB_DATABASE=cliniq_dev` points it at `cliniq_dev` instead of `cliniq_testing`, and `set DB_DATABASE=` clears it again so a later `composer test` in the same window cannot empty `cliniq_dev`. The grants are needed once: they survive later reseeds. Run the `migrate:fresh` line again (with the two `set` lines) whenever you want fresh demo data. To use it in the app, set `DB_DATABASE=cliniq_dev` in `.env` (and in the Apache vhost, if you use one). For the small Simulation data instead, replace `--seeder=...` with `--seed`.
 
 Demo sign-ins:
 

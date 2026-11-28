@@ -49,7 +49,7 @@ Added Sunday, November 15, 2026 — 23:26 PHT for ADR-080. Two servers: the API 
 
 **The clinic-PC build.** Build the frontend with `VITE_API_MODE=api` and no `VITE_API_URL`: it then calls the relative `/api`, served beside it at `http://localhost` (see "Clinic PC only" below), with no CORS needed.
 
-**Small local Simulation data (ADR-092).** On a disposable `cliniq_testing`, `cliniq_load` or `cliniq_check_*` database only, `php artisan migrate:fresh --seed --env=testing --force` builds five linked fictional records per daily-use list and the three fictional development accounts. The testing environment selects `cliniq_migrate`; the default local environment selects `cliniq_app`, which cannot drop `audit_logs`. Verify both the database and account before running (see `COMMANDS.md`). `migrate:fresh` drops tables before the seeder's production/database guard can run, so never use this command on the clinic database. A second `php artisan db:seed --env=testing` skips a database that already has users or patient records.
+**Small local Simulation data (ADR-092).** On a disposable `cliniq_testing`, `cliniq_load`, `cliniq_dev` (since Saturday, November 28, 2026 — 18:57 PHT) or `cliniq_check_*` database only, `php artisan migrate:fresh --seed --env=testing --force` builds five linked fictional records per daily-use list and the three fictional development accounts. The testing environment selects `cliniq_migrate`; the default local environment selects `cliniq_app`, which cannot drop `audit_logs`. Verify both the database and account before running (see `COMMANDS.md`). `migrate:fresh` drops tables before the seeder's production/database guard can run, so never use this command on the clinic database. A second `php artisan db:seed --env=testing` skips a database that already has users or patient records.
 
 The small seed shows realistic fictional labels and varied cases across grades, visits, incidents, supplies, calendar events and reports. Its internal class and console output still say “Simulation.” Existing seeded rows are not rewritten by a code update; use a verified disposable database for a fresh seed.
 
@@ -164,6 +164,8 @@ Before editing `.env`, run `C:\xampp\php\php.exe artisan optimize:clear`, then e
 
 Never cache on a development machine. The load-test vhost's `SetEnv DB_DATABASE` would be ignored, and the cached `.env` points at `cliniq`.
 
+**Update Saturday, November 28, 2026 — 17:23 PHT:** the cause is now fixed in code on every machine: `Env::disablePutenv()` in `backend/bootstrap/app.php`. Apache's threads share one process environment, and `putenv` let one request's shutdown remove another request's `.env` values. Under 10 parallel requests, 29% failed before the fix and 0% after ([numbers](../08-Logs/Load-Test-Nov28/NOTES.md)). `optimize` is now a speed step only.
+
 **2. OPcache.** XAMPP's PHP 8.5 has OPcache built in, and it is on by default. In `C:\xampp\php\php.ini`, under `[opcache]`, set:
 
 ```ini
@@ -200,6 +202,19 @@ innodb_buffer_pool_size=256M
 Then restart MySQL from the XAMPP Control Panel. 256 MB holds the whole database with room to grow on a 4 GB PC. Check it with `SELECT @@innodb_buffer_pool_size/1048576;`.
 
 **5. PHP memory.** Keep `memory_limit=512M` in `php.ini`. The screens never read a whole list any more, but the Audit Log printout of every year still does (about 29 MB of answer for 100,000 entries).
+
+## Checklist so sign-outs and load errors do not come back
+
+Added Saturday, November 28, 2026 — 17:23 PHT, after the defense on Friday, November 27, 2026 ([session](../08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)). Check each line on the clinic PC and on any machine used for a demo.
+
+1. **One address, matching settings.** The page and the API come from the same origin: `http://localhost` on the clinic PC (ADR-079), or `http://localhost:8081` for the local Apache demo vhost. `SANCTUM_STATEFUL_DOMAINS` names that host and port (`localhost`, or `localhost:8081`); the 8081 vhost sets it with `SetEnv`. A page served from a different origin than the one listed is not stateful, and every call answers 401, which signs the person out.
+2. **The app's database is never a test database.** The clinic PC uses `cliniq`. A demo machine uses `cliniq_dev`, not `cliniq_testing`: `composer test`, `migrate:fresh` and the load builder empty `cliniq_testing`, which signs everyone out and removes the records being shown. Run Pest with `DB_DATABASE=cliniq_check_pest` (COMMANDS.md).
+3. **`backend/bootstrap/app.php` keeps `Env::disablePutenv()`.** Without it, Apache's threaded PHP gives random 500s and false sign-outs under parallel requests.
+4. **The frontend is the production build**, built with `$env:VITE_API_URL="/api"` (PowerShell; `frontend/.env` points at `:8000`) and copied into `backend/public`, so it calls `/api` on the same origin. `npm run dev` is about 9 times slower to paint (Load-Test-Nov25).
+5. **Apache, not `php artisan serve`.** The built-in server handles one request at a time.
+6. **The clinic-PC speed settings above** (`optimize` after each update, OPcache, compression, `innodb_buffer_pool_size`).
+7. **After a change of origin or cookie settings, clear the `localhost` cookies once** in the clinic browser. A stale `cliniq-session` or `XSRF-TOKEN` from another port or setup is sent with every call; cookies on `localhost` are shared by every port.
+8. **When a sign-out looks wrong,** check the audit log for "Signed out (idle)". Only the idle sign-out writes that entry; a 401 for any other reason writes nothing. Apache's `access.log` shows the status code of each call.
 
 ## Scheduler on Windows
 
