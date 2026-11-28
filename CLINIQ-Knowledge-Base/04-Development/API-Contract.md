@@ -122,7 +122,7 @@ This is D5 adjusted to the mock. Added by ADR-057: `invalid_credentials`, `accou
 | 422 | `validation_failed` | The request itself is wrong, whatever is stored | `CalendarEventValidationError`, `SportsReportValidationError`, and plain `Error` about a field's own value |
 | 423 | `account_locked` | Locked; adds `locked_until` | `MockAuthError('locked', lockedUntil)` |
 | 405 | `method_not_allowed` | Wrong method on a real route | None |
-| 429 | `too_many_requests` | Throttled | None |
+| 429 | `too_many_requests` | Throttled: sign-in 10 a minute per IP, password recovery 5 a minute per username, the keep-alive 60 a minute, a manual backup 6 a minute, the API 120 a minute per user (per IP before sign-in); adds the `Retry-After` header in seconds, which the start-up session restore waits out (Saturday, November 28, 2026) | None |
 | 410 | `bad_request` | An expired password-recovery reset, "This reset has expired. Start again with a new code." (backend B2, Saturday, November 14, 2026 — 19:09 PHT) | None |
 | 4xx | `bad_request` | Any other refusal by the framework, such as a body too large | None |
 | 500 | `server_error` | Anything else | None |
