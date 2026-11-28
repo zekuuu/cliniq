@@ -82,7 +82,7 @@ export function IncompleteRecordsQueuePage({
     load: fetchIncompletePage,
     minSearch: STUDENT_SEARCH_MIN_LENGTH,
   })
-  const { page: data, status, isRefetching, reload, sort } = list
+  const { page: data, status, isRefetching, error: loadError, reload, sort } = list
 
   // A record is resolved when Edit Student saves it complete; the data layer records who and when.
   const resolutionOf = (record: IncompleteRecord) =>
@@ -207,7 +207,12 @@ export function IncompleteRecordsQueuePage({
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load incomplete records." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load incomplete records."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   }

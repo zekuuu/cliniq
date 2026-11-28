@@ -112,14 +112,19 @@ export function FollowUpListPage() {
     defaultSort: { key: 'status', direction: 'descending' },
     load: fetchFollowUpPage,
   })
-  const { page: data, status, reload, sort } = list
+  const { page: data, status, error: loadError, reload, sort } = list
   // A top-level list shows Back only when a drill-through link opened it (the Dashboard).
   const back = <BackButton fallback={paths.dashboard} drillThroughOnly />
   if (status === 'error')
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load follow-ups." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load follow-ups."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   if (!data)

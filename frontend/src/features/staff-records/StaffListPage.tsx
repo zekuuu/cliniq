@@ -152,9 +152,14 @@ export function StaffListPage({ viewer = getMockSessionUser() }: { viewer?: Sess
     setPageSize(size)
     setPage(1)
   }
-  const { data, status, isRefetching, reload } = useAsyncData(
-    `staff-list|${search}|${type}|${includeArchived}`,
-    () => fetchStaffList({ search, type, includeArchived }),
+  const {
+    data,
+    status,
+    isRefetching,
+    error: loadError,
+    reload,
+  } = useAsyncData(`staff-list|${search}|${type}|${includeArchived}`, () =>
+    fetchStaffList({ search, type, includeArchived }),
   )
   // The button counts the open rows on the staff Incomplete Records page.
   const queue = useAsyncData('staff-incomplete-records', fetchStaffIncompleteRecords)
@@ -177,7 +182,12 @@ export function StaffListPage({ viewer = getMockSessionUser() }: { viewer?: Sess
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load staff records." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load staff records."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   }

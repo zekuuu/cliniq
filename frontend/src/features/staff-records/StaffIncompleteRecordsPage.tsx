@@ -71,10 +71,13 @@ export function StaffIncompleteRecordsPage({
 }: {
   viewer?: SessionUser
 }) {
-  const { data, status, isRefetching, reload } = useAsyncData(
-    'staff-incomplete-records',
-    fetchStaffIncompleteRecords,
-  )
+  const {
+    data,
+    status,
+    isRefetching,
+    error: loadError,
+    reload,
+  } = useAsyncData('staff-incomplete-records', fetchStaffIncompleteRecords)
   const [filter, setFilter] = useState<QueueFilter>('open')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<TableSortState<StaffQueueSortKey>>({
@@ -216,7 +219,12 @@ export function StaffIncompleteRecordsPage({
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load incomplete staff records." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load incomplete staff records."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   }

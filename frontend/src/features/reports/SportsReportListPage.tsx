@@ -37,6 +37,7 @@ export function SportsReportListPage({ viewer }: { viewer: SessionUser }) {
   const {
     data: reports,
     status,
+    error: loadError,
     reload,
   } = useAsyncData('sports-reports', () => fetchSportsReports(viewer))
   const [showArchived, setShowArchived] = useState(false)
@@ -98,7 +99,7 @@ export function SportsReportListPage({ viewer }: { viewer: SessionUser }) {
   )
   let body
   if (status === 'error')
-    body = <ErrorState title="Unable to load Sports Reports." onRetry={reload} />
+    body = <ErrorState title="Unable to load Sports Reports." error={loadError} onRetry={reload} />
   else if (!reports)
     body = (
       <>

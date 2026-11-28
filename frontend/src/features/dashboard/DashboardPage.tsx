@@ -85,7 +85,13 @@ export function DashboardPage({ viewer = getMockSessionUser() }: { viewer?: Sess
     return () => clearTimeout(timer)
   }, [switching, view])
 
-  const { data, status, isRefetching, reload } = useAsyncData(
+  const {
+    data,
+    status,
+    isRefetching,
+    error: loadError,
+    reload,
+  } = useAsyncData(
     // The preset is part of the key: the trend's bucket size depends on it, not only the dates.
     `${range.preset}|${range.from}|${range.to}|${demographicFilters.sex ?? ''}|${demographicFilters.gradeLevel ?? ''}`,
     () => fetchDashboardSummary({ range, ...demographicFilters }, viewer),
@@ -137,7 +143,13 @@ export function DashboardPage({ viewer = getMockSessionUser() }: { viewer?: Sess
     content: (d: DashboardSummary) => ReactNode,
   ) {
     if (status === 'error')
-      return <ErrorState title="Unable to load the clinic overview." onRetry={reload} />
+      return (
+        <ErrorState
+          title="Unable to load the clinic overview."
+          error={loadError}
+          onRetry={reload}
+        />
+      )
     if ((status === 'loading' && !data) || switching)
       return (
         <>

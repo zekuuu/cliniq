@@ -147,14 +147,25 @@ export function InventoryListPage() {
   const [pageSize, setPageSize] = usePageSize()
   const [paging, setPaging] = useState({ key, page: 1 })
   const page = paging.key === key ? paging.page : 1
-  const { data, status, isRefetching, reload } = useAsyncData(key, () => fetchInventory(filters))
+  const {
+    data,
+    status,
+    isRefetching,
+    error: loadError,
+    reload,
+  } = useAsyncData(key, () => fetchInventory(filters))
   // A top-level list shows Back only when a drill-through link opened it (the Dashboard).
   const back = <BackButton fallback={paths.dashboard} drillThroughOnly />
   if (status === 'error')
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load inventory." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load inventory."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   if (!data)

@@ -128,7 +128,7 @@ export function VisitLogListPage() {
     defaultSort: { key: 'dateTime', direction: 'descending' },
     load: fetchVisitLogPage,
   })
-  const { page: data, status, isRefetching, reload, sort } = list
+  const { page: data, status, isRefetching, error: loadError, reload, sort } = list
 
   function changeRange(next: DateRange) {
     setRange(next)
@@ -158,7 +158,12 @@ export function VisitLogListPage() {
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load visit log." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load visit log."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   }

@@ -945,9 +945,13 @@ export function VisitCalendar({
     setAnchor(initialAnchor)
   }
   const period = periodFor(view, anchor)
-  const { data, status, isRefetching, reload } = useAsyncData(`${period.from}|${period.to}`, () =>
-    fetchCalendarDays(period.from, period.to),
-  )
+  const {
+    data,
+    status,
+    isRefetching,
+    error: loadError,
+    reload,
+  } = useAsyncData(`${period.from}|${period.to}`, () => fetchCalendarDays(period.from, period.to))
 
   const holidayFeed = useAsyncData(`holidays|${period.from}|${period.to}`, () =>
     fetchHolidays(period.from, period.to),
@@ -1038,7 +1042,7 @@ export function VisitCalendar({
         </div>
 
         {status === 'error' ? (
-          <ErrorState title="Unable to load the calendar." onRetry={reload} />
+          <ErrorState title="Unable to load the calendar." error={loadError} onRetry={reload} />
         ) : status === 'loading' && !data ? (
           <>
             <p className="sr-only" role="status">

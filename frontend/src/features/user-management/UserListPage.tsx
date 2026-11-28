@@ -94,7 +94,7 @@ function UserListSkeleton() {
 }
 
 export function UserListPage({ viewer = getMockSessionUser() }: { viewer?: SessionUser }) {
-  const { data: users, status, reload } = useAsyncData('users', fetchUsers)
+  const { data: users, status, error: loadError, reload } = useAsyncData('users', fetchUsers)
   const [sort, setSort] = useState<TableSortState<UserSortKey>>({
     key: 'lastLogin',
     direction: 'descending',
@@ -126,7 +126,12 @@ export function UserListPage({ viewer = getMockSessionUser() }: { viewer?: Sessi
   if (status === 'error')
     return (
       <div className="mx-auto max-w-page-wide px-4 pt-10 pb-8 sm:px-8">
-        <ErrorState asPageTitle title="Unable to load user accounts." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load user accounts."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   if (!users)

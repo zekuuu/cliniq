@@ -291,7 +291,12 @@ function RecordsTable({
  * (`state.section`, Zean, November 8, 2026), past the school-year cards.
  */
 export function ArchivePage({ viewer }: { viewer: SessionUser }) {
-  const { data, status, reload } = useAsyncData(`archive|${viewer.role}`, () => getArchive(viewer))
+  const {
+    data,
+    status,
+    error: loadError,
+    reload,
+  } = useAsyncData(`archive|${viewer.role}`, () => getArchive(viewer))
   const [chosenYear, setChosenYear] = useState<string | null>(null)
   const section = (useLocation().state as { section?: 'students' | 'staff' } | null)?.section
   const [tab, setTab] = useState<ArchiveTab>(section ?? 'students')
@@ -319,7 +324,9 @@ export function ArchivePage({ viewer }: { viewer: SessionUser }) {
     </div>
   )
   if (status === 'error')
-    return shell(<ErrorState title="Unable to load the archive." onRetry={reload} />)
+    return shell(
+      <ErrorState title="Unable to load the archive." error={loadError} onRetry={reload} />,
+    )
   if (!data)
     return shell(
       <>

@@ -316,7 +316,7 @@ export function AuditLogPage({
     defaultSort: { key: 'timestamp', direction: 'descending' },
     load: fetchAuditLogPage,
   })
-  const { page: data, status, isRefetching, reload, sort } = list
+  const { page: data, status, isRefetching, error: loadError, reload, sort } = list
   const filters: AuditLogFilters = { ...selected, search: list.search }
   // The Print button prints every matching entry, not the page on screen. In API mode the Staff-only
   // server stream writes the complete A4 document in chunks and logs one print (ADR-044, ADR-093).
@@ -347,7 +347,12 @@ export function AuditLogPage({
   if (status === 'error')
     return (
       <div className="mx-auto max-w-page-wide px-4 pt-10 pb-8 sm:px-8">
-        <ErrorState asPageTitle title="Unable to load the audit log." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load the audit log."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   if (!data)

@@ -148,7 +148,7 @@ export function IncidentLogListPage({
     defaultSort: { key: 'time', direction: 'descending' },
     load: (request, signal) => fetchIncidentLogPage(request, viewer, signal),
   })
-  const { page: data, status, isRefetching, reload, sort } = list
+  const { page: data, status, isRefetching, error: loadError, reload, sort } = list
   function changeRange(next: DateRange) {
     setRange(next)
     clearDateParams()
@@ -166,7 +166,12 @@ export function IncidentLogListPage({
     return (
       <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
         {back}
-        <ErrorState asPageTitle title="Unable to load incident log." onRetry={reload} />
+        <ErrorState
+          asPageTitle
+          title="Unable to load incident log."
+          error={loadError}
+          onRetry={reload}
+        />
       </div>
     )
   if (!data)
