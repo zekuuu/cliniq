@@ -89,8 +89,7 @@ final class SimulationSeeder extends Seeder
     public function run(): void
     {
         $database = DB::getDatabaseName();
-        if (app()->isProduction() || getenv('APP_ENV') === 'production' ||
-            ! (in_array($database, ['cliniq_testing', 'cliniq_load'], true) || str_starts_with($database, 'cliniq_check_'))) {
+        if (DemoSchoolSeeder::refusal($database, app()->isProduction() || getenv('APP_ENV') === 'production') !== null) {
             throw new RuntimeException('Simulation may run only on a CLINIQ local test or scratch database.');
         }
         if (DB::table('students')->exists() || DB::table('personnel')->exists() || DB::table('users')->exists()) {

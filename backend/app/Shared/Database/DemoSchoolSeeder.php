@@ -26,12 +26,12 @@ use RuntimeException;
  * "last backup" and the Audit Log show dates that have not happened yet, so user-acceptance writes go
  * on a copy of the database.
  *
- * Refuses production, any database but cliniq_testing, cliniq_load and the cliniq_check_* scratch
- * databases, and a database that is not freshly migrated and empty. It never runs migrate:fresh itself.
+ * Refuses production, any database but cliniq_testing, cliniq_load, cliniq_dev (the demo copy the
+ * 8081 vhost serves) and the cliniq_check_* scratch databases, and a database that is not freshly migrated and empty. It never runs migrate:fresh itself.
  */
 final class DemoSchoolSeeder extends Seeder
 {
-    public const ALLOWED = ['cliniq_testing', 'cliniq_load'];
+    public const ALLOWED = ['cliniq_testing', 'cliniq_load', 'cliniq_dev'];
 
     /** The fixed end of the demo school: the last class day is Friday, February 26, 2027. */
     public const DEFAULT_UNTIL = '2027-02-28';

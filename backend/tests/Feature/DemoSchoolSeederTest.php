@@ -33,6 +33,7 @@ it('refuses production, cliniq and an unlisted database', function () {
         ->and(DemoSchoolSeeder::refusal('cliniq_other', false))->toContain('not one of')
         ->and(DemoSchoolSeeder::refusal('cliniq_check_demo', false))->toBeNull()
         ->and(DemoSchoolSeeder::refusal('cliniq_load', false))->toBeNull()
+        ->and(DemoSchoolSeeder::refusal('cliniq_dev', false))->toBeNull()
         ->and(DemoSchoolSeeder::refusal('cliniq_testing', false))->toBeNull();
 });
 
