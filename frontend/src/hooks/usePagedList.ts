@@ -31,6 +31,8 @@ export interface PagedList<P extends Page<unknown>, SortKey extends string> {
   /** A new page, search or sort is loading while the last page stays on screen. */
   isRefetching: boolean
   reload: () => void
+  /** The last failure, for ErrorState's reason line. */
+  error: unknown
   pageNumber: number
   setPage: (page: number) => void
   pageSize: PageSize
@@ -193,6 +195,7 @@ export function usePagedList<P extends Page<unknown>, Filters, SortKey extends s
   return {
     page: data,
     status,
+    error: query.error,
     isRefetching: Boolean(data) && (query.isPlaceholderData || query.isFetching),
     reload: () => void query.refetch(),
     pageNumber: data && !query.isPlaceholderData ? data.page : pageNumber,

@@ -18,12 +18,15 @@ export interface AsyncData<T> {
   status: AsyncStatus
   isRefetching: boolean
   reload: () => void
+  /** The last failure, for ErrorState's reason line. */
+  error: unknown
 }
 
 interface Settled<T> {
   requestKey: string
   data: T | undefined
   failed: boolean
+  error?: unknown
 }
 
 export function useAsyncData<T>(key: string, loader: () => Promise<T>): AsyncData<T> {
@@ -42,8 +45,8 @@ export function useAsyncData<T>(key: string, loader: () => Promise<T>): AsyncDat
       (data) => {
         if (!cancelled) setSettled({ requestKey, data, failed: false })
       },
-      () => {
-        if (!cancelled) setSettled({ requestKey, data: undefined, failed: true })
+      (error: unknown) => {
+        if (!cancelled) setSettled({ requestKey, data: undefined, failed: true, error })
       },
     )
     return () => {
@@ -64,5 +67,11 @@ export function useAsyncData<T>(key: string, loader: () => Promise<T>): AsyncDat
   if (isCurrent) status = settled.failed ? 'error' : 'success'
   else if (data !== undefined) status = 'success'
 
-  return { data, status, isRefetching: !isCurrent && data !== undefined, reload }
+  return {
+    data,
+    status,
+    isRefetching: !isCurrent && data !== undefined,
+    reload,
+    error: settled?.failed ? settled.error : undefined,
+  }
 }
