@@ -16,6 +16,13 @@ use App\Shared\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Env;
+
+// Apache on Windows runs PHP in threads that share one process environment. With putenv, one
+// request's shutdown removes the .env values another request is still reading, so that request
+// boots as `production` with no APP_KEY or database account and fails (a random 500 or 401).
+// $_SERVER and $_ENV are per request, so .env is kept there only.
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

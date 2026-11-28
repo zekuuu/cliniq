@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Env;
 
 it('holds the business numbers', function () {
     expect(config('cliniq.session_days'))->toBe(7)
@@ -11,6 +12,15 @@ it('holds the business numbers', function () {
         ->and(config('cliniq.idle_signout_minutes_staff'))->toBe(60)
         ->and(config('cliniq.idle_signout_minutes_admin'))->toBe(30)
         ->and(config('cliniq.lrn_length'))->toBe(12);
+});
+
+// Apache on Windows shares one process environment between request threads; with putenv one
+// request removed the .env values of another (random 500s and false 401 sign-outs, Nov 27, 2026).
+it('keeps .env out of the shared process environment', function () {
+    $putenv = Closure::bind(static fn (): bool => self::$putenv, null, Env::class)();
+
+    expect($putenv)->toBeFalse()
+        ->and(getenv('APP_KEY'))->toBeFalse();
 });
 
 it('runs in Philippine time and English', function () {
