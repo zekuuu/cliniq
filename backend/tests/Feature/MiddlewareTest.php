@@ -120,7 +120,9 @@ it('records "Signed out (idle)" with the user and action only', function () {
         ->withSession(['cliniq.last_request_at' => $start, 'cliniq.signed_in_at' => $start])
         ->getJson('/api/_t/session')->assertUnauthorized();
 
-    $event = app(AuditLogger::class)->events()[0];
+    $audit = app(AuditLogger::class);
+    assert($audit instanceof InMemoryAuditLogger);
+    $event = $audit->events()[0];
     expect($event->action)->toBe(AuditAction::Logout)
         ->and($event->actorId)->toBe('1')
         ->and($event->targetType)->toBeNull()
@@ -193,6 +195,20 @@ it('leaves the clock alone for a keep-alive within a minute of the last activity
         ->withSession(['cliniq.last_request_at' => $start, 'cliniq.signed_in_at' => $start])
         ->withHeader('Referer', spaOrigin())->postJson('/api/session/keepalive')
         ->assertOk()->assertExactJson(['data' => ['idleSecondsLeft' => 3570]]);
+});
+
+it('moves the clock for a keep-alive a minute or more after the last activity', function () {
+    $this->travelTo('2026-11-02 08:00:00');
+    $start = now()->getTimestamp();
+    $this->travel(60)->seconds();
+
+    $this->actingAs(FakeClinicUser::admin())
+        ->withSession(['cliniq.last_request_at' => $start, 'cliniq.signed_in_at' => $start])
+        ->withHeader('Referer', spaOrigin())->postJson('/api/session/keepalive')
+        ->assertOk()->assertExactJson(['data' => ['idleSecondsLeft' => 1800]]);
+
+    $this->travel(29)->minutes();
+    $this->getJson('/api/_t/session')->assertOk();
 });
 
 it('refuses the keep-alive once idle, and without a sign-in', function () {
