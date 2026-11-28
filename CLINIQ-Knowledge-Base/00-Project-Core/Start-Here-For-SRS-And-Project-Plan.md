@@ -1,6 +1,8 @@
 # Start Here for the SRS and Project Plan
 
-Last checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes and current Facts sheet.
+Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
+
+Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes and current Facts sheet.
 
 Earlier checked against the staging code on Thursday, November 26, 2026 — 22:20 PHT for the documentation sync at `9400024d` and the current working tree.
 
@@ -28,6 +30,7 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 | [`backend/`](../../backend) | The Laravel API: [`app/Modules`](../../backend/app/Modules), [`routes/api.php`](../../backend/routes/api.php), the 54 migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](../../backend/README.md)) |
 | [`backend/tools/load/`](../../backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](../../backend/tools/load/README.md), [COMMANDS.md](../../COMMANDS.md) |
 | [`screenshots/`](../../screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](../../screenshots/INDEX.md) |
+| `scripts/` | `prod.mjs`: builds the frontend for Apache and copies it into `backend/public` (added Saturday, November 28, 2026; not yet committed) | `npm run prod` ([COMMANDS.md](../../COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](../README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | this page, then the table [below](#srs-sections-and-what-to-read) |
 
 Inside `CLINIQ-Knowledge-Base/`:
@@ -48,6 +51,16 @@ Inside `CLINIQ-Knowledge-Base/`:
 | [`10-Project-Documents/`](../10-Project-Documents/) | Markdown Plan and SRS copies |
 
 The branches `backend`, `feat/connect-frontend` and `feat/build-backend` are kept for history only and hold nothing that `main` lacks; the old frontend-only `main`, on sample data with no backend, is the tag [`checkpoint-frontend-only-2026-11-18`](https://github.com/zekuuu/cliniq/tree/checkpoint-frontend-only-2026-11-18) (`f250ab6`).
+
+## Changes since the last sync (Thursday, November 26, 2026 — 22:20 PHT)
+
+For the Project Plan and SRS: `main` at `960db50c` (36 commits after the staging sync at `9400024d`, including the merge of `staging` into `main` at `60a9d17f`) plus the uncommitted changes on `feat/session-stability`, synced Saturday, November 28, 2026 — 19:14 PHT. Those changes are not committed or merged yet. The [Facts sheet](Facts-Sheet.md#numbers) supplies the current counts.
+
+- **Newest decision:** ADR-096 gives result toasts light semantic backgrounds (green for success, red for errors, amber for warnings, blue for information), amending ADR-083's white card.
+- **Numbers:** ADRs 95 → **96**; mock API functions 141 → **142**; frontend test files 157 → **160** (Facts sheet, "Frontend test files"); backend tests passing 262 → **265** (1,823 assertions; Facts sheet "Test runs", Saturday, November 28, 2026 — 19:36 PHT), with Larastan passing again. Routes (**139**), tables (**47**), migrations (**54**) and frontend routes (**47**) are unchanged.
+- **Feature impact:** the Visit Log shows each visit's excuse-letter state; unfinished Incident Log rows show only Complete Stage 2, and dates open their records. Browser activity now resets the idle clock even when a keep-alive call fails. On Apache, random server errors and false sign-outs under parallel requests are fixed (`.env` stays out of the shared process environment). A refresh that meets a server error or no answer retries the session check; one past the API limit (429) waits, then restores the session instead of showing Login. Load-error boxes on the Dashboard, the Activity Calendar and 12 lists name the cause.
+- **Development tooling:** the Simulation and demo-school seeders also accept `cliniq_dev`, the local demo copy; `npm run prod` builds the frontend for Apache; the production build splits large libraries into their own chunks.
+- **Project documents changed:** none this run; see [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md). No sentence of the Project Plan or SRS copies is contradicted by these changes.
 
 ## Changes since the last sync (Monday, November 23, 2026 — 18:28 PHT)
 

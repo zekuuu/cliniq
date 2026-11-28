@@ -1,6 +1,6 @@
 # frontend
 
-Last checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes, focused tests and typecheck.
+Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the start-up session restore, the load-error lines, `npm run prod` and the code-split build. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes, focused tests and typecheck.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT, including the Inventory Actions column; the earlier branch checks are recorded below.
 
@@ -36,7 +36,9 @@ npm run build      # type-check and production build
    - **Nothing set:** every module on the mock, as before.
 3. Put the values in `frontend/.env.local` (or the shell), with `VITE_API_URL=http://localhost:8000/api` for the two development servers.
 
-A development-only line at the bottom right shows each module's mode, and the console prints a table at start-up. Tests always run on the mock. A production build (`npm run build`) served beside the API on the clinic PC needs no setting: the API is at the relative `/api` (ADR-079); build it with `VITE_API_MODE=api`.
+A development-only line at the bottom right shows each module's mode, and the console prints a table at start-up. Tests always run on the mock. A production build served beside the API on the clinic PC calls the relative `/api` (ADR-079); build it with `VITE_API_MODE=api`. From the repo root, `npm run prod` builds with `VITE_API_URL=/api` (the mode still comes from `VITE_API_MODE` in the environment or `.env`) (so a development `VITE_API_URL` in `.env` does not end up in the build), clears `backend/public/assets/` and copies `dist/` into `backend/public/` (since Saturday, November 28, 2026). The build splits React, React Router, Chart.js and TanStack Query into their own chunks (`vite.config.ts`, `e10862d4`).
+
+At start-up in API mode, `bootstrapApiSession` (`src/lib/api/http/auth.ts`) restores the session from the cookie before the first screen. A 401 means nobody is signed in; an idle or expired session also shows "Your session has ended" on Login. A 5xx or no answer is tried twice more (after 0.5 s and 1 s). A 429, from refreshing past the API limit of 120 calls a minute, waits the server's `Retry-After` (at most 60 s) while the page says "Too many requests at once. CLINIQ will open in about N seconds." (since Saturday, November 28, 2026).
 
 Node.js 22.22.2 or a later 22.x, 24.15 or a later 24.x, or 26 or later. First-time Windows setup: [../setup-step.md](../setup-step.md). Sign-in accounts: [src/lib/mock-db/README.md](./src/lib/mock-db/README.md). Preview switches: [../URL-Parameters.md](../URL-Parameters.md).
 

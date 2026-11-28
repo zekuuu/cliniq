@@ -1,6 +1,6 @@
 # backend
 
-Last checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit Log letter-status contract and focused paging test.
+Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the seeders on `cliniq_dev` and the Pest run. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit Log letter-status contract and focused paging test.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
@@ -14,7 +14,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 
 ## Current state
 
-**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 139 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 262 passed (1,786 assertions) on Thursday, November 26, 2026 against `cliniq_check_pest` ([incident-timing session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-26-incident-event-timing.md)). Larastan has one pre-existing `cast.string` failure at `BackupService.php:171`, logged as a FIX in `Backend-Issues-and-TODOs.md`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
+**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 139 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 265 passed (1,823 assertions) on Saturday, November 28, 2026 — 19:36 PHT against `cliniq_check_pest` ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
 
 ## Modules and what each exposes
 
@@ -114,6 +114,8 @@ Nothing here is done in the frontend yet.
 ## Production notes
 
 The clinic PC only (ADR-079): run `php artisan optimize` after every update and set OPcache, compression and MariaDB's buffer pool as Environment Setup, "Speed and reliability settings for the clinic PC" (ADR-082) says; then `APP_ENV=production`, `APP_DEBUG=false`, a generated `APP_KEY` that is never committed, `APP_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost`, `SANCTUM_STATEFUL_DOMAINS=localhost`, `SESSION_DOMAIN` empty and `SESSION_SECURE_COOKIE=false` (plain HTTP on `localhost`; no HTTPS). Details: Environment Setup, "Clinic PC only".
+
+**`.env` stays out of the process environment.** `bootstrap/app.php` calls `Env::disablePutenv()`: Apache on Windows runs PHP in threads that share one process environment, and with `putenv` one request's shutdown removed `.env` values another request was still reading (random 500s and false sign-outs; fixed Saturday, November 28, 2026). `.env` and the vhost's `SetEnv` are read from `$_SERVER`/`$_ENV` per request; `ConfigurationTest` checks it.
 
 **Start-up check.** Outside the tests the app refuses to start when `SESSION_SECURE_COOKIE` does not match the scheme of `APP_URL` (true only for `https://`), or, outside `APP_ENV=local`, when `APP_DEBUG` is true or `DB_USERNAME` is `root` (`app/Shared/Support/ConfigurationCheck.php`). The idle sign-out minutes live in `system_settings` and are changed from the app; `CLINIQ_IDLE_SIGNOUT_MINUTES_STAFF` and `CLINIQ_IDLE_SIGNOUT_MINUTES_ADMIN` in `.env` are only the config defaults.
 
