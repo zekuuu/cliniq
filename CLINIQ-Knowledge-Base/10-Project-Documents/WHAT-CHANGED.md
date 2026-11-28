@@ -1,6 +1,16 @@
 # What changed
 
-Last updated: Thursday, November 26, 2026 — 22:20 PHT · `staging` 9400024d
+Last updated: Saturday, November 28, 2026 — 19:14 PHT · `main` 960db50c (plus uncommitted changes on `feat/session-stability`)
+
+## Saturday, November 28, 2026 — 19:14 PHT · main 960db50c
+
+### Project Plan
+
+No changes
+
+### SRS
+
+No changes
 
 ## Thursday, November 26, 2026 — 21:47 PHT · staging 9400024d
 
