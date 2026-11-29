@@ -1,0 +1,40 @@
+Date/Day/Time: Monday, November 30, 2026 — 06:05 PHT
+Agent: Claude Code (Opus 5.5)
+Task: Backup time and sign-out backup in Settings; GFS retention (ADR-099)
+Status: Completed
+Prompt/Request: Zean: "the backup time should also be customizable in settings right? and what else, add implicit requests that I might have forgotten". Proposed: the backup time in Settings, retention by days (sign-out backups pushed out history; 60 files was about two weeks), the stale-warning hours as a setting, and a sign-out backup switch. Zean chose the backup time, retention by days and the sign-out switch. For allowed times Zean chose "Any time"; for who edits, "Both Staff and Admin". Zean asked "What's the common practices in software develoing" for retention. The answer was GFS rotation and the 3-2-1 rule, and Zean chose GFS: 2 days all, 30 daily, 12 weekly, 12 monthly.
+Files Modified:
+- Backend: `app/Modules/BackupVerification/Database/Migrations/2026_11_30_060000_backup_time_and_retention_settings.php` (new), `Services/BackupRetention.php` (new), `Controllers/BackupSettingsController.php` (new), `Services/BackupSchedule.php`, `Services/BackupService.php`, `Services/SignOutBackup.php`, `app/Shared/Settings/SettingsService.php`, `routes/api.php`, `config/cliniq.php` (`nightly_backup_at` removed), `tests/Unit/BackupRetentionTest.php` (new), `tests/Feature/BackupScheduleTest.php`, `tests/Feature/HealthAndRoutesTest.php`, `tests/Feature/Audit/AccessAndRecordsTest.php`
+- Frontend: `features/settings/SettingsPage.tsx`, `features/backup/BackupStatusPage.tsx`, `features/backup/BackupLocationsPanel.tsx`, `lib/mock-db/api.ts`, `lib/mock-db/types.ts`, `lib/mock-db/mock-db.json`, `lib/mock-db/store.ts`, `lib/mock-db/integrity.ts`, `lib/mock-db/dashboard.test.ts`, `lib/api/http/auth.ts`, `lib/data/index.ts`, `features/idle-signout.test.tsx`, `features/backup/AccessAndBackup.test.tsx`
+- Docs: ADR-099 (new), ADR-098 (time now a setting), `ADR-Index.md`, `Decisions-Summary.md`, `API-Contract.md`, `Reference-Schema.sql`, `Module-Overview.md`, KB README and Start-Here (ADR and route counts), Facts sheet; logs
+Changes Made:
+- Settings, "Automatic backup" card, for Staff and Admin: Backup time (`Input type="time"`) and "Also back up at every sign-out". Save Backup Settings with the done state, a toast and Undo (ADR-089). The Admin's page intro now says "You can change the automatic backup."
+- `GET`/`PUT /api/settings/backup` (`{ time, signOutBackup }`): `time` must be HH:MM (00:00 to 23:59), and a bad one gets 422 "Enter a time such as 16:00.". It writes `backup_time` and `sign_out_backup` in `system_settings`, and audits "Updated backup time and sign-out backup" (`settings/backup`) without values.
+- `BackupSchedule` reads `backup_time` from the settings, so the next-backup line, the chip and catch-up follow it at once. `SignOutBackup::start` does nothing while `sign_out_backup` is false.
+- `BackupRetention::expired()` (GFS) replaces "the latest `backup_keep_last` (60)". It keeps every backup of the last 2 days, then the newest of each day for 30 days, of each week (ISO) for 12 weeks and of each month for 12 months. A file whose name has no date is never deleted. `locations` no longer returns `keepLast`; the Backup page states the rule and links "Change time" to Settings.
+- Migration: inserts `backup_time` 16:00 (string) and `sign_out_backup` true (bool), and deletes `backup_keep_last`. `down()` restores it. Run on `cliniq_dev` (`php artisan migrate --env=testing --force` with `DB_DATABASE=cliniq_dev`), because 8081 runs this working tree and its API reads `backup_time`.
+- Mock: config `backupTime` and `signOutBackup` replace `backupKeepLast`. Old saved mock states are upgraded in `store.ts`, and `integrity.ts` checks the new types.
+Reason: the time was fixed in code. Sign-out backups counted toward the 60 files kept, so history was about two weeks, not 60 days.
+Testing Performed:
+- Backend: `BackupRetentionTest` (15 months of daily and sign-out backups: what is kept and deleted at each tier, the undated file kept, under 75 files). Settings tests: defaults, 422 for 25:00, the Admin saves and is audited, `nextAt` follows 12:30. With the sign-out switch off, logout writes no backup. Backup tests 16 passed; PHPStan on the changed files clean.
+- Frontend: a new Settings test (the Admin changes the time and the switch, sees the toast, the change is audited, the backup status `nextAt` follows, and a bad time is refused). Settings, backup, Dashboard and mock-db tests: 272 passed. `tsc -b` and ESLint: clean.
+- Live on 8081 (this branch built into the scratchpad, `demo.principal`): Settings showed the card. Saving 07:30 showed "Backup settings saved" with Undo. The Backup page read "Next automatic backup: Nov 30, 2026 · 7:30 AM" with "Change time" and the GFS sentence. The time was restored to 16:00 with sign-out backup on and confirmed through the API. Screenshot checked.
+- Full suites: backend 272 passed after adding the two new routes to `HealthAndRoutesTest` (the documented route list) and `AccessAndRecordsTest` (the Admin's access matrix, ADR-099). Frontend `npx vitest run` 1323 passed (164 files). PHPStan on the whole backend: no errors. `npm run lint`: 0 errors, 3 warnings in other files. `docs:check`: only the 6 "Last checked" dates fail, as before.
+Known Issues: the groupmate-owned SRS NFR-05 still states the old retention (logged as DOC; not edited). The 8081 settings cache can take up to 60 seconds to show `backup_time` after a migration.
+Next Steps: canonical Modules & Features and Frontend Context Brief need ADR-099 (DOC). Review and commit are Zean's.
+
+Follow-up, Monday, November 30, 2026 — 06:27 PHT
+Prompt/Request: Zean asked "did you test everything", then how the automatic backup works and whether it needs Windows Task Scheduler, then "what's the clinic account", then "do it, then run the tests".
+Changes Made: Environment-Setup.md, "Scheduler on Windows", now defines `<clinic account>`: the Windows user the task runs as, not a CLINIQ login. It says what that account must reach, why it needs a password (`/RP *`), and three choices (the clinician's own account, recommended; a dedicated local account; `SYSTEM`) with their trade-offs. It also gives an example command and says that without the task there are no automatic backups and the "not running" warning shows; `php artisan schedule:work` is the development substitute. The frontend was deployed to 8081 with `npm run prod` (`index-EmBjkiLy.js`). Before that, 8081 served the older build, whose Backup page read "Keeps the latest  backups" without a number.
+Testing Performed:
+- Real scheduler: `backup_time` was set to 06:24 on `cliniq_dev` and `php artisan schedule:work` ran from 06:22 to 06:25. The 06:23 check made no backup, 06:24 made one (6 s; 815 to 816), and 06:25 made none. The time was restored to 16:00.
+- Real deletion: the real `BackupService::prune()` ran on 1,375 planted files in a temporary folder (3 a day for 15 months, plus one undated) and left 52. All of today's were kept, one from 2 days ago, the oldest was 2025-12-31, and the undated file was kept. The folder was removed afterwards.
+- Live on 8081 as `demo.nurse`, deployed build:
+  - The Dashboard chip read "Next backup 4:00 PM", then "Next backup 3:30 PM" after Settings saved 15:30.
+  - With "Also back up at every sign-out" off, signing out added no backup (816 stayed 816).
+  - With it on again, signing out added one (817, `ok`).
+  - The Backup page shows the next backup with "Change time" and the GFS sentence.
+  - Settings ended at 16:00 with the sign-out backup on.
+- Full suites: backend 272 passed. Frontend 1317 of 1323 passed while the scheduler ran beside it. The 6 failures were all 5000 ms timeouts in Visit and Staff screens, and those 5 files then passed on their own (48 of 48). `docs:check`: only the 6 "Last checked" dates fail, as before.
+Not tested: whether a console window flashes when Apache starts the background backup, and the clinic PC itself (port 80, `php artisan optimize`).
+

@@ -17,7 +17,11 @@
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 84 · VERIFY 29 | Done: 526 (all in Issues-Done-Archive.md) (recounted Monday, November 30, 2026 — 04:18 PHT: the out-of-date build note, ADR-097).
+Open: FIX 0 · AUDIT 0 · DOC 28 · DECIDE 2 · LATER 15 | Notes: NOTE 85 · VERIFY 30 | Done: 526 (all in Issues-Done-Archive.md) (recounted Monday, November 30, 2026 — 06:05 PHT: ADR-099 canonical review).
+
+- [ ] **[DOC]** **Canonical documents need ADR-099 (backup settings and GFS retention)** (logged Monday, November 30, 2026 — 06:05 PHT). Modules & Features Module 10 and the Frontend Context Brief (Settings, Backup) should describe the backup time and sign-out switch for both roles, and the GFS rotation. The groupmate-owned SRS NFR-05 (see `10-Project-Documents/WHAT-CHANGED.md` item 10) still says the latest backups are kept; group review only, do not edit it here. [session](Agent-Sessions/2026-11-30-backup-settings-and-retention.md).
+
+- [ ] **[DOC]** **Canonical backup descriptions need ADR-098 review** (logged Monday, November 30, 2026 — 05:25 PHT). Modules & Features Module 10 and the Frontend Context Brief (Backup Verification and Dashboard) should describe the catch-up of a missed 18:00 backup, the next-backup line and chip, the "Automatic backups are not running" warning and the per-drive warning. [session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md).
 
 - [ ] **[DOC]** **Canonical toast visuals need ADR-096 review** (logged Thursday, November 26, 2026 — 22:43 PHT). The Frontend Context Brief and Frontend Design Reference should replace their white-toast description with light semantic fills and accent borders. The knowledge-base Design System and shared toast skill are updated. Session: [2026-11-26-authenticator-qr-and-toast-colors](Agent-Sessions/2026-11-26-authenticator-qr-and-toast-colors.md).
 
@@ -36,7 +40,7 @@ Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 84 · VER
 **Why the rest stay open (triage of November 18, 2026):** the `DECIDE` and most `LATER` items wait on a person (the nurse, the school, the team, or Zean: the absent-nurse question, the Login photo, the help page, the Dashboard sections, the badge, print on other lists, QR, the referral age, the Chrome print check on the clinic PC); the printed reference number needs the backend; the `DOC` items are capstone writing for a separate prompt (privacy agreement, outage plan, defense documents and answers, testing evidence, question files, school facts, the comparison, the inventory study, the course stack documents, the SRS checks), team tasks (the consultation sheet, the Revision 2.8 review), or Zean's call (the UTC timestamps).
 
 - **AUDIT** (0): none. The final audit of the frontend clean-up, Part 3, superseded all ten.
-- **DOC** (24): Canonical review for ADR-096 toast fills; ADR-095 action-menu links and layouts; ADR-094 incident timing; ADR-093 Audit Log print; ADR-090 through ADR-092; feedback documents for ADR-089; emergency-contact verification in groupmate-owned SRS/Markdown copies; other open documentation requests below.
+- **DOC** (26): Canonical review for ADR-099 backup settings and retention; ADR-098 backup schedule; ADR-096 toast fills; ADR-095 action-menu links and layouts; ADR-094 incident timing; ADR-093 Audit Log print; ADR-090 through ADR-092; feedback documents for ADR-089; emergency-contact verification in groupmate-owned SRS/Markdown copies; other open documentation requests below.
 - **DECIDE** (2): Toasts and form reset (ADR-083); Open decisions, waiting on someone outside the dev team
 - **LATER** (15): Restore button on the Archive screen (ADR-085); Remove the temporary "Test toasts" panel; Server-side paging leftovers (the mock layer in the API build, the Incident Report whole list, detail prefetch, vendor chunks); Reported UI/UX follow-ups; Open FIX and styling DECIDE sweep; Dashboard view tabs (ADR-025); Purpose-built A4 printouts (ADR-026); Professor consultation and team meeting, October 16; System review fixes; Birthdate instead of the student's own number
 - **VERIFY** (boxed, 1): Frontend review round 2, Parts 2 and 3 (axe and Login done November 18; the keyboard walk and three print previews remain)
@@ -380,6 +384,12 @@ Left by the session that rebuilt every Print / Save as PDF as an A4 document at 
 ## Out-of-date build in the browser (ADR-097) — Monday, November 30, 2026 — 04:18 PHT
 
 - **[NOTE]** **"Failed to fetch dynamically imported module" after reopening the browser** (logged Monday, November 30, 2026 — 04:18 PHT). Brave restored a CLINIQ tab from its cache running a November 27 build that predates the reload handler; `npm run prod` had deleted that build's screen files. The app now reloads once and then shows "CLINIQ was updated. Reload to continue." The 8081 vhost's 404 and cache rules only work after Apache is restarted (it had run since November 28, 18:52), and `index.html` should be sent with `no-store`. Zean made both changes (Monday, November 30, 2026 - 04:24 PHT); `curl -I` confirmed `no-store` and the 404. [Session](Agent-Sessions/2026-11-30-out-of-date-build-recovery.md).
+
+## Automatic backup schedule (ADR-098) — Monday, November 30, 2026 — 05:25 PHT
+
+- **[VERIFY]** **`VisitLogListPage` "keeps the custom-range popover dismissable…" times out in full runs** (logged Monday, November 30, 2026 — 05:25 PHT). It timed out at 5000 ms in 3 of 4 full `npx vitest run` runs on November 30 (the other failures differed per run), and passed every time on its own (17/17). The changes that day did not touch the Visit Log. Likely load-related; not confirmed. [Session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md).
+
+- **[NOTE]** **The 8081 demo has no scheduler** (logged Monday, November 30, 2026 — 05:25 PHT). No Windows Task Scheduler task runs `schedule:run` on the development machine, so the Backup page and Dashboard there say "Automatic backups are not running" once a day has passed since a check. That is accurate. For a demo, run `php artisan schedule:work` in `backend/` (with `DB_DATABASE=cliniq_dev`), or create the task as Environment-Setup.md describes. [session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md).
 
 ## Format for new entries
 When you find or resolve something, add it here with a date and enough context that someone with zero memory of the conversation that created it can still act on it.

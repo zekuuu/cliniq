@@ -1,5 +1,13 @@
 # Changelog
 
+| Monday, November 30, 2026 — 06:05 PHT | ADR-099: Settings has an "Automatic backup" card for both roles: Backup time and "Also back up at every sign-out", with Save, Undo and audit. The Backup page links "Change time" and states the GFS retention. Mock config `backupTime` and `signOutBackup` replace `backupKeepLast`. 272 related tests passed; checked live on 8081 as the Admin. | [session](Agent-Sessions/2026-11-30-backup-settings-and-retention.md) |
+
+| Monday, November 30, 2026 — 05:37 PHT | The Dashboard's "Next backup" chip is shorter: "Next backup 4:00 PM" today, "tomorrow 4:00 PM", else "Dec 2, 4:00 PM" (was the full "Nov 30, 2026 · 6:00 PM"). The backup now runs at 16:00 (ADR-098). 80 backup and Dashboard tests passed. | [session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md) |
+
+| Monday, November 30, 2026 — 05:25 PHT | ADR-098: the Backup page shows "Next automatic backup: …" or "Automatic backups are not running…", and marks a drive with no successful backup in 48 hours. The Staff Dashboard adds a "Next backup …" chip and warning chips for a stopped scheduler or a lagging drive. Mock mode reports a running scheduler. 87 backup and Dashboard tests passed; checked live on 8081. | [session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md) |
+
+| Monday, November 30, 2026 — 04:34 PHT | Sign out shows its wait: the "Sign out of CLINIQ?" dialog stays open with a spinning "Signing out…" button and Cancel disabled until the server answers; it used to close at once and nothing changed for about 5 s. The wait itself comes from the sign-out backup under `mod_php` (Backend-Issues FIX). Tests 69 passed; Playwright check passed. | [session](Agent-Sessions/2026-11-30-sign-out-feedback.md) |
+
 | Monday, November 30, 2026 — 04:18 PHT | ADR-097: a tab on a deleted build (left open, or restored by Brave from its cache) no longer shows React Router's developer page. It reloads once, then shows "CLINIQ was updated. Reload to continue." (`RouteErrorPage`, `errorElement`), with no TypeError flash. The 8081 vhost's rules were never loaded (Apache not restarted since November 28); docs now say `no-store` for `index.html` and to restart Apache. Tests 1319 passed; Playwright rebuild check passed. | [session](Agent-Sessions/2026-11-30-out-of-date-build-recovery.md) |
 
 | Sunday, November 29, 2026 — 11:53 PHT | Adjust Stock opens on a batch that has stock (an expired one first, for disposal) instead of an empty expired batch, where every Remove failed. New `defaultAdjustBatch.ts` and test; inventory tests 43 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-inventory-attention-filter.md) |

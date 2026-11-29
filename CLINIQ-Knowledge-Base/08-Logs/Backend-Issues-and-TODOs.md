@@ -6,7 +6,7 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 5 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 29 (recounted Sunday, November 29, 2026 — 10:26 PHT: the Student List last-4 LRN search).
+Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 5 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 30 (recounted Monday, November 30, 2026 — 04:43 PHT: the slow sign-out fixed).
 
 **Open `FIX` items:** none.
 
@@ -115,6 +115,8 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 - [ ] **[DECIDE]** **The API accepts any emergency contact number format** (logged Saturday, November 28, 2026 — 22:10 PHT). The student and staff forms (`phone.ts`) and the staff import refuse a number that is not a Philippine mobile or landline number, but the student and staff save endpoints do not check the format (`StudentService.php`, `PersonnelService.php`). SRS DR-091 now says the forms and the staff import refuse it. Decide whether the API should refuse it too. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
 
 ## Done
+
+- [x] **[DONE]** **Sign-out waits for the backup under `mod_php`** (logged Monday, November 30, 2026 — 04:34 PHT). `POST /api/auth/logout` took 5.45 s on the 8081 Apache demo (login 0.29 s). `AuthController::logout` runs the sign-out backup (ADR-037, ADR-052) in `defer()`, which runs after the response only under PHP-FPM or FastCGI; XAMPP serves PHP as `mod_php`, so the response waits for the backup. The clinic PC uses the same XAMPP setup. The frontend now shows "Signing out…" during the wait. Options for Zean: start the backup as a separate background process, or move it to the nightly run only. [Session](Agent-Sessions/2026-11-30-sign-out-feedback.md). Resolved Monday, November 30, 2026 — 04:43 PHT: `SignOutBackup` starts `php artisan cliniq:backup --user= --role=` as its own process (`proc_open`, output to NUL, the request's database passed as `DB_DATABASE`), and falls back to `defer()` if it cannot start. Logout on 8081: 5.45 s to 0.24 s; the backup still ran (`ok`) and is credited to the account. [Session](Agent-Sessions/2026-11-30-sign-out-feedback.md).
 
 - [x] **[DONE]** **The Student List search ignored the shown last 4 digits of the LRN** (logged and resolved Sunday, November 29, 2026 — 10:26 PHT; found while scripting the demo video). ADR-087 says up to 4 typed digits also match the last 4 of the LRN, and names the Student List, but `StudentService::list` (`POST /api/students/query`) matched only the start of the LRN, so "0042" found nothing; the pickers and the top-bar search already used `Lrn::searchMatches`. Resolved Sunday, November 29, 2026 — 10:26 PHT: the list uses `Lrn::searchMatches` too. Evidence: a new `/api/students/query` assertion in `StudentRecordsTest.php` failed before and passes after; full Pest on `cliniq_check_pest` 265 passed; live on 8081 "0042" lists the two students whose LRN ends in 0042. Session: [2026-11-29-backend-student-list-lrn-last4](Agent-Sessions/2026-11-29-backend-student-list-lrn-last4.md)
 
