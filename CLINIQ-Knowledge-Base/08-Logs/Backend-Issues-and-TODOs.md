@@ -6,7 +6,7 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 2 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 28 (recounted Saturday, November 28, 2026 — 19:47 PHT: the move to `cliniq_dev` done).
+Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 5 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 28 (recounted Saturday, November 28, 2026 — 22:10 PHT: three decisions from the project documents audit).
 
 **Open `FIX` items:** none.
 
@@ -107,6 +107,12 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 
 - [ ] **[DECIDE]** **A failed keep-alive is silent and blocks the next one for 60 s** (logged Saturday, November 28, 2026 — 17:23 PHT). The browser resets its own idle clock on activity (the November 27 fix). So if keep-alives fail, the server can sign the person out without the "Still there?" warning. This is rare now that the `.env` race is fixed. Options: retry a failed keep-alive after a few seconds, or show the warning when two in a row fail. Either one changes the ADR-078 keep-alive design. Session: [2026-11-28-backend-signouts-load-errors-env-race](Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)
 - [ ] **[LATER]** **Re-run the four data sizes on a free `cliniq_testing`** (logged Saturday, November 28, 2026 — 17:23 PHT). Not re-run on November 28, because the app still used `cliniq_testing`. Compare against [Load-Test-Nov25](Load-Test-Nov25/NOTES.md) and [Load-Test-Nov28](Load-Test-Nov28/NOTES.md). Session: [2026-11-28-backend-signouts-load-errors-env-race](Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)
+
+## Project documents audit: code differs from its ADR — Saturday, November 28, 2026 — 21:47 PHT
+
+- [ ] **[DECIDE]** **Holiday warning narrower than ADR-020** (logged Saturday, November 28, 2026 — 21:47 PHT). ADR-020 asks for a warning when the last good holiday refresh is older than 45 days, or when next year's list is missing in December. The code syncs hourly from 7:00 to 18:00 when the last good sync is 30 or more days old (`routes/console.php`, `CalendarService.php`), never reads the `holiday_stale_days` setting, and the calendar warns only when the current year has no holidays or the holiday list cannot be loaded (`VisitCalendar.tsx`, corrected Saturday, November 28, 2026 — 22:10 PHT). Zean chose to describe the code in the SRS (DR-050). Decide whether to build ADR-020's two warnings or amend the ADR. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
+- [ ] **[DECIDE]** **Backup zip has no uploaded files, unlike ADR-052** (logged Saturday, November 28, 2026 — 21:47 PHT). ADR-052 says a backup holds the database dump, the uploaded files and a manifest; `BackupService.php` writes only `cliniq.sql` and `manifest.json`, because profile pictures are stored in the database. Zean chose to describe the code in the SRS (DR-081). Decide whether to amend ADR-052 (likely, since there are no uploaded files on disk). Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
+- [ ] **[DECIDE]** **The API accepts any emergency contact number format** (logged Saturday, November 28, 2026 — 22:10 PHT). The student and staff forms (`phone.ts`) and the staff import refuse a number that is not a Philippine mobile or landline number, but the student and staff save endpoints do not check the format (`StudentService.php`, `PersonnelService.php`). SRS DR-091 now says the forms and the staff import refuse it. Decide whether the API should refuse it too. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
 
 ## Done
 

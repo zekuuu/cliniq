@@ -23,7 +23,7 @@ Since: the last `Main-Sync-Log.md` row (Thursday, November 26, 2026 — 23:23 PH
 | `COMMANDS.md` | `npm run prod` row (Zean's edit), `cliniq_dev` lines (this session) | `package.json` `prod`; seeders accept `cliniq_dev` | Fine | already current |
 | `Environment-Setup.md`, `backend/tools/load/README.md` | `cliniq_dev`, `.env` fix | same | Fine | updated earlier this session |
 | `ADR-Index.md` | 96 rows, ADR-096 row with its "Changed" column | 96 ADRs | Kept as committed | `npm run docs:adrs` truncated ADR-096's Status at the quote mark and dropped its "Changed" cell, so the regenerated file was put back (tool bug, Needs your call) |
-| `10-Project-Documents/` | — | no Plan or SRS sentence contradicted (searched for toasts, counts, throttling, error wording, Visit Log and Incident Log detail, session and idle rules) | "No changes" block in `WHAT-CHANGED.md` | baseline checksums of both PDFs match |
+| `10-Project-Documents/` | — | no Plan or SRS sentence contradicted (searched for toasts, counts, throttling, error wording, Visit Log and Incident Log detail, session and idle rules) | "No changes" block in `WHAT-CHANGED.md` | baseline checksums of both PDFs match. **Correction Saturday, November 28, 2026 — 21:42 PHT:** this was a keyword search, not an audit; the full audit that followed made 77 edits ([Project-Docs-Audit-2026-11-28](../Project-Docs-Audit-2026-11-28/NOTES.md)) |
 | `AGENTS.md` / `CLAUDE.md` | identical; no folder list | — | Not changed | AGENTS.md lists no folders, so `scripts/` has no place there |
 
 ## Sweep (claims checked against the code)

@@ -17,7 +17,7 @@
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 24 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 523 (all in Issues-Done-Archive.md) (recounted Saturday, November 28, 2026 — 19:08 PHT: the frontend deploy done).
+Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 523 (all in Issues-Done-Archive.md) (recounted Saturday, November 28, 2026 — 21:47 PHT: two documentation items from the project documents audit).
 
 - [ ] **[DOC]** **Canonical toast visuals need ADR-096 review** (logged Thursday, November 26, 2026 — 22:43 PHT). The Frontend Context Brief and Frontend Design Reference should replace their white-toast description with light semantic fills and accent borders. The knowledge-base Design System and shared toast skill are updated. Session: [2026-11-26-authenticator-qr-and-toast-colors](Agent-Sessions/2026-11-26-authenticator-qr-and-toast-colors.md).
 
@@ -597,3 +597,8 @@ All entries in this section are resolved. They are in [Issues-Done-Archive.md](I
 ## Sign-outs and load errors at the defense — Saturday, November 28, 2026 — 17:23 PHT
 
 - **[NOTE]** **Screens still on the neutral load-error line** (logged Saturday, November 28, 2026 — 17:23 PHT). Only the Dashboard, the Calendar and 12 lists pass their error to ErrorState; detail and form screens show "Something went wrong while loading. Try again." Pass `error={loadError}` the same way when one is touched. Session: [2026-11-28-backend-signouts-load-errors-env-race](Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)
+
+## Project documents audit — Saturday, November 28, 2026 — 21:47 PHT
+
+- [ ] **[DOC]** **ERD overview exports still show 48 tables** (logged Saturday, November 28, 2026 — 21:47 PHT). `02-Architecture/Database/Diagrams/ERD-Overview.*` and the Lucidchart overview were drawn before ADR-088 dropped `emergency_contact_verifications`; the schema now has 47 tables (Facts sheet). Redraw the exports, then change "48 tables" in the Diagram index. The SRS copies quote no ERD caption, so they are unaffected. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
+- [ ] **[DOC]** **Canonical documents still describe the automatic import archive and restore** (logged Saturday, November 28, 2026 — 21:47 PHT). `09-References/Canonical-Documents/CLINIQ_Modules_and_Features.md`, `CLINIQ_Frontend_Context_Brief.md` and `CLINIQ_Project_Plan.md` say missing students are archived automatically and returning ones restored; Zean chose the built behaviour (only checked students are archived; an archived returning student stays archived). They need the group's approved update, like the other canonical-document items. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
