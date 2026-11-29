@@ -23,7 +23,12 @@ import { ForcePasswordChangePage } from '../features/auth/ForcePasswordChangePag
 
 /** Lazily loads a named page export as its own chunk. */
 function page<K extends string, P>(load: () => Promise<Record<K, ComponentType<P>>>, name: K) {
-  return lazy(async () => ({ default: (await load())[name] }))
+  return lazy(async () => {
+    const loaded = await load()
+    // Undefined when main.tsx is already reloading for an update (ADR-097): keep the skeleton
+    // until the reload lands instead of throwing a TypeError at the error page.
+    return loaded ? { default: loaded[name] } : new Promise<never>(() => {})
+  })
 }
 
 const DashboardPage = page(() => import('../features/dashboard/DashboardPage'), 'DashboardPage')

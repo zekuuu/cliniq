@@ -9,6 +9,7 @@ import { ToastPreview } from './components/ToastPreview'
 import { paths } from './routes/paths'
 import { ACCOUNT_CHANGED_EVENT } from './lib/accountEvents'
 import { DevDataMode } from './lib/api/DevDataMode'
+import { RouteErrorPage } from './routes/RouteErrorPage'
 import { PASSWORD_CHANGE_REQUIRED_EVENT, SESSION_ENDED_EVENT } from './lib/api/client'
 import {
   forgetApiSession,
@@ -103,6 +104,8 @@ function AppContent() {
 
 export default function App() {
   // A data router, so a dirty form can block leaving (ADR-021). The route table stays in `AppRoutes`.
-  const [router] = useState(() => createBrowserRouter([{ path: '*', element: <AppContent /> }]))
+  const [router] = useState(() =>
+    createBrowserRouter([{ path: '*', element: <AppContent />, errorElement: <RouteErrorPage /> }]),
+  )
   return <RouterProvider router={router} />
 }

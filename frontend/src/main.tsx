@@ -5,6 +5,7 @@ import App from './App.tsx'
 import { apiMode, logModes } from './lib/api/mode'
 import { bootstrapApiSession } from './lib/api/http/auth'
 import { preventLabelActivation } from './lib/labelActivation'
+import { reloadOnceForUpdate } from './lib/staleBuild'
 
 logModes()
 
@@ -21,16 +22,8 @@ document.addEventListener('focusin', (event) => {
   }
 })
 
-// A tab opened before an update asks for screen files the update removed. Reload to get the new
-// ones (the session cookie survives). At most once per 10 seconds, so a file that is really
-// missing shows the error instead of reloading forever.
-window.addEventListener('vite:preloadError', (event) => {
-  const key = 'cliniq-reloaded-for-update'
-  if (Date.now() - Number(sessionStorage.getItem(key)) < 10_000) return
-  sessionStorage.setItem(key, String(Date.now()))
-  event.preventDefault()
-  window.location.reload()
-})
+// A tab opened before an update asks for screen files the update removed: reload once (ADR-097).
+window.addEventListener('vite:preloadError', (event) => reloadOnceForUpdate(event))
 
 // API mode: restore the session from the server's cookie before the first screen (ADR-080). A
 // server that does not answer leaves nobody signed in; Login then says it cannot reach it.
