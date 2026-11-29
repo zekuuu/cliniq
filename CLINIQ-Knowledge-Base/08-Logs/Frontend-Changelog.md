@@ -1,5 +1,9 @@
 # Changelog
 
+| Sunday, November 29, 2026 — 11:53 PHT | Adjust Stock opens on a batch that has stock (an expired one first, for disposal) instead of an empty expired batch, where every Remove failed. New `defaultAdjustBatch.ts` and test; inventory tests 43 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-inventory-attention-filter.md) |
+
+| Sunday, November 29, 2026 — 11:29 PHT | Inventory: choosing "All stock" after "Has expired stock" now shows every item again; the Attention dropdown's value reflects the expired-stock flag, so the change fires. New test; inventory tests 40 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-inventory-attention-filter.md) |
+
 | Sunday, November 29, 2026 — 10:22 PHT | Undo now refreshes the screen on view: after Edit Student returned to the profile, Undo restored the record but the profile kept the edited value until a reload. `notify.undoable` sends `cliniq:undone` on success and `useAsyncData` reloads on it (covers Edit Staff and Visit Details too). New test; Vitest 1,311 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-undo-refresh-demo-video.md) |
 
 | Sunday, November 29, 2026 — 08:08 PHT | Settled how the clinic PC serves the built frontend (it was `LATER`): Environment-Setup.md's port 80 vhost now uses the tested 8081 rules (API to Laravel, missing `assets/` file 404, other addresses to `index.html`, `index.html` not cached, `AllowOverride None`) and names `npm run prod` as the build step. | [session](Agent-Sessions/2026-11-29-stale-chunk-reload-after-update.md) |
