@@ -170,7 +170,7 @@ export function computeFacts() {
     f.routesByModule = { 'Laravel/Sanctum': 1 }
     for (const m of routeCalls) f.routesByModule[owner[m[3]] || 'unknown'] = (f.routesByModule[owner[m[3]] || 'unknown'] || 0) + 1
   }
-  f.scheduledJobs = [...beRead('backend/routes/console.php').matchAll(/Schedule::command\('([^']+)'\)([^;]*);/g)].map((m) => `\`${m[1]}\` ${m[2].replace(/->withoutOverlapping\(\)/g, '').replace(/->dailyAt\('([^']+)'\)/, 'daily at $1').replace(/->hourly\(\)/, 'hourly').replace(/->between\('([^']+)', '([^']+)'\)/, ' from $1 to $2')}`)
+  f.scheduledJobs = [...beRead('backend/routes/console.php').matchAll(/Schedule::command\('([^']+)'\)([^;]*);/g)].map((m) => `\`${m[1]}\` ${m[2].replace(/->withoutOverlapping\(\)/g, '').replace(/->dailyAt\('([^']+)'\)/, 'daily at $1').replace(/->hourly\(\)/, 'hourly').replace(/->everyMinute\(\)/, 'every minute').replace(/->between\('([^']+)', '([^']+)'\)/, ' from $1 to $2')}`)
 
   // Tests and size
   const feSrc = FE.files('frontend/src')

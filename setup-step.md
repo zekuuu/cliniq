@@ -360,7 +360,7 @@ npm run test
 
 ## What else
 
-- **Scheduled jobs.** The nightly backup (18:00), missed follow-ups (00:15) and the holiday sync need the scheduler. While developing, run `php artisan schedule:work` in its own window. On the clinic PC, Windows Task Scheduler runs `php artisan schedule:run` every minute.
+- **Scheduled jobs.** The daily backup (16:00, caught up within a minute of the PC starting if missed, ADR-098), missed follow-ups (00:15) and the holiday sync need the scheduler. While developing, run `php artisan schedule:work` in its own window. On the clinic PC, Windows Task Scheduler runs `php artisan schedule:run` every minute.
 - **A backup location.** On the Backup page, add at least one location on a drive that leaves the room (for example a USB drive). Click **Back up now** once and check that a `.zip` file appears in `<drive>\.cliniq\backups\`.
 - **"Too many requests" while testing.** Run `php artisan cache:clear`.
 - **The clinic PC.** It is served by Apache at `http://localhost`, not by `php artisan serve`, and needs a few extra settings (`php artisan optimize`, OPcache, the MariaDB buffer size). See [Environment Setup](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md): "Serve `backend/public` from Apache", "Clinic PC only" and "Speed and reliability settings for the clinic PC".

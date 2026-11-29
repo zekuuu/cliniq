@@ -163,7 +163,7 @@ Rewritten Sunday, November 08, 2026 — 18:35 PHT for ADR-079, which reinforces 
 - one Staff account per person, including whoever covers for the nurse; no shared account;
 - backups kept away from the room (below).
 
-**Backups.** A backup stored only on the clinic PC's own disk is not enough: a theft, a fire or a failed disk takes the data and the backup together. At least one enabled backup location (ADR-052) must be a drive that is taken out of the room after the backup.
+**Backups.** A backup stored only on the clinic PC's own disk is not enough: a theft, a fire or a failed disk takes the data and the backup together. At least one enabled backup location (ADR-052) must be a drive that is taken out of the room after the backup. The backup at sign-out (ADR-037) runs as its own `php.exe artisan cliniq:backup` process, so signing out does not wait for it. It uses `C:\xampp\php\php.exe` (set `CLINIQ_PHP_PATH` if PHP is elsewhere) and runs inside the sign-out request if that file is missing (Monday, November 30, 2026 — 04:43 PHT).
 
 **If the school later joins the PC to the main school network.** That needs a new decision. What would change: a hostname for the PC; a Windows Firewall rule that allows only approved addresses; HTTPS with a local certificate; and the environment values above (`APP_URL`, the CORS origin, the Sanctum stateful domain, `SESSION_SECURE_COOKIE=true`). Apache's `Listen` and `Require` lines change with them. No code changes.
 
@@ -243,9 +243,19 @@ Laravel's scheduler needs one task that runs every minute. Create it once the ba
 schtasks /Create /TN "CLINIQ Scheduler" /SC MINUTE /MO 1 /RU <clinic account> /RP * /TR "\"C:\xampp\php\php.exe\" \"C:\CLINIQ\backend\artisan\" schedule:run"
 ```
 
+**`<clinic account>`** (defined Monday, November 30, 2026 — 06:21 PHT) is the Windows user account the task runs as, not a CLINIQ login. It must be able to write to every backup location (including the external drive), write to `C:\CLINIQ\backend\storage` (logs, cache, the scheduler heartbeat of ADR-098), and run `C:\xampp\php\php.exe`. It needs a password: `/RP *` asks for it once and Task Scheduler stores it, so the task runs while nobody is signed in to Windows. Windows will not store a blank password for this. The choices:
+
+| Account | Good | Watch out |
+|---|---|---|
+| The Windows account the clinician signs in with (recommended) | Already reaches the drives and folders; nothing to set up | When its password changes, re-enter it in the task (Task Scheduler → CLINIQ Scheduler → Properties) or the task stops running |
+| A dedicated local account such as `cliniq`, not an administrator | Separate from any person | Give it write access to the CLINIQ folder and each backup folder |
+| `SYSTEM` (`/RU SYSTEM`, without `/RP`) | No password to keep | Full rights on the computer, more than a backup needs; cannot reach network drives |
+
+For example, with the clinician's Windows account named `Clinic`: `schtasks /Create /TN "CLINIQ Scheduler" /SC MINUTE /MO 1 /RU Clinic /RP * /TR "\"C:\xampp\php\php.exe\" \"C:\CLINIQ\backend\artisan\" schedule:run"`. Without the task, automatic backups and the daily jobs do not run, and the Backup page and Dashboard say "Automatic backups are not running" (ADR-098). On a development machine, `php artisan schedule:work` in `backend/` does the same while its window stays open.
+
 It will carry the holiday sync (ADR-020) and the backup status (ADR-039, ADR-052). The Foundation adds no scheduled job, so the task is not needed until those phases. A computer that is off misses the minute; each job must therefore catch up on its next run rather than assume it ran.
 
-*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old).
+*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00; since Monday, November 30, 2026 — 05:25 PHT, ADR-098, `cliniq:backup --if-due` every minute, which backs up once after 16:00 (moved from 18:00, school closes at 5 PM) and catches up a missed 16:00 within a minute of the PC starting; each check is the heartbeat behind the "Automatic backups are not running" warning) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old).
 
 ## Authenticator recovery: the encryption key and the Administrator's break-glass
 

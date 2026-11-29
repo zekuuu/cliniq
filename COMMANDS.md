@@ -172,7 +172,7 @@ Creates the first Admin/Principal account (ADR-079). Prints a generated **one-ti
 Break-glass reset for a locked-out Administrator. Asks for the username and a temporary password at the console (never on the command line). Record each use on paper with the Principal.
 
 ### `php artisan cliniq:backup`
-Backs up to every enabled location now (ADR-037). The scheduler also runs it daily at 18:00.
+Backs up to every enabled location now (ADR-037). The scheduler also runs it daily at 16:00, and within a minute of the PC starting if 16:00 was missed (ADR-098).
 
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.

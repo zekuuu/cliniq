@@ -76,7 +76,7 @@ The mock has no pagination: it returns whole lists and the screens page them. Li
 | `POST /api/students/query` | with `page` in the body | as before | `name`, `number`, `grade`, `status` | |
 | `GET /api/students/incomplete` | with `page` | name, LRN digits, grade | `-imported`, `student`, `grade`, `missing`, `status` | Filter `status` (`open`, the default; `resolved`; `all`). `meta.counts: { open, resolved }` counts the whole queue. `perPage=1&status=open` gives the Student List's count. |
 | `GET /api/visits`, `GET /api/incidents` | with `page` (Q19) | none | newest first | `GET /api/visits` with `page` now reads one page in SQL. |
-| `GET /api/backups/status?summary=1` | not a list | — | — | Only `latest` and `needsVerification`, for the sidebar and the Dashboard (the full answer carries every daily run, about 106 KB after five years). |
+| `GET /api/backups/status?summary=1` | not a list | — | — | Only `latest`, `needsVerification` and `schedule` (ADR-098), for the sidebar and the Dashboard (the full answer carries every daily run, about 106 KB after five years). |
 
 ### Display privacy
 
@@ -270,6 +270,12 @@ The three recovery routes are unauthenticated. They sit behind the CSRF cookie o
 - PUT requires both whole-day values: upcoming follow-ups 1–30; supply expiry warning 1–180. Invalid values return 422; Admin writes return 403.
 - The existing `upcoming_follow_up_days` and `expiry_warning_days` rows in `system_settings` are updated. The settings cache is cleared. An update audit entry names only changed fields, with `target_label` `settings/operational`; values are omitted.
 - Mock/API names: `getOperationalSettings`, `saveOperationalSettings`. The Settings page offers Undo by restoring the previous pair through the same PUT after a stale-state check (ADR-089, ADR-091).
+
+#### `GET /api/settings/backup` and `PUT /api/settings/backup`
+- **Added Monday, November 30, 2026 — 06:05 PHT (ADR-099).** Roles: Staff and Admin read and write. Response: `{ time, signOutBackup }`.
+- PUT requires `time` as `HH:MM` (00:00 to 23:59; 422 "Enter a time such as 16:00.") and `signOutBackup` as a boolean.
+- Updates the `backup_time` and `sign_out_backup` rows in `system_settings` and clears the settings cache. An update audit entry names the changed fields ("Updated backup time and sign-out backup"), with `target_label` `settings/backup`; values are omitted.
+- Mock/API names: `getBackupSettings`, `saveBackupSettings`. The Settings page offers Undo through the same PUT after a stale-state check (ADR-089).
 
 #### `GET /api/auth/profile`
 - **Added Saturday, November 07, 2026 — 13:33 PHT (counter-check C-5).** Roles: S, A (the signed-in account only, ADR-066). Response: `OwnAccount` (`name`, `username`, `role`, `profilePicture`, `lastLogin`).
@@ -859,7 +865,7 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 #### `GET /api/dashboard/summary`
 - Roles: S, A.
 - Query: `preset`, `from`, `to`, `sex?`, `gradeLevel?`.
-- Response: `DashboardSummary`, masked, never with a full LRN (no printout, ADR-074). `schoolYearReminder` (ADR-075), Staff only: `{ kind: 'end' | 'start', label, dueOn, overdue, dueToday }` (`dueToday` on the due day itself, `overdue` only after it; November 8, 2026) from 7 days (`school_year_notice_days`) before the due day, otherwise null; always null for the Admin. The Admin's totals leave staff incidents out (ADR-053 item 4). Each `demographics.sex` row also carries `students` and `staff`, the two parts of its count, plus a `none` row only when a record has no sex (ADR-063). `gradeLevel` stays students only.
+- Response: `DashboardSummary`, masked, never with a full LRN (no printout, ADR-074). `backupSchedule` and `laggingBackupLocations` (ADR-098, Monday, November 30, 2026 — 05:25 PHT): the same `schedule` as `GET /api/backups/status`, and `[{ label, lastSuccessAt }]` for enabled locations with no successful backup within `stale_backup_hours`, only while `backupAlert` is null. `schoolYearReminder` (ADR-075), Staff only: `{ kind: 'end' | 'start', label, dueOn, overdue, dueToday }` (`dueToday` on the due day itself, `overdue` only after it; November 8, 2026) from 7 days (`school_year_notice_days`) before the due day, otherwise null; always null for the Admin. The Admin's totals leave staff incidents out (ADR-053 item 4). Each `demographics.sex` row also carries `students` and `staff`, the two parts of its count, plus a `none` row only when a record has no sex (ADR-063). `gradeLevel` stays students only.
 - Copies: `getDashboardSummary` (`api.ts:2467`); tests: `AccessAndBackup`, `Birthdate`, `ClinicRulesDecisions`, `DashboardAndReports` and 5 more.
 
 #### `GET /api/dashboard/cluster-alerts`
@@ -902,7 +908,7 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 Both roles, the same abilities (ADR-037).
 
 #### `GET /api/backups/status`
-- Roles: S, A. Response: `BackupStatusView`.
+- Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next 16:00, whether no backup has run since the last one, and whether the scheduler checked within a day.
 - Copies: `getBackupStatus` (`api.ts:2418`); tests: none.
 
 #### `POST /api/backups/verify-latest`
@@ -924,7 +930,7 @@ Both roles, the same abilities (ADR-037).
 - Copies: `listBackupFolders`; tests: none.
 
 #### `GET /api/backups/locations`
-- Roles: S, A. Response: `BackupLocationSettings`.
+- Roles: S, A. Response: `BackupLocationSettings`, `{ locations }` (`keepLast` removed Monday, November 30, 2026 — 06:05 PHT, ADR-099: GFS retention replaced the latest 60). Each location also carries `lastSuccessAt` and `lagging` (enabled, no successful backup within `stale_backup_hours`; ADR-098, Monday, November 30, 2026 — 05:25 PHT).
 - Copies: `listBackupLocations` (`api.ts:2502`); tests: `StaffComplaintsBackupDecisions`.
 
 #### `POST /api/backups/locations`

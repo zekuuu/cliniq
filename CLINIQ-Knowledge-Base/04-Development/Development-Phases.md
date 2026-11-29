@@ -120,7 +120,7 @@ Aggregation queries for the Clinic Overview Dashboard (counts, trends, frequent-
 ### Phase B10 — User Management & Backup Verification API
 Account CRUD for both roles. Backup-status endpoint reading whatever the `mysqldump`-based backup mechanism (Project Plan §5.3) actually produces — this is the same tracked-file-size signal that Modules & Features already names as the future trigger for building retention-purge tooling (`02-Architecture/Database/Data-Retention-Policy.md`).
 
-**Status:** built and audited. Accounts, backups (`.zip`, ADR-052) to the chosen locations, run by hand, nightly at 18:00 and after each sign-out; the reference lists and issue reports; the console commands `cliniq:create-admin` and `cliniq:reset-admin-password`.
+**Status:** built and audited. Accounts, backups (`.zip`, ADR-052) to the chosen locations, run by hand, daily at 16:00 (18:00 until November 30, 2026; caught up when missed, ADR-098) and after each sign-out; the reference lists and issue reports; the console commands `cliniq:create-admin` and `cliniq:reset-admin-password`.
 
 ---
 
