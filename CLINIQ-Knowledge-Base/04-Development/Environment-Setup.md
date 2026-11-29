@@ -100,17 +100,36 @@ Point Apache at Laravel's `public` folder only, never at `backend/` itself: `.en
 <VirtualHost 127.0.0.1:80>
     ServerName localhost
     DocumentRoot "C:/CLINIQ/backend/public"
+    DirectoryIndex index.html index.php
     <Directory "C:/CLINIQ/backend/public">
-        AllowOverride All
-        Options -Indexes +FollowSymLinks
+        AllowOverride None
+        Options -Indexes +FollowSymLinks -MultiViews
         Require local
+        RewriteEngine On
+        RewriteCond %{HTTP:Authorization} .
+        RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+        RewriteCond %{HTTP:x-xsrf-token} .
+        RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+        # The API goes to Laravel.
+        RewriteCond %{REQUEST_URI} ^/(api|sanctum)(/|$)
+        RewriteRule ^ index.php [L]
+        # Real files (the built frontend) are served as they are.
+        RewriteCond %{REQUEST_FILENAME} -f
+        RewriteRule ^ - [L]
+        # A missing hashed file (a tab opened before an update) is a 404, not the page.
+        RewriteRule ^assets/ - [R=404,L]
+        # Every other address is a screen: the frontend's router handles it.
+        RewriteRule ^ index.html [L]
     </Directory>
+    <Files "index.html">
+        Header set Cache-Control "no-cache"
+    </Files>
 </VirtualHost>
 ```
 
 In `C:\xampp\apache\conf\httpd.conf`, change `Listen 80` to `Listen 127.0.0.1:80`, so Apache does not answer on the network at all. MariaDB is already bound to `127.0.0.1` (above). No hosts-file entry is needed.
 
-**Deferred (`LATER`, ADR-057):** how the built frontend is served in production. Whatever is chosen, it is served from the same `http://localhost` as the API.
+**How the built frontend is served** (settled Sunday, November 29, 2026 — 08:08 PHT; it was `LATER`). Apache serves the built frontend and the API from the same `http://localhost`. Build it from the repo root with `npm run prod`, which builds with `VITE_API_URL=/api` and copies `frontend/dist` into `backend/public` (`index.php`, `.htaccess`, `favicon.ico` and `robots.txt` stay). `/api` and `/sanctum` go to Laravel; any other address that is not a file gets `index.html`, so a refresh on `/students` opens that screen. `AllowOverride None` means `backend/public/.htaccess` is not read: those rules would send screen addresses to Laravel, which has no web routes. The same rules run on the local demo vhost at `http://localhost:8081` (`backend/storage/load/vhost-8081.conf`). After an update, `index.html` is fetched fresh (`no-cache`). A tab left open across the update reloads once when it asks for a screen file the update removed (`frontend/src/main.tsx`, `vite:preloadError`).
 
 ## Clinic PC only
 
