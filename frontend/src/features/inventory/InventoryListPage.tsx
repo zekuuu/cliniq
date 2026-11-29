@@ -316,7 +316,9 @@ export function InventoryListPage() {
             />
             <Select
               label="Attention"
-              value={filters.attention ?? ''}
+              // "Has expired stock" is its own flag, so show it as the value; otherwise choosing
+              // "All stock" afterwards would match the old value and never clear it.
+              value={filters.hasExpiredStock ? 'has_expired' : (filters.attention ?? '')}
               options={[
                 { value: 'low_stock', label: 'Low stock' },
                 { value: 'expiry', label: 'Expired or expiring' },

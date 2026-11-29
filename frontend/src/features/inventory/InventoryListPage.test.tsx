@@ -1,5 +1,6 @@
 import { renderWithRouter } from '../../test/renderWithRouter'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { InventoryListPage } from './InventoryListPage'
 import { fetchInventory } from './api/inventoryApi'
@@ -39,6 +40,24 @@ describe('Inventory List', () => {
     const actions = table.querySelector('tbody tr td:last-child div')
     expect(actions).toHaveClass('justify-start')
     expect(actions?.lastElementChild).toHaveAttribute('aria-haspopup', 'menu')
+  })
+})
+
+describe('Inventory List: Attention filter', () => {
+  it('shows every item again after Has expired stock is switched back to All stock', async () => {
+    const all = await fetchInventory({ search: '', category: '' })
+    const user = userEvent.setup()
+    renderWithRouter(<InventoryListPage />)
+    await screen.findByRole('table', { name: 'Inventory items' })
+
+    await user.click(screen.getByRole('button', { name: /^Attention/ }))
+    await user.click(screen.getByRole('option', { name: 'Has expired stock' }))
+    await waitFor(() => expect(screen.getAllByRole('rowheader').length).toBeLessThan(all.length))
+    expect(screen.getByRole('button', { name: /^Attention/ })).toHaveTextContent('Has expired stock')
+
+    await user.click(screen.getByRole('button', { name: /^Attention/ }))
+    await user.click(screen.getByRole('option', { name: 'All stock' }))
+    await waitFor(() => expect(screen.getAllByRole('rowheader')).toHaveLength(all.length))
   })
 })
 
