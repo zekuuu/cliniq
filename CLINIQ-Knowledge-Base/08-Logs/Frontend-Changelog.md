@@ -1,5 +1,7 @@
 # Changelog
 
+| Monday, November 30, 2026 — 04:18 PHT | ADR-097: a tab on a deleted build (left open, or restored by Brave from its cache) no longer shows React Router's developer page. It reloads once, then shows "CLINIQ was updated. Reload to continue." (`RouteErrorPage`, `errorElement`), with no TypeError flash. The 8081 vhost's rules were never loaded (Apache not restarted since November 28); docs now say `no-store` for `index.html` and to restart Apache. Tests 1319 passed; Playwright rebuild check passed. | [session](Agent-Sessions/2026-11-30-out-of-date-build-recovery.md) |
+
 | Sunday, November 29, 2026 — 11:53 PHT | Adjust Stock opens on a batch that has stock (an expired one first, for disposal) instead of an empty expired batch, where every Remove failed. New `defaultAdjustBatch.ts` and test; inventory tests 43 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-inventory-attention-filter.md) |
 
 | Sunday, November 29, 2026 — 11:29 PHT | Inventory: choosing "All stock" after "Has expired stock" now shows every item again; the Attention dropdown's value reflects the expired-stock flag, so the change fires. New test; inventory tests 40 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-inventory-attention-filter.md) |

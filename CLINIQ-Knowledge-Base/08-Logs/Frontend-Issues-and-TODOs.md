@@ -17,7 +17,7 @@
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 526 (all in Issues-Done-Archive.md) (recounted Sunday, November 29, 2026 — 11:53 PHT: the Adjust Stock default batch fix).
+Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 84 · VERIFY 29 | Done: 526 (all in Issues-Done-Archive.md) (recounted Monday, November 30, 2026 — 04:18 PHT: the out-of-date build note, ADR-097).
 
 - [ ] **[DOC]** **Canonical toast visuals need ADR-096 review** (logged Thursday, November 26, 2026 — 22:43 PHT). The Frontend Context Brief and Frontend Design Reference should replace their white-toast description with light semantic fills and accent borders. The knowledge-base Design System and shared toast skill are updated. Session: [2026-11-26-authenticator-qr-and-toast-colors](Agent-Sessions/2026-11-26-authenticator-qr-and-toast-colors.md).
 
@@ -376,6 +376,10 @@ Left by the session that rebuilt every Print / Save as PDF as an A4 document at 
 
 
 - **[VERIFY]** **What the recording does not give us** (logged Tuesday, October 20, 2026 — 14:58 PHT): lost stretches 00:00 to 00:20, 02:36 to 03:30, 04:20 to 04:50, 06:12 to 06:54, 09:25 to 10:12, the equipment talk at 10:12 to 10:59 (including an item that "needs to be replaced", possibly unrelated), and the last 20 seconds. Interpreted rather than clear: the answers on staff records, on what is "not done" with the inventory, and the remark about the RHU. Unclear: whether the clinic has a blood-pressure apparatus (only the oximeter was heard). Session: [2026-10-20-clinician-meeting-findings](Agent-Sessions/2026-10-20-clinician-meeting-findings.md)
+
+## Out-of-date build in the browser (ADR-097) — Monday, November 30, 2026 — 04:18 PHT
+
+- **[NOTE]** **"Failed to fetch dynamically imported module" after reopening the browser** (logged Monday, November 30, 2026 — 04:18 PHT). Brave restored a CLINIQ tab from its cache running a November 27 build that predates the reload handler; `npm run prod` had deleted that build's screen files. The app now reloads once and then shows "CLINIQ was updated. Reload to continue." The 8081 vhost's 404 and cache rules only work after Apache is restarted (it had run since November 28, 18:52), and `index.html` should be sent with `no-store`. Zean made both changes (Monday, November 30, 2026 - 04:24 PHT); `curl -I` confirmed `no-store` and the 404. [Session](Agent-Sessions/2026-11-30-out-of-date-build-recovery.md).
 
 ## Format for new entries
 When you find or resolve something, add it here with a date and enough context that someone with zero memory of the conversation that created it can still act on it.
