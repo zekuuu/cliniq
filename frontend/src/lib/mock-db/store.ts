@@ -172,8 +172,11 @@ export function migratePersistedState(saved: Saved): Saved {
     config.unusualAgeYears = seed.config.unusualAgeYears
   if (typeof config.largeWriteOffPercent !== 'number')
     config.largeWriteOffPercent = seed.config.largeWriteOffPercent
-  // ADR-052 and ADR-053: backup locations, how many backups to keep, and the staff type "Other".
-  if (typeof config.backupKeepLast !== 'number') config.backupKeepLast = seed.config.backupKeepLast
+  // ADR-052 and ADR-053: backup locations and the staff type "Other". ADR-099: the backup time and
+  // the sign-out switch replaced "backups kept".
+  if (typeof config.backupTime !== 'string') config.backupTime = seed.config.backupTime
+  if (typeof config.signOutBackup !== 'boolean') config.signOutBackup = seed.config.signOutBackup
+  delete (config as { backupKeepLast?: number }).backupKeepLast
   const types = config.personnelTypes as string[]
   if (!types.includes('Other')) types.push('Other')
   saved.state.frontendOnly.backupLocations ??= resolveSeed(

@@ -154,8 +154,10 @@ export interface MockDbConfig {
   followUpAutoCloseDays: number
   /** Usual vitals by age group (ADR-051): starting ranges, nurse to confirm. A soft note, never a block. */
   vitalsUsualRanges: VitalsUsualRanges
-  /** Backups kept per location, oldest removed first (ADR-052). The backend prunes; the mock only shows it. */
-  backupKeepLast: number
+  /** The daily automatic backup time, HH:MM (ADR-098, ADR-099). Both roles change it in Settings. */
+  backupTime: string
+  /** Back up at every sign-out (ADR-037, ADR-099). The mock writes no backup at sign-out either way. */
+  signOutBackup: boolean
   /** An age this many years from the usual age for the grade gets a soft note (ADR-054). Starting value, to confirm. */
   unusualAgeYears: number
   /** A stock removal of this share of the item on hand needs a written note (panel review IV-7). Starting value, to confirm. */
@@ -191,6 +193,10 @@ export interface BackupLocation<T = ISODateTime> {
   status: 'found' | 'not_found' | 'not_writable'
   lastBackupAt: T | null
   lastResult: 'ok' | 'failed' | null
+  /** When this location last received a successful backup (ADR-098). */
+  lastSuccessAt?: ISODateTime | null
+  /** Enabled, with no successful backup within the stale limit: an unplugged drive, for example. */
+  lagging?: boolean
 }
 
 export type AgeGroup = 'kinder' | 'grades1to6' | 'grades7to12' | 'adult'

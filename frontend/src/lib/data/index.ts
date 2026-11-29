@@ -105,6 +105,13 @@ export const saveOperationalSettings = routed(
   mock.saveOperationalSettings,
   auth.saveOperationalSettings,
 )
+// ADR-099: both roles.
+export const getBackupSettings = routed('SETTINGS', mock.getBackupSettings, auth.getBackupSettings)
+export const saveBackupSettings = routed(
+  'SETTINGS',
+  mock.saveBackupSettings,
+  auth.saveBackupSettings,
+)
 
 import * as records from '../api/http/records'
 

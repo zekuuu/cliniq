@@ -14,6 +14,8 @@ import {
 } from '../../lib/mock-db'
 import { db } from '../../lib/mock-db/store'
 import { AppRoutes } from '../../routes/AppRoutes'
+import { AttentionChips, NextBackupChip } from '../dashboard/components/AttentionChips'
+import { addDays, todayISO } from '../../lib/dates'
 import { renderWithRouter } from '../../test/renderWithRouter'
 import { UserFormPage } from '../user-management/UserFormPage'
 import { UserListPage } from '../user-management/UserListPage'
@@ -87,6 +89,82 @@ describe('stale-backup alert (BK-2, D5)', () => {
     for (const location of db().frontendOnly.backupLocations)
       Object.assign(location, { lastBackupAt: null, lastResult: null })
     expect((await summary()).backupAlert?.kind).toBe('never')
+  })
+})
+
+describe('automatic backup schedule (ADR-098)', () => {
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString()
+
+  it('shows the next backup on the Dashboard, or a warning when the scheduler is not running', async () => {
+    const base = await summary()
+    // The chip compares with the real date, not the mock's pinned one.
+    const nextAt = `${todayISO()}T16:00:00+08:00`
+    const running = {
+      ...base,
+      backupSchedule: { nextAt, missed: false, schedulerRunning: true, schedulerLastSeenAt: null },
+    }
+    const { unmount } = render(
+      <MemoryRouter>
+        <NextBackupChip summary={running} />
+        <AttentionChips summary={running} canNavigate group="now" />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: /^Next backup 4:00 PM$/ })).toHaveAttribute(
+      'href',
+      '/backup',
+    )
+    expect(screen.queryByText('Automatic backups are not running')).toBeNull()
+    unmount()
+    const tomorrow = render(
+      <MemoryRouter>
+        <NextBackupChip
+          summary={{
+            ...running,
+            backupSchedule: {
+              ...running.backupSchedule,
+              nextAt: `${addDays(todayISO(), 1)}T16:00:00+08:00`,
+            },
+          }}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Next backup tomorrow 4:00 PM' })).toBeVisible()
+    tomorrow.unmount()
+
+    const stopped = {
+      ...base,
+      backupSchedule: { nextAt, missed: true, schedulerRunning: false, schedulerLastSeenAt: null },
+      laggingBackupLocations: [
+        { label: 'External drive', lastSuccessAt: '2026-11-10T09:00:00+08:00' },
+      ],
+    }
+    render(
+      <MemoryRouter>
+        <NextBackupChip summary={stopped} />
+        <AttentionChips summary={stopped} canNavigate group="now" />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('link', { name: /^Next backup/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Automatic backups are not running' })).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'External drive: no backup since Nov 10, 2026' }),
+    ).toBeVisible()
+  })
+
+  it('names a backup location that has missed backups, and shows the next automatic backup', async () => {
+    const [first, ...others] = db().frontendOnly.backupLocations
+    Object.assign(first, { enabled: true, lastBackupAt: ago(3 * 86_400_000), lastResult: 'ok' })
+    for (const location of others)
+      Object.assign(location, { lastBackupAt: ago(60_000), lastResult: 'ok' })
+    render(
+      <MemoryRouter initialEntries={['/backup']}>
+        <AppRoutes user={STAFF} onLogout={() => {}} />
+      </MemoryRouter>,
+    )
+    expect(
+      await screen.findByText(/^No successful backup here since/, {}, { timeout: 5000 }),
+    ).toHaveTextContent('Connect this drive, then choose Back up now.')
+    expect(screen.getByText(/^Next automatic backup: .* 4:00 PM/)).toBeVisible()
   })
 })
 

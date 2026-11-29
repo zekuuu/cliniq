@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UnsavedChangesGuard } from '../components/forms/UnsavedChanges'
 import { AppShell } from '../layouts/AppShell'
 import {
+  BackupSettingsError,
   getAuthenticatedUser,
+  getBackupSettings,
+  getBackupStatus,
+  saveBackupSettings,
   getIdleSignoutSettings,
   getRecordedAuditEntries,
   IdleSignoutSettingsError,
@@ -256,6 +260,28 @@ describe('Idle sign-out settings', () => {
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
     expect(await screen.findByLabelText('Staff (minutes)')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+  })
+
+  it('lets the Admin set the automatic backup too, audited, and the next backup follows it (ADR-099)', async () => {
+    await expect(
+      saveBackupSettings({ time: '24:00', signOutBackup: true }, ADMIN),
+    ).rejects.toBeInstanceOf(BackupSettingsError)
+    render(
+      <MemoryRouter>
+        <SettingsPage viewer={ADMIN} />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByLabelText('Backup time')).toHaveValue('16:00')
+    fireEvent.change(screen.getByLabelText('Backup time'), { target: { value: '07:30' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /Also back up at every sign-out/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save Backup Settings' }))
+    expect(await screen.findByText('Backup settings saved')).toBeInTheDocument()
+    expect(await getBackupSettings()).toEqual({ time: '07:30', signOutBackup: false })
+    expect(getRecordedAuditEntries().at(-1)).toMatchObject({
+      actionType: 'update',
+      summary: 'Updated backup time and sign-out backup',
+    })
+    expect((await getBackupStatus()).schedule?.nextAt).toMatch(/T07:30:00\+08:00$/)
   })
 
   it('tells Login how many minutes ended the session', async () => {

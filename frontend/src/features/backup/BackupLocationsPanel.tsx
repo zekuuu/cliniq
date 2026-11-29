@@ -187,6 +187,16 @@ export function BackupLocationsPanel({
                     ? `Last backup ${formatDateTime(location.lastBackupAt)} · ${location.lastResult === 'ok' ? 'Completed' : 'Failed'}`
                     : 'No backup written here yet'}
                 </p>
+                {/* ADR-098: an unplugged drive still lets the run count as Completed elsewhere. */}
+                {location.lagging && (
+                  <p className="flex items-start gap-1.5 text-xs font-semibold text-warning-text">
+                    <Icon name="alertTriangle" size={14} className="mt-px shrink-0" />
+                    {location.lastSuccessAt
+                      ? `No successful backup here since ${formatDateTime(location.lastSuccessAt)}.`
+                      : 'No successful backup here yet.'}{' '}
+                    Connect this drive, then choose Back up now.
+                  </p>
+                )}
                 {/* Under the text, not beside the buttons, so the row keeps its layout (Zean, November 5, 2026). */}
                 {canManage && location.enabled && enabled.length === 1 && (
                   <p
@@ -239,7 +249,8 @@ export function BackupLocationsPanel({
             ))}
           </dl>
           <p className="mt-3 text-sm text-text-secondary">
-            Keeps the latest {settings.keepLast} backups per location; older ones are removed.
+            Keeps every backup from the last 2 days, then one a day for 30 days, one a week for 12
+            weeks and one a month for 12 months; older ones are removed.
           </p>
         </section>
       </CardBody>

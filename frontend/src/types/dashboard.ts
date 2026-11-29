@@ -186,11 +186,32 @@ export interface DashboardSummary {
    * failed, or the last successful one is older than `config.staleBackupHours`. Both roles see it.
    */
   backupAlert: BackupAlert | null
+  /** When the next automatic backup runs, and whether the scheduler runs at all (ADR-098). */
+  backupSchedule?: BackupSchedule | null
+  /** Set only while `backupAlert` is null: the other locations are fine (ADR-098). */
+  laggingBackupLocations?: LaggingBackupLocation[]
   /** Staff only: ending the current school year, or starting the next, is due by the dates and not done (Zean, November 7, 2026). */
   schoolYearReminder?: SchoolYearReminder | null
   inventoryAlerts: InventoryAlertRow[]
   complaintTrends: ComplaintTrends
   demographics: DemographicAnalysis
+}
+
+/** The automatic backup's timing (ADR-098). */
+export interface BackupSchedule {
+  /** The next automatic backup (16:00, Philippine time). */
+  nextAt: ISODateTime
+  /** No backup has run since the last nightly time; the scheduler catches it up within a minute. */
+  missed: boolean
+  /** The scheduler checked within the last day. False: automatic backups are not running. */
+  schedulerRunning: boolean
+  schedulerLastSeenAt: ISODateTime | null
+}
+
+/** An enabled location behind while another one is fine, such as an unplugged external drive (ADR-098). */
+export interface LaggingBackupLocation {
+  label: string
+  lastSuccessAt: ISODateTime | null
 }
 
 export interface BackupAlert {

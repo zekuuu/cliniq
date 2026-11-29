@@ -244,9 +244,11 @@ describe('UI/UX review Group B decisions', () => {
       'href',
       '/visits/new',
     )
-    // The always-on backup indicator gave way to AttentionChips, which speak up only when a backup is
-    // stale, failed or missing (those cases: AccessAndBackup.test.tsx).
-    expect(screen.queryByRole('link', { name: /backup/i })).not.toBeInTheDocument()
+    // The always-on backup indicator gave way to AttentionChips, which warn only when a backup is
+    // stale, failed or missing (those cases: AccessAndBackup.test.tsx). Since ADR-098 a neutral
+    // "Next backup" chip names the next automatic backup; it is not a warning.
+    expect(await screen.findByRole('link', { name: /^Next backup / })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /backup/i })).toHaveLength(1)
     staff.unmount()
 
     renderWithRouter(

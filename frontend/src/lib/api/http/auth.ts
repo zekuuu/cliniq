@@ -3,9 +3,11 @@ import {
   RecoveryError,
   IdleSignoutSettingsError,
   OperationalSettingsError,
+  BackupSettingsError,
   startMockSession as startBridgedMockSession,
   type IdleSignoutSettings,
   type OperationalSettings,
+  type BackupSettings,
   type MockAuthResult,
   type OwnAccount,
   type SessionUser,
@@ -199,6 +201,17 @@ export function saveOperationalSettings(input: OperationalSettings): Promise<Ope
   return mapped(http.put<OperationalSettings>('/settings/operational', input), {
     validation: (message) => new OperationalSettingsError(message),
     forbidden: (message) => new OperationalSettingsError(message),
+  })
+}
+
+export function getBackupSettings(): Promise<BackupSettings> {
+  return http.get<BackupSettings>('/settings/backup')
+}
+
+export function saveBackupSettings(input: BackupSettings): Promise<BackupSettings> {
+  return mapped(http.put<BackupSettings>('/settings/backup', input), {
+    validation: (message) => new BackupSettingsError(message),
+    forbidden: (message) => new BackupSettingsError(message),
   })
 }
 

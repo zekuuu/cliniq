@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Icon } from '../../../components'
+import { addDays, formatDate, formatShortDate, formatTime, todayISO } from '../../../lib/dates'
 import { paths } from '../../../routes/paths'
 import type { DashboardSummary } from '../../../types/dashboard'
 
@@ -134,6 +135,45 @@ export function AttentionChips({
           }
         />
       )}
+      {/* ADR-098: the nightly backup cannot run without the scheduler, and an unplugged drive misses it. */}
+      {summary.backupSchedule && !summary.backupSchedule.schedulerRunning && (
+        <CountChipText to={paths.backup} canNavigate text="Automatic backups are not running" />
+      )}
+      {summary.laggingBackupLocations?.map((location) => (
+        <CountChipText
+          key={location.label}
+          to={paths.backup}
+          canNavigate
+          text={
+            location.lastSuccessAt
+              ? `${location.label}: no backup since ${formatDate(location.lastSuccessAt.slice(0, 10))}`
+              : `${location.label}: no backup yet`
+          }
+        />
+      ))}
     </section>
+  )
+}
+
+/** "4:00 PM" today, "tomorrow 4:00 PM", else "Dec 2, 4:00 PM": a chip stays short (Zean, November 30, 2026). */
+function shortWhen(at: string): string {
+  const day = at.slice(0, 10)
+  const time = formatTime(at)
+  if (day === todayISO()) return time
+  return day === addDays(todayISO(), 1) ? `tomorrow ${time}` : `${formatShortDate(day)}, ${time}`
+}
+
+/** When the next automatic backup runs (ADR-098), so the nurse can see it every day. Nothing while it can't run: the warning chip says so. */
+export function NextBackupChip({ summary }: { summary: DashboardSummary }) {
+  const schedule = summary.backupSchedule
+  if (!schedule?.schedulerRunning) return null
+  return (
+    <Link
+      to={paths.backup}
+      className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-semibold text-text-primary shadow-clickable transition-shadow hover:shadow-overlay motion-reduce:transition-none ${chipTone.neutral}`}
+    >
+      <Icon name="clock" size={16} />
+      {schedule.missed ? 'Missed backup running now' : `Next backup ${shortWhen(schedule.nextAt)}`}
+    </Link>
   )
 }

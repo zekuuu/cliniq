@@ -4,7 +4,13 @@ import { scrollToTop } from '../../lib/scrollToTop'
 import { Button, Card, ErrorState, Input, Skeleton } from '../../components'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useSaveFeedback } from '../../hooks/useSaveFeedback'
+import { BACKUP_CHANGED_EVENT } from '../backup/api/backupApi'
 import {
+  BACKUP_TIME_PATTERN,
+  BackupSettingsError,
+  getBackupSettings,
+  saveBackupSettings,
+  type BackupSettings,
   getIdleSignoutSettings,
   IDLE_SIGNOUT_MAX,
   IDLE_SIGNOUT_MIN,
@@ -21,7 +27,8 @@ import {
 
 /*
  * Settings (ADR-078, ADR-091): idle sign-out and operational warning periods. Staff edit them;
- * the Admin reads them. The fixed 7-day session maximum is not a setting.
+ * the Admin reads them. The automatic backup (ADR-099) is set by both roles, as both run backups.
+ * The fixed 7-day session maximum is not a setting.
  */
 
 const RANGE_MESSAGE = `Enter whole minutes from ${IDLE_SIGNOUT_MIN} to ${IDLE_SIGNOUT_MAX}.`
@@ -30,6 +37,7 @@ export function SettingsPage({ viewer }: { viewer: SessionUser }) {
   const canEdit = viewer.role === 'staff'
   const settings = useAsyncData('idle-signout-settings', getIdleSignoutSettings)
   const operational = useAsyncData('operational-settings', getOperationalSettings)
+  const backup = useAsyncData('backup-settings', getBackupSettings)
   return (
     <div className="mx-auto flex max-w-page-wide flex-col gap-4 px-4 pt-10 pb-8 sm:px-8">
       <Card className="p-5">
@@ -37,7 +45,7 @@ export function SettingsPage({ viewer }: { viewer: SessionUser }) {
         <p className="mt-1 text-sm text-text-secondary">
           {canEdit
             ? 'Clinic-wide settings. Changes apply to everyone.'
-            : 'Clinic-wide settings, set by the clinic staff.'}
+            : 'Clinic-wide settings, set by the clinic staff. You can change the automatic backup.'}
         </p>
       </Card>
       <Card className="p-5" aria-labelledby="idle-signout-title">
@@ -69,6 +77,22 @@ export function SettingsPage({ viewer }: { viewer: SessionUser }) {
           <Skeleton className="mt-4 h-24 w-full max-w-md" />
         ) : (
           <OperationalForm initial={operational.data} viewer={viewer} canEdit={canEdit} />
+        )}
+      </Card>
+      <Card className="p-5" aria-labelledby="backup-settings-title">
+        <h2 id="backup-settings-title" className="text-lg font-semibold text-text-primary">
+          Automatic backup
+        </h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          CLINIQ backs up every day at this time. If the computer is off then, it backs up within a
+          minute of starting.
+        </p>
+        {backup.status === 'error' ? (
+          <ErrorState title="Unable to load the backup settings." onRetry={backup.reload} />
+        ) : !backup.data ? (
+          <Skeleton className="mt-4 h-24 w-full max-w-md" />
+        ) : (
+          <BackupSettingsForm initial={backup.data} viewer={viewer} />
         )}
       </Card>
     </div>
@@ -303,6 +327,94 @@ function IdleSignoutForm({
           </Button>
         </div>
       )}
+    </form>
+  )
+}
+
+/** ADR-099: both roles. Any time is accepted; school hours suit a clinic PC that is off at night. */
+function BackupSettingsForm({ initial, viewer }: { initial: BackupSettings; viewer: SessionUser }) {
+  const [values, setValues] = useState(initial)
+  const [error, setError] = useState('')
+  const feedback = useSaveFeedback()
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!BACKUP_TIME_PATTERN.test(values.time)) {
+      const message = 'Enter a time such as 16:00.'
+      notify.checkFields(message)
+      return setError(message)
+    }
+    let previous = initial
+    const result = await feedback.run(
+      async () => {
+        previous = await getBackupSettings()
+        return saveBackupSettings(values, viewer)
+      },
+      {
+        saved: 'Backup settings saved',
+        failed: (cause) => (cause instanceof BackupSettingsError ? cause.message : undefined),
+        undo: (saved) => ({
+          run: () => saveBackupSettings(previous, viewer),
+          checkCurrent: async () => {
+            const current = await getBackupSettings()
+            return current.time === saved.time && current.signOutBackup === saved.signOutBackup
+          },
+          undone: 'Undone: backup settings restored',
+          onUndone: () => setValues(previous),
+        }),
+      },
+    )
+    if (result.ok) {
+      // The sidebar and the Dashboard read the next backup time again.
+      window.dispatchEvent(new CustomEvent(BACKUP_CHANGED_EVENT))
+      scrollToTop()
+    }
+  }
+  return (
+    <form noValidate onSubmit={submit} className="mt-4 flex max-w-md flex-col gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <Input
+          label="Backup time"
+          type="time"
+          value={values.time}
+          onChange={(event) => {
+            setValues((current) => ({ ...current, time: event.target.value }))
+            setError('')
+          }}
+        />
+      </div>
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          checked={values.signOutBackup}
+          onChange={(event) =>
+            setValues((current) => ({ ...current, signOutBackup: event.target.checked }))
+          }
+          className="mt-0.5 size-4 cursor-pointer accent-brand-green-dark"
+        />
+        <span>
+          <span className="block text-sm font-semibold text-text-primary">
+            Also back up at every sign-out
+          </span>
+          <span className="block text-xs text-text-secondary">
+            Each sign-out saves a copy, so the day's work is kept even before the daily backup.
+          </span>
+        </span>
+      </label>
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-error">
+          {error}
+        </p>
+      )}
+      <div>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={feedback.saving}
+          done={feedback.result?.kind === 'saved'}
+        >
+          Save Backup Settings
+        </Button>
+      </div>
     </form>
   )
 }

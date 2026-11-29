@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { paths } from '../../routes/paths'
 import { notify } from '../../lib/notify'
 import {
   Badge,
@@ -29,6 +31,36 @@ function formatSize(bytes: number): string {
   return bytes >= 1_048_576
     ? `${(bytes / 1_048_576).toFixed(1)} MB`
     : `${Math.round(bytes / 1024)} KB`
+}
+
+/** When the next automatic backup runs, or that none will (ADR-098). */
+function BackupScheduleNote({ schedule }: { schedule?: BackupStatusView['schedule'] }) {
+  if (!schedule) return null
+  if (!schedule.schedulerRunning)
+    return (
+      <p
+        role="status"
+        className="rounded-md border border-warning bg-warning-fill px-3 py-2 text-sm text-text-primary"
+      >
+        Automatic backups are not running on this computer. Ask whoever set up CLINIQ to check the
+        “CLINIQ Scheduler” task. Until then, use Back up now.
+      </p>
+    )
+  return (
+    <p className="flex items-center gap-2 text-sm text-text-secondary">
+      <Icon name="clock" size={16} className="shrink-0" />
+      {schedule.missed
+        ? 'A missed automatic backup will run within a minute.'
+        : `Next automatic backup: ${formatDateTime(schedule.nextAt)}`}
+      {/* ADR-099: the time is a setting for both roles. */}
+      <Link
+        to={paths.settings}
+        className="cursor-pointer rounded-sm font-semibold text-brand-green-dark underline underline-offset-2 transition-colors hover:text-text-primary motion-reduce:transition-none"
+      >
+        Change time
+      </Link>
+    </p>
+  )
 }
 
 function BackupSkeleton() {
@@ -126,6 +158,9 @@ export function BackupStatusPage() {
           description="The first scheduled backup will appear here once it has run, or start one now."
         />
         <div className="mt-4 flex justify-center">{backUpNowButton}</div>
+        <div className="mt-4 flex justify-center">
+          <BackupScheduleNote schedule={current.schedule} />
+        </div>
         <div className="mt-6">{locationsPanel}</div>
       </div>
     )
@@ -198,6 +233,7 @@ export function BackupStatusPage() {
               </dd>
             </div>
           </dl>
+          <BackupScheduleNote schedule={current.schedule} />
           {current.recentFailure && current.recentFailure.lastRun !== latest.lastRun && (
             <p className="rounded-md border border-warning bg-warning-fill px-3 py-2 text-sm text-text-primary">
               An earlier backup failed on {formatDateTime(current.recentFailure.lastRun)}. Later

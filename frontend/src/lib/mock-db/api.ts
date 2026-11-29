@@ -57,6 +57,8 @@ import {
 } from '../schoolYear'
 import type {
   BackupAlert,
+  BackupSchedule,
+  LaggingBackupLocation,
   CalendarDay,
   CalendarDayEvent,
   DashboardQuery,
@@ -405,6 +407,46 @@ export interface OperationalSettings {
 }
 
 export class OperationalSettingsError extends Error {}
+
+/** The daily backup time and the sign-out switch (ADR-099). Both roles change them, as both run backups. */
+export interface BackupSettings {
+  /** HH:MM, any time; a time when the PC is off becomes a catch-up when it starts (ADR-098). */
+  time: string
+  signOutBackup: boolean
+}
+
+export class BackupSettingsError extends Error {}
+
+export const BACKUP_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+
+function backupSettingsOf(s: DbState): BackupSettings {
+  return { time: s.config.backupTime, signOutBackup: s.config.signOutBackup }
+}
+
+export function getBackupSettings(): Promise<BackupSettings> {
+  return read('backup settings', backupSettingsOf)
+}
+
+export function saveBackupSettings(
+  input: BackupSettings,
+  actor?: SessionUser,
+): Promise<BackupSettings> {
+  return write('save backup settings', (s) => {
+    const by = actorOr(actor)
+    if (!BACKUP_TIME_PATTERN.test(input.time))
+      throw new BackupSettingsError('Enter a time such as 16:00.')
+    const before = backupSettingsOf(s)
+    const changed = [
+      before.time !== input.time && 'backup time',
+      before.signOutBackup !== input.signOutBackup && 'sign-out backup',
+    ].filter(Boolean)
+    s.config.backupTime = input.time
+    s.config.signOutBackup = input.signOutBackup
+    if (changed.length)
+      audit(s, by, 'update', { type: 'settings', id: 'backup' }, `Updated ${changed.join(' and ')}`)
+    return backupSettingsOf(s)
+  })
+}
 
 function operationalSettingsOf(s: DbState): OperationalSettings {
   return {
@@ -4544,12 +4586,43 @@ function reportData(s: DbState, type: ReportType, range: { from: ISODate; to: IS
 
 // ---- backups -------------------------------------------------------------------------------
 
-export type BackupStatusView = BackupStatus & { verifiedByName: string | null }
+export type BackupStatusView = BackupStatus & {
+  verifiedByName: string | null
+  schedule?: BackupSchedule
+}
+
+/** Mock: no scheduler runs in the browser, so it reports one that does (ADR-098). */
+function backupScheduleOf(s: DbState): BackupSchedule {
+  const at = now(s)
+  const time = s.config.backupTime
+  const day = at.slice(11, 16) < time ? s.today : addDays(s.today, 1)
+  return {
+    nextAt: `${day}T${time}:00+08:00`,
+    missed: false,
+    schedulerRunning: true,
+    schedulerLastSeenAt: at,
+  }
+}
+
+/** The mock keeps only each location's last result, so its last success is that run when it succeeded. */
+function withLag(s: DbState, location: BackupLocation): BackupLocation {
+  const lastSuccessAt = location.lastResult === 'ok' ? location.lastBackupAt : null
+  const hours = lastSuccessAt ? (Date.parse(now(s)) - Date.parse(lastSuccessAt)) / 3_600_000 : null
+  return {
+    ...location,
+    lastSuccessAt,
+    lagging: location.enabled && (hours === null || hours > s.config.staleBackupHours),
+  }
+}
 
 export function getBackupStatus(): Promise<BackupStatusView> {
   return read('backup status', (s) => {
     const status = backupStatus(s)
-    return { ...status, verifiedByName: userName(s, status.latest?.verifiedByUserId ?? null) }
+    return {
+      ...status,
+      verifiedByName: userName(s, status.latest?.verifiedByUserId ?? null),
+      schedule: backupScheduleOf(s),
+    }
   })
 }
 
@@ -4565,7 +4638,7 @@ export function verifyLatestBackup(actor?: SessionUser): Promise<BackupStatusVie
     )
     record.verifiedByUserId = by.id
     audit(s, by, 'update', { type: 'backup', id: record.lastRun }, 'Verified backup')
-    return { ...backupStatus(s), verifiedByName: userName(s, by.id) }
+    return { ...backupStatus(s), verifiedByName: userName(s, by.id), schedule: backupScheduleOf(s) }
   })
 }
 
@@ -4615,7 +4688,7 @@ export function recordBackupNow(actor?: SessionUser): Promise<BackupStatusView> 
       { type: 'backup', id: record.lastRun },
       `Backup started from the Backup page (${enabled.length} ${enabled.length === 1 ? 'location' : 'locations'})`,
     )
-    return { ...backupStatus(s), verifiedByName: null }
+    return { ...backupStatus(s), verifiedByName: null, schedule: backupScheduleOf(s) }
   })
 }
 
@@ -4629,9 +4702,12 @@ export function getDashboardSummary(
   return read('dashboard summary', (s) => {
     const seen =
       viewer?.role === 'admin' ? { ...s, incidents: s.incidents.filter(visibleTo(viewer)) } : s
+    const backupAlert = backupAlertFor(s)
     return {
       ...buildDashboardSummary(seen, query, new Date().toISOString()),
-      backupAlert: backupAlertFor(s),
+      backupAlert,
+      backupSchedule: backupScheduleOf(s),
+      laggingBackupLocations: backupAlert ? [] : laggingLocationsOf(s),
       schoolYearReminder: schoolYearReminderOf(s, viewer),
     }
   })
@@ -4663,6 +4739,13 @@ export function getSchoolYearReminder(viewer?: SessionUser): Promise<SchoolYearR
  * (BK-2, D5). The last success is the newest successful backup on an enabled location (ADR-052); with no
  * location recorded yet, the backup log's.
  */
+function laggingLocationsOf(s: DbState): LaggingBackupLocation[] {
+  return s.frontendOnly.backupLocations
+    .map((l) => withLag(s, l))
+    .filter((l) => l.lagging)
+    .map((l) => ({ label: l.label, lastSuccessAt: l.lastSuccessAt ?? null }))
+}
+
 function backupAlertFor(s: DbState): BackupAlert | null {
   const { latest, history } = backupStatus(s)
   const located = s.frontendOnly.backupLocations
@@ -4684,14 +4767,11 @@ function backupAlertFor(s: DbState): BackupAlert | null {
 
 export interface BackupLocationSettings {
   locations: BackupLocation[]
-  /** Backups kept per location (`config.backupKeepLast`). */
-  keepLast: number
 }
 
 export function listBackupLocations(): Promise<BackupLocationSettings> {
   return read('backup locations', (s) => ({
-    locations: s.frontendOnly.backupLocations,
-    keepLast: s.config.backupKeepLast,
+    locations: s.frontendOnly.backupLocations.map((l) => withLag(s, l)),
   }))
 }
 

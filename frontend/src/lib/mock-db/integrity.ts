@@ -64,7 +64,8 @@ const FIELDS = {
     'followUpOverdueAfterDays',
     'followUpAutoCloseDays',
     'vitalsUsualRanges',
-    'backupKeepLast',
+    'backupTime',
+    'signOutBackup',
     'unusualAgeYears',
     'largeWriteOffPercent',
     'schoolYearStartMonth',
@@ -432,8 +433,11 @@ export function checkSeedIntegrity(seed: MockDbSeed): string[] {
         fail('config.personnelTypes: must be a non-empty list of distinct names')
     } else if (key === 'schoolYearStarts') {
       // Checked above.
-    } else if (key === 'showFrequentVisitors') {
-      if (typeof value !== 'boolean') fail('config.showFrequentVisitors: must be true or false')
+    } else if (key === 'showFrequentVisitors' || key === 'signOutBackup') {
+      if (typeof value !== 'boolean') fail(`config.${key}: must be true or false`)
+    } else if (key === 'backupTime') {
+      if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))
+        fail('config.backupTime: must be a time such as 16:00')
     } else if (!key.startsWith('_') && !(typeof value === 'number' && value > 0))
       fail(`config.${key}: must be a positive number`)
   }

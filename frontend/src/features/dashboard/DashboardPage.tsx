@@ -15,7 +15,7 @@ import {
   fetchPendingExcuseLetters,
 } from './api/dashboardApi'
 import { FrequentVisitorsAlert } from './components/AlertLists'
-import { AttentionChips } from './components/AttentionChips'
+import { AttentionChips, NextBackupChip } from './components/AttentionChips'
 import { FullReportLink } from './components/FullReportLink'
 import { ClusterAlerts } from './components/ClusterAlerts'
 import { ComplaintTrends, ComplaintTrendsSkeleton } from './components/ComplaintTrends'
@@ -261,6 +261,7 @@ export function DashboardPage({ viewer = getMockSessionUser() }: { viewer?: Sess
                         <div className="-mt-3 flex flex-wrap gap-2">
                           <AttentionChips summary={d} canNavigate={canNavigate} group="now" />
                           <AttentionChips summary={d} canNavigate={canNavigate} group="later" />
+                          <NextBackupChip summary={d} />
                         </div>
                       </>
                     )}
