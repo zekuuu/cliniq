@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\BackupVerification\Controllers\BackupController;
+use App\Modules\BackupVerification\Controllers\BackupSettingsController;
 use App\Modules\ClinicVisits\Controllers\VisitController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\EmergencyResponse\Controllers\IncidentController;
@@ -60,6 +61,9 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::put('settings/idle-signout', [IdleSignoutSettingsController::class, 'update']);
         Route::get('settings/operational', [OperationalSettingsController::class, 'show']);
         Route::put('settings/operational', [OperationalSettingsController::class, 'update']);
+        // Both roles (ADR-099).
+        Route::get('settings/backup', [BackupSettingsController::class, 'show']);
+        Route::put('settings/backup', [BackupSettingsController::class, 'update']);
 
         Route::get('audit-log', [AuditLogController::class, 'index']);
         Route::post('audit/views', [AuditLogController::class, 'view']);

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\SignOutBackup;
 use App\Modules\UserManagement\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Process\PendingProcess;
@@ -145,7 +146,13 @@ it('takes issue reports from both roles and serves the reference lists', functio
     $this->getJson('/api/reference/personnel-types')->assertJsonPath('data.0', 'Teacher');
 });
 
-it('backs up after a sign-out when a location is enabled, and signs out quietly when none is', function () {
+it('starts the sign-out backup in its own process, so signing out does not wait for it', function () {
+    $this->mock(SignOutBackup::class)->shouldReceive('start')->once()->with($this->staff->id, 'staff');
+    signIn($this->staff);
+    $this->postJson('/api/auth/logout')->assertNoContent();
+});
+
+it('backs up as the account that signed out, and quietly does nothing when no location is enabled', function () {
     Process::fake(function (PendingProcess $process) {
         $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
         file_put_contents($file, '-- dump
@@ -153,14 +160,12 @@ it('backs up after a sign-out when a location is enabled, and signs out quietly 
 
         return Process::result('', '', 0);
     });
-    $this->withoutDefer();
-    signIn($this->staff);
-    $this->postJson('/api/auth/logout')->assertNoContent(); // no location: nothing to run, no error
+    $this->artisan('cliniq:backup', ['--user' => $this->staff->id, '--role' => 'staff'])->assertExitCode(1); // no location
     expect(DB::table('backup_logs')->count())->toBe(0);
 
-    $this->app['auth']->forgetGuards();
     signIn($this->staff);
     $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => tempLocation()])->assertCreated();
-    $this->postJson('/api/auth/logout')->assertNoContent();
-    expect(DB::table('backup_logs')->latest('id')->value('status'))->toBe('ok');
+    $this->artisan('cliniq:backup', ['--user' => $this->staff->id, '--role' => 'staff'])->assertExitCode(0);
+    expect(DB::table('backup_logs')->latest('id')->value('status'))->toBe('ok')
+        ->and(DB::table('audit_logs')->where('target_type', 'backup')->latest('id')->value('actor_user_id'))->toBe($this->staff->id);
 });

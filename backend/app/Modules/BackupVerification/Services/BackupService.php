@@ -21,14 +21,14 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Backups (ADR-037, ADR-039, ADR-052, ADR-079): one database dump per run, zipped with a manifest and
- * copied to every enabled location under `<location>\.cliniq\backups\YYYY\MM\`, keeping the latest
- * `backup_keep_last`. `mysqldump` runs from an argument list (never a shell string), with the password in
+ * copied to every enabled location under `<location>\.cliniq\backups\YYYY\MM\`, keeping a GFS
+ * rotation (`BackupRetention`, ADR-099). `mysqldump` runs from an argument list (never a shell string), with the password in
  * a temporary options file (never on the command line). Locations are added and disabled, never edited
  * or deleted. Both roles have the same abilities.
  */
 final class BackupService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings, private readonly BackupSchedule $schedule) {}
 
     /** @return array<string, mixed> `BackupStatusView`: latest, needsVerification, recentFailure, history, verifiedByName */
     public function status(bool $summary = false): array
@@ -47,7 +47,7 @@ final class BackupService
         ])->all());
         $latest = $history[0] ?? null;
         if ($summary) {
-            return ['latest' => $latest, 'needsVerification' => $latest !== null && $latest['status'] === 'ok' && $latest['verifiedByUserId'] === null];
+            return ['latest' => $latest, 'needsVerification' => $latest !== null && $latest['status'] === 'ok' && $latest['verifiedByUserId'] === null, 'schedule' => $this->schedule->summary()];
         }
         $verifier = $latest === null || $latest['verifiedByUserId'] === null ? null : DB::table('users')->where('id', $latest['verifiedByUserId'])->value('name');
 
@@ -57,6 +57,7 @@ final class BackupService
             'recentFailure' => array_values(array_filter($history, fn (array $b): bool => $b['status'] === 'failed'))[0] ?? null,
             'history' => $history,
             'verifiedByName' => is_string($verifier) ? $verifier : null,
+            'schedule' => $this->schedule->summary(),
         ];
     }
 
@@ -132,10 +133,12 @@ final class BackupService
         return $this->status();
     }
 
-    /** @return array{locations: list<array<string, mixed>>, keepLast: int} the status of each path is checked now */
+    /** @return array{locations: list<array<string, mixed>>} the status of each path is checked now */
     public function locations(): array
     {
         $out = [];
+        $lastSuccess = $this->lastSuccessByLocation();
+        $staleBefore = CarbonImmutable::now()->subHours($this->settings->int('stale_backup_hours'));
         foreach (DB::table('backup_locations')->orderBy('id')->get() as $l) {
             $status = self::pathStatus((string) Row::str($l, 'path'));
             if ($status !== Row::str($l, 'status')) {
@@ -146,10 +149,37 @@ final class BackupService
                 'id' => (string) Row::int($l, 'id'), 'label' => (string) Row::str($l, 'label'), 'path' => (string) Row::str($l, 'path'),
                 'enabled' => Row::str($l, 'enabled') === '1', 'status' => $status,
                 'lastBackupAt' => $at === null ? null : ClinicTime::iso(CarbonImmutable::parse($at)), 'lastResult' => Row::str($l, 'last_result'),
+                ...$this->lag($lastSuccess[(int) Row::int($l, 'id')] ?? null, Row::str($l, 'enabled') === '1', $staleBefore),
             ];
         }
 
-        return ['locations' => $out, 'keepLast' => $this->settings->int('backup_keep_last')];
+        return ['locations' => $out];
+    }
+
+    /**
+     * When each location last received a successful backup (ADR-098): the external drive is often
+     * unplugged, and a run still counts as `ok` while another location worked.
+     *
+     * @return array<int, string> location id to `ran_at`
+     */
+    public function lastSuccessByLocation(): array
+    {
+        $out = [];
+        foreach (DB::table('backup_location_results as r')->join('backup_logs as b', 'b.id', '=', 'r.backup_log_id')
+            ->where('r.status', 'ok')->groupBy('r.backup_location_id')
+            ->selectRaw('r.backup_location_id as id, max(b.ran_at) as at')->get() as $row) {
+            $out[(int) Row::int($row, 'id')] = (string) Row::str($row, 'at');
+        }
+
+        return $out;
+    }
+
+    /** @return array{lastSuccessAt: string|null, lagging: bool} lagging: enabled, and no success within the stale limit */
+    public function lag(?string $lastSuccess, bool $enabled, CarbonImmutable $staleBefore): array
+    {
+        $at = $lastSuccess === null ? null : CarbonImmutable::parse($lastSuccess);
+
+        return ['lastSuccessAt' => $at === null ? null : ClinicTime::iso($at), 'lagging' => $enabled && ($at === null || $at->lessThan($staleBefore))];
     }
 
     /** @return array<string, mixed> `BackupLocation`; a location is never edited (add a new one, disable the old) */
@@ -314,12 +344,11 @@ final class BackupService
         }
     }
 
-    /** The oldest backups beyond the latest `backup_keep_last` (ADR-052). */
+    /** Backups outside the GFS rotation (ADR-099; it replaced ADR-052's "latest 60"). */
     private function prune(string $backups): void
     {
         $files = glob($backups.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'cliniq-*.zip') ?: [];
-        usort($files, fn (string $a, string $b): int => strcmp(basename($b), basename($a)));
-        foreach (array_slice($files, $this->settings->int('backup_keep_last')) as $old) {
+        foreach (BackupRetention::expired($files, CarbonImmutable::now()) as $old) {
             @unlink($old);
         }
     }

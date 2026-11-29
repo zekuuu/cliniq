@@ -183,7 +183,8 @@ it('pages the Student List and the Incomplete Records Queue with counts, and giv
 
     DB::table('backup_logs')->insert([['run_key' => 'a', 'ran_at' => '2026-11-08 18:00:00', 'status' => 'ok', 'file_size_bytes' => 10], ['run_key' => 'b', 'ran_at' => '2026-11-09 18:00:00', 'status' => 'ok', 'file_size_bytes' => 10]]);
     $summary = $this->getJson('/api/backups/status?summary=1')->assertOk()->json('data');
-    expect(array_keys($summary))->toBe(['latest', 'needsVerification'])->and($summary['latest']['lastRun'])->toStartWith('2026-11-09');
+    // `schedule`: the next automatic backup and the scheduler's heartbeat (ADR-098).
+    expect(array_keys($summary))->toBe(['latest', 'needsVerification', 'schedule'])->and($summary['latest']['lastRun'])->toStartWith('2026-11-09');
 
     signIn($this->admin);
     $this->getJson('/api/students/incomplete?page=1')->assertForbidden();

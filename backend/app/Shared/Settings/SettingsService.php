@@ -31,6 +31,17 @@ final class SettingsService
         return (int) $value;
     }
 
+    public function string(string $key): string
+    {
+        return $this->all()[$key] ?? throw new \RuntimeException("Missing system setting {$key}.");
+    }
+
+    /** A `bool` setting is stored as `true` or `false`. */
+    public function bool(string $key): bool
+    {
+        return $this->string($key) === 'true';
+    }
+
     /** @param array<string, int|string> $values */
     public function save(array $values, ?int $userId): void
     {

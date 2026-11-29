@@ -41,6 +41,7 @@ const ADMIN_MAY = [
     'GET api/school-years', 'GET api/school-years/reminder', 'GET api/archive/years', 'GET api/archive/students',
     // backups, full (ADR-037); audit log, view; issue reports (Q12)
     'GET api/backups/status', 'POST api/backups/verify-latest', 'POST api/backups/run', 'GET api/backups/folders', 'GET api/backups/locations', 'POST api/backups/locations', 'PUT api/backups/locations/{id}/enabled',
+    'GET api/settings/backup', 'PUT api/settings/backup', // ADR-099
     'GET api/audit-log', 'POST api/audit/views', 'POST api/issue-reports', 'GET api/issue-reports',
 ];
 

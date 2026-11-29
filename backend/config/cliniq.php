@@ -36,4 +36,7 @@ return [
     /* The mysqldump that backups run (ADR-052, ADR-079); XAMPP's by default. */
     'mysqldump_path' => (string) env('CLINIQ_MYSQLDUMP_PATH', 'C:\\xampp\\mysql\\bin\\mysqldump.exe'),
 
+    /* The php.exe that runs the backup at sign-out under Apache (SignOutBackup); XAMPP's by default. */
+    'php_path' => (string) env('CLINIQ_PHP_PATH', 'C:\\xampp\\php\\php.exe'),
+
 ];

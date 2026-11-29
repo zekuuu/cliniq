@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\BackupSchedule;
 use App\Modules\BackupVerification\Services\BackupService;
 use App\Modules\Dashboard\Services\CalendarService;
 use App\Modules\UserManagement\Services\UserService;
@@ -58,10 +59,20 @@ Artisan::command('cliniq:reset-admin-password', function (UserService $users): i
     return 0;
 })->purpose('Offline break-glass: reset the Administrator password');
 
-// The nightly backup (ADR-037) to every enabled location; at 18:00 while the clinic PC is still on.
-Artisan::command('cliniq:backup', function (BackupService $backups): int {
+// The nightly backup (ADR-037) to every enabled location. The scheduler runs it with --if-due every
+// minute: it backs up once after 16:00, or within a minute of the PC starting if 16:00 was missed
+// (ADR-098). Sign-out starts it with --user and --role, so the audit entry names who signed out.
+Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=system} {--if-due : Only when no backup has run since the last nightly time}', function (BackupService $backups, BackupSchedule $schedule): int {
+    if ($this->option('if-due')) {
+        $schedule->tick();
+        if (! $schedule->isDue()) {
+            return 0;
+        }
+    }
+    $user = $this->option('user');
+    $role = $this->option('role');
     try {
-        $status = $backups->run(null, 'system');
+        $status = $backups->run(is_numeric($user) ? (int) $user : null, is_string($role) ? $role : 'system');
     } catch (BusinessRuleViolation|ApiError $e) {
         $this->error($e->getMessage());
 
@@ -73,7 +84,7 @@ Artisan::command('cliniq:backup', function (BackupService $backups): int {
     return 0;
 })->purpose('Back up the database to every enabled backup location');
 
-Schedule::command('cliniq:backup')->dailyAt('18:00')->withoutOverlapping();
+Schedule::command('cliniq:backup --if-due')->everyMinute()->withoutOverlapping();
 
 // Hourly while the clinic PC is on, so a day the PC was off at the usual time still syncs.
 Schedule::command('cliniq:sync-holidays')->hourly()->between('7:00', '18:00')->withoutOverlapping();

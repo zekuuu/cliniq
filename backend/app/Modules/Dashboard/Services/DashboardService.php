@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Dashboard\Services;
 
+use App\Modules\BackupVerification\Services\BackupSchedule;
+use App\Modules\BackupVerification\Services\BackupService;
 use App\Modules\InventoryTracker\Services\InventoryService;
 use App\Modules\ReportsGeneration\Services\MonthlyReportService;
 use App\Modules\StudentRecords\Services\StudentService;
@@ -37,6 +39,8 @@ final class DashboardService
         private readonly StudentService $students,
         private readonly SchoolYears $schoolYears,
         private readonly CalendarService $calendar,
+        private readonly BackupService $backups,
+        private readonly BackupSchedule $backupSchedule,
     ) {}
 
     /**
@@ -132,7 +136,9 @@ final class DashboardService
             'frequentVisitorMinVisits' => $this->settings->int('frequent_visitor_min_visits'),
             'showFrequentVisitors' => DB::table('reference_settings')->where('setting_key', 'show_frequent_visitors')->value('setting_value') !== 'false',
             'percentMinPriorCount' => $this->settings->int('percent_min_prior_count'),
-            'backupAlert' => $this->backupAlert(),
+            'backupAlert' => $backupAlert = $this->backupAlert(),
+            'backupSchedule' => $this->backupSchedule->summary(),
+            'laggingBackupLocations' => $backupAlert === null ? $this->laggingBackupLocations() : [],
             'schoolYearReminder' => $this->schoolYears->reminder($today, $admin ? 'admin' : 'staff'),
             'inventoryAlerts' => self::inventoryAlerts($inventory, $today),
             'complaintTrends' => $this->trends($trend, $range),
@@ -337,6 +343,28 @@ final class DashboardService
         }
 
         return CarbonImmutable::parse((string) $last)->diffInHours(CarbonImmutable::now()) > $hours ? ['kind' => 'stale'] + $base : null;
+    }
+
+    /**
+     * Enabled locations with no successful backup within the stale limit while another location is
+     * fine, such as an unplugged external drive (ADR-098). When every location is behind,
+     * `backupAlert` already says so.
+     *
+     * @return list<array{label: string, lastSuccessAt: string|null}>
+     */
+    private function laggingBackupLocations(): array
+    {
+        $last = $this->backups->lastSuccessByLocation();
+        $staleBefore = CarbonImmutable::now()->subHours($this->settings->int('stale_backup_hours'));
+        $out = [];
+        foreach (DB::table('backup_locations')->where('enabled', 1)->orderBy('id')->get(['id', 'label']) as $l) {
+            $lag = $this->backups->lag($last[(int) Row::int($l, 'id')] ?? null, true, $staleBefore);
+            if ($lag['lagging']) {
+                $out[] = ['label' => (string) Row::str($l, 'label'), 'lastSuccessAt' => $lag['lastSuccessAt']];
+            }
+        }
+
+        return $out;
     }
 
     /**
