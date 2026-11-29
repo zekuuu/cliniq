@@ -1,5 +1,13 @@
 # Changelog
 
+| Sunday, November 29, 2026 — 08:08 PHT | Settled how the clinic PC serves the built frontend (it was `LATER`): Environment-Setup.md's port 80 vhost now uses the tested 8081 rules (API to Laravel, missing `assets/` file 404, other addresses to `index.html`, `index.html` not cached, `AllowOverride None`) and names `npm run prod` as the build step. | [session](Agent-Sessions/2026-11-29-stale-chunk-reload-after-update.md) |
+
+| Sunday, November 29, 2026 — 00:11 PHT | A tab opened before an update no longer crashes with "Failed to fetch dynamically imported module": `main.tsx` reloads once on Vite's `vite:preloadError` (at most once per 10 s). The 8081 vhost answers 404 for a missing `assets/` file and sends `index.html` with `Cache-Control: no-cache`. | [session](Agent-Sessions/2026-11-29-stale-chunk-reload-after-update.md) |
+
+| Saturday, November 28, 2026 — 22:15 PHT | First full `/update-project-docs` audit: all 26 Project Plan and SRS section files checked both ways against the Knowledge Base; 77 marked edits (Plan 26, SRS 51), new DR-091, DR-092, FR-067; import rule follows the code (ADR-047/051 notes); three figures redrawn; independent review fixes applied. | [session](Agent-Sessions/2026-11-28-project-docs-audit-full.md), [coverage](Project-Docs-Audit-2026-11-28/NOTES.md) |
+
+| Saturday, November 28, 2026 — 19:52 PHT | New `/update-project-docs` command: a full, recorded audit of every Project Plan and SRS section against the Knowledge Base; `/update-docs` step 8 now runs it. Project documents README names it and states that no full audit is recorded yet. | [session](Agent-Sessions/2026-11-28-docs-update-project-docs-command.md) |
+
 | Saturday, November 28, 2026 — 19:44 PHT | Sync follow-up: `setup-step.md` puts the demo school in `cliniq_dev`; `docs:adrs` keeps quoted Status lines and fills "Changed" (72 rows); `COMMANDS.md` lists every script; `docs:facts --tests` runs Pest on `cliniq_check_pest` and records a failed suite's summary (frontend 1,309 of 1,310 under load, 1,310 on rerun; backend 265). `/update-docs` updated for every agent. | [session](Agent-Sessions/2026-11-28-docs-main-sync-local-tree.md) |
 
 | Saturday, November 28, 2026 — 19:21 PHT | Documentation sync on the local tree (`main` `960db50c` plus uncommitted session-stability changes): READMEs, Start-Here digest and folder tables, API-Contract 429 row, Facts sheet; project documents unchanged. All docs checks pass; independent review found 2 wording issues, fixed. | [session](Agent-Sessions/2026-11-28-docs-main-sync-local-tree.md), [NOTES](Main-Sync-2026-11-28/NOTES.md) |
