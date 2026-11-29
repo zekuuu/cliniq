@@ -303,7 +303,7 @@ Database: MariaDB 10.4 or later, as shipped with XAMPP (the schema's stated targ
 
 ## Deployment
 
-CLINIQ runs on the clinic PC only, at \`http://localhost\`: no LAN access, no hostname, no HTTPS, inbound connections blocked by Windows Firewall. The Admin account is used on the clinic PC. The clinician sends the Principal the Monthly Report as a PDF (printed, or saved with the browser's Save as PDF). Backups must not stay only on the clinic PC's own disk: a second drive or a USB drive kept elsewhere. Source: ADR-029, ADR-039, ADR-079.
+CLINIQ runs on the clinic PC only, at \`http://localhost\`: no LAN access, no hostname, no HTTPS, inbound connections blocked by Windows Firewall. The Admin account is used on the clinic PC. The clinician sends the Principal the Monthly Report as a PDF (printed, or saved with the browser's Save as PDF). Backups must not stay only on the clinic PC's own disk: a second drive or a USB drive kept elsewhere. Source: ADR-029, ADR-039, ADR-079. Every \`npm run prod\` deletes the previous build's screen files, so a tab opened before it is out of date: it reloads once, then shows "CLINIQ was updated. Reload to continue." (ADR-097).
 
 ## Session, lock-out and idle sign-out
 

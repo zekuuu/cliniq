@@ -122,14 +122,14 @@ Point Apache at Laravel's `public` folder only, never at `backend/` itself: `.en
         RewriteRule ^ index.html [L]
     </Directory>
     <Files "index.html">
-        Header set Cache-Control "no-cache"
+        Header set Cache-Control "no-store"
     </Files>
 </VirtualHost>
 ```
 
 In `C:\xampp\apache\conf\httpd.conf`, change `Listen 80` to `Listen 127.0.0.1:80`, so Apache does not answer on the network at all. MariaDB is already bound to `127.0.0.1` (above). No hosts-file entry is needed.
 
-**How the built frontend is served** (settled Sunday, November 29, 2026 — 08:08 PHT; it was `LATER`). Apache serves the built frontend and the API from the same `http://localhost`. Build it from the repo root with `npm run prod`, which builds with `VITE_API_URL=/api` and copies `frontend/dist` into `backend/public` (`index.php`, `.htaccess`, `favicon.ico` and `robots.txt` stay). `/api` and `/sanctum` go to Laravel; any other address that is not a file gets `index.html`, so a refresh on `/students` opens that screen. `AllowOverride None` means `backend/public/.htaccess` is not read: those rules would send screen addresses to Laravel, which has no web routes. The same rules run on the local demo vhost at `http://localhost:8081` (`backend/storage/load/vhost-8081.conf`). After an update, `index.html` is fetched fresh (`no-cache`). A tab left open across the update reloads once when it asks for a screen file the update removed (`frontend/src/main.tsx`, `vite:preloadError`).
+**How the built frontend is served** (settled Sunday, November 29, 2026 — 08:08 PHT; it was `LATER`). Apache serves the built frontend and the API from the same `http://localhost`. Build it from the repo root with `npm run prod`, which builds with `VITE_API_URL=/api` and copies `frontend/dist` into `backend/public` (`index.php`, `.htaccess`, `favicon.ico` and `robots.txt` stay). `/api` and `/sanctum` go to Laravel; any other address that is not a file gets `index.html`, so a refresh on `/students` opens that screen. `AllowOverride None` means `backend/public/.htaccess` is not read: those rules would send screen addresses to Laravel, which has no web routes. The same rules run on the local demo vhost at `http://localhost:8081` (`backend/storage/load/vhost-8081.conf`). After an update, `index.html` is fetched fresh: it is sent with `no-store`, because a browser that restores its old tabs at start-up reuses a cached page even when it is marked `no-cache` (ADR-097). A tab left open across the update reloads once when it asks for a screen file the update removed (`frontend/src/lib/staleBuild.ts`, `vite:preloadError`); if the file is still missing, it shows "CLINIQ was updated. Reload to continue." instead of an error. Restart Apache after any change to `httpd-vhosts.conf`: the rules take effect only then.
 
 ## Clinic PC only
 
@@ -198,7 +198,7 @@ opcache.revalidate_freq=60
 
 With `validate_timestamps=1`, an update is picked up within a minute. Restart Apache after an update to pick it up at once.
 
-**3. Compression and caching of the built frontend.** In `C:\xampp\apache\conf\httpd.conf`, uncomment `LoadModule deflate_module modules/mod_deflate.so` (`mod_headers` is already loaded). Then add the following inside CLINIQ's `<VirtualHost>`. The `assets/` files carry a content hash in their names, so the browser may keep them for a year. `index.html` is checked every time, so an update is seen at once.
+**3. Compression and caching of the built frontend.** In `C:\xampp\apache\conf\httpd.conf`, uncomment `LoadModule deflate_module modules/mod_deflate.so` (`mod_headers` is already loaded). Then add the following inside CLINIQ's `<VirtualHost>`. The `assets/` files carry a content hash in their names, so the browser may keep them for a year. `index.html` is never stored (`no-store`), so an update is seen at once, even in a tab the browser restores at start-up (ADR-097).
 
 ```apache
 AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
@@ -206,7 +206,7 @@ AddOutputFilterByType DEFLATE text/html text/css application/javascript applicat
     Header set Cache-Control "public, max-age=31536000, immutable"
 </LocationMatch>
 <Files "index.html">
-    Header set Cache-Control "no-cache"
+    Header set Cache-Control "no-store"
 </Files>
 ```
 

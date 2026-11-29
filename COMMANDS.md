@@ -50,6 +50,7 @@ Databases:
 | `C:\xampp\mysql\bin\mysqldump.exe -u root -p cliniq > cliniq-backup.sql` | any | Export `cliniq` to SQL |
 | `C:\xampp\mysql\bin\mysql.exe -u root -p cliniq < cliniq-backup.sql` | any | ⚠ Import SQL into `cliniq` |
 
+**After every `npm run prod`** (ADR-097): the rebuild deletes the old screen files, so a CLINIQ tab opened before it is out of date. Close old CLINIQ tabs, or press Ctrl+Shift+R in each. For a demo or the defense, open one fresh window. An old tab reloads itself once when it needs a deleted file; if that fails, it says "CLINIQ was updated. Reload to continue." After editing `httpd-vhosts.conf`, restart Apache from the XAMPP Control Panel, or the change does nothing.
 
 ## All scripts
 
