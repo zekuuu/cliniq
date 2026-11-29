@@ -9,10 +9,16 @@ import {
   startMockSession,
   type SessionUser,
 } from '../lib/mock-db'
+import * as data from '../lib/data'
 import { db } from '../lib/mock-db/store'
 import { SHOW_SHORTCUTS_EVENT } from '../lib/shortcuts'
 import { renderWithRouter } from '../test/renderWithRouter'
 import { openAccountMenu } from '../test/accountMenu'
+
+vi.mock('../lib/data', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/data')>()
+  return { ...real, logoutMockSession: vi.fn(real.logoutMockSession) }
+})
 
 const STAFF: SessionUser = { id: 'user-staff-01', name: 'Jennesse Baas', role: 'staff' }
 const ADMIN: SessionUser = { id: 'user-admin-01', name: 'Principal', role: 'admin' }
@@ -210,6 +216,27 @@ describe('Account menu', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Sign out of CLINIQ?' })
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus()
     expect(onLogout).not.toHaveBeenCalled()
+  })
+
+  it('keeps the dialog open reading "Signing out…" until the sign-out finishes', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    vi.mocked(data.logoutMockSession).mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    )
+    const onLogout = shell()
+    await openAccountMenu(user)
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Sign out of CLINIQ?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Sign Out' }))
+
+    expect(dialog).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: /Signing out/ })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    expect(onLogout).not.toHaveBeenCalled()
+
+    await act(async () => finish())
+    expect(onLogout).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -137,8 +137,9 @@ export function AppShell({ user, active, children, onLogout }: AppShellProps) {
     setIsReportIssueOpen(true)
   }
 
+  // The dialog stays open with "Signing out…" until the server answers, so the wait is visible;
+  // success leaves the shell, a failure keeps the dialog for another try.
   async function handleLogout() {
-    setIsConfirmingSignOut(false)
     setIsLoggingOut(true)
     try {
       await logoutMockSession(user)
@@ -291,16 +292,26 @@ export function AppShell({ user, active, children, onLogout }: AppShellProps) {
       <Modal
         open={isConfirmingSignOut}
         title="Sign out of CLINIQ?"
-        onClose={() => setIsConfirmingSignOut(false)}
+        onClose={() => !isLoggingOut && setIsConfirmingSignOut(false)}
       >
         <p className="text-sm text-text-secondary">
           Anything not yet saved on this screen will be lost.
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button variant="neutral" data-autofocus onClick={() => setIsConfirmingSignOut(false)}>
+          <Button
+            variant="neutral"
+            data-autofocus
+            disabled={isLoggingOut}
+            onClick={() => setIsConfirmingSignOut(false)}
+          >
             Cancel
           </Button>
-          <Button variant="secondary" onClick={() => void handleLogout()}>
+          <Button
+            variant="secondary"
+            loading={isLoggingOut}
+            loadingText="Signing out…"
+            onClick={() => void handleLogout()}
+          >
             Sign Out
           </Button>
         </div>
