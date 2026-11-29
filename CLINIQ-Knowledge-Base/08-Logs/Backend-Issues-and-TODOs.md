@@ -6,7 +6,7 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 5 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 28 (recounted Saturday, November 28, 2026 — 22:10 PHT: three decisions from the project documents audit).
+Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 5 · LATER 31 · FIX-FRONTEND 0 | Notes: NOTE 21 · VERIFY 0 | Done: 29 (recounted Sunday, November 29, 2026 — 10:26 PHT: the Student List last-4 LRN search).
 
 **Open `FIX` items:** none.
 
@@ -115,6 +115,8 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 - [ ] **[DECIDE]** **The API accepts any emergency contact number format** (logged Saturday, November 28, 2026 — 22:10 PHT). The student and staff forms (`phone.ts`) and the staff import refuse a number that is not a Philippine mobile or landline number, but the student and staff save endpoints do not check the format (`StudentService.php`, `PersonnelService.php`). SRS DR-091 now says the forms and the staff import refuse it. Decide whether the API should refuse it too. Session: [2026-11-28-project-docs-audit-full](Agent-Sessions/2026-11-28-project-docs-audit-full.md)
 
 ## Done
+
+- [x] **[DONE]** **The Student List search ignored the shown last 4 digits of the LRN** (logged and resolved Sunday, November 29, 2026 — 10:26 PHT; found while scripting the demo video). ADR-087 says up to 4 typed digits also match the last 4 of the LRN, and names the Student List, but `StudentService::list` (`POST /api/students/query`) matched only the start of the LRN, so "0042" found nothing; the pickers and the top-bar search already used `Lrn::searchMatches`. Resolved Sunday, November 29, 2026 — 10:26 PHT: the list uses `Lrn::searchMatches` too. Evidence: a new `/api/students/query` assertion in `StudentRecordsTest.php` failed before and passes after; full Pest on `cliniq_check_pest` 265 passed; live on 8081 "0042" lists the two students whose LRN ends in 0042. Session: [2026-11-29-backend-student-list-lrn-last4](Agent-Sessions/2026-11-29-backend-student-list-lrn-last4.md)
 
 - [x] **[DONE]** **Move the running app off `cliniq_testing`** (logged Saturday, November 28, 2026 — 17:23 PHT). The demo on 8081 ran on `cliniq_testing`, which `composer test`, `migrate:fresh` and the load builder wipe. A reseed at 18:04:57 on Friday, November 27, 2026 erased the defense day's audit rows. Prepared: `backend/storage/load/setup-cliniq_dev.cmd` (git-ignored). It runs as root and creates `cliniq_dev` from a copy, with the usual grants. Left: Zean runs it. Then set `DB_DATABASE=cliniq_dev` in `backend/.env` and in the 8081 vhost (`C:/xampp/apache/conf/extra/httpd-vhosts.conf` and `backend/storage/load/vhost-8081.conf`), and restart Apache. Session: [2026-11-28-backend-signouts-load-errors-env-race](Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md) Resolved Saturday, November 28, 2026 — 19:47 PHT: Zean ran the root step, set `DB_DATABASE=cliniq_dev` in `backend/.env` and restarted Apache (18:52); both vhost files set `SetEnv DB_DATABASE cliniq_dev`, and `php artisan db:show` reports `cliniq_dev`.
 

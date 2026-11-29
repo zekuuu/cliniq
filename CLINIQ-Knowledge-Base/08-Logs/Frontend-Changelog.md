@@ -1,5 +1,7 @@
 # Changelog
 
+| Sunday, November 29, 2026 — 10:22 PHT | Undo now refreshes the screen on view: after Edit Student returned to the profile, Undo restored the record but the profile kept the edited value until a reload. `notify.undoable` sends `cliniq:undone` on success and `useAsyncData` reloads on it (covers Edit Staff and Visit Details too). New test; Vitest 1,311 passed; deployed to `backend/public`. | [session](Agent-Sessions/2026-11-29-undo-refresh-demo-video.md) |
+
 | Sunday, November 29, 2026 — 08:08 PHT | Settled how the clinic PC serves the built frontend (it was `LATER`): Environment-Setup.md's port 80 vhost now uses the tested 8081 rules (API to Laravel, missing `assets/` file 404, other addresses to `index.html`, `index.html` not cached, `AllowOverride None`) and names `npm run prod` as the build step. | [session](Agent-Sessions/2026-11-29-stale-chunk-reload-after-update.md) |
 
 | Sunday, November 29, 2026 — 00:11 PHT | A tab opened before an update no longer crashes with "Failed to fetch dynamically imported module": `main.tsx` reloads once on Vite's `vite:preloadError` (at most once per 10 s). The 8081 vhost answers 404 for a missing `assets/` file and sends `index.html` with `Cache-Control: no-cache`. | [session](Agent-Sessions/2026-11-29-stale-chunk-reload-after-update.md) |

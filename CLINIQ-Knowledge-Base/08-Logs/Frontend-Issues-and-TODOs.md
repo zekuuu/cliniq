@@ -17,7 +17,7 @@
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 523 (all in Issues-Done-Archive.md) (recounted Saturday, November 28, 2026 — 21:47 PHT: two documentation items from the project documents audit).
+Open: FIX 0 · AUDIT 0 · DOC 26 · DECIDE 2 · LATER 15 | Notes: NOTE 83 · VERIFY 29 | Done: 524 (all in Issues-Done-Archive.md) (recounted Sunday, November 29, 2026 — 10:22 PHT: the Undo refresh fix).
 
 - [ ] **[DOC]** **Canonical toast visuals need ADR-096 review** (logged Thursday, November 26, 2026 — 22:43 PHT). The Frontend Context Brief and Frontend Design Reference should replace their white-toast description with light semantic fills and accent borders. The knowledge-base Design System and shared toast skill are updated. Session: [2026-11-26-authenticator-qr-and-toast-colors](Agent-Sessions/2026-11-26-authenticator-qr-and-toast-colors.md).
 
