@@ -24,10 +24,10 @@ Modules 1 to 5 are the baseline (from the Software Engineering I Technical Docum
 
 ### 1. User Management — *Access: Admin/Principal (manages every account, ADR-033)*
 **Login Authentication** *(Staff, Admin/Principal — everyone with an account)*
-- **Admin idle sign-out (ADR-048, built Friday, October 30, 2026 — 00:17 PHT):** the Admin/Principal is signed out after `config.adminIdleMinutes` (30) without pointer, key or scroll activity; a "Still there?" notice appears a minute before, and Login then says "You were signed out after 30 minutes of inactivity." The clinician has no idle timeout (ADR-015).
+- **Admin idle sign-out (ADR-048, built Friday, October 30, 2026 — 00:17 PHT):** the Admin/Principal is signed out after `config.adminIdleMinutes` (30) without pointer, key or scroll activity; a "Still there?" notice appears a minute before, and Login then says "You were signed out after 30 minutes of inactivity." The clinician has no idle timeout (ADR-015). **Replaced by ADR-078 (noted Saturday, November 28, 2026 — 20:55 PHT):** both roles are now signed out after idle time, each with its own setting on the Settings page (Staff 60 minutes, Admin 30 minutes, 10 to 240), with a two-minute warning.
 - Log in (username/password)
 - Log out
-- A session lasts 1 week, until the login token expires. Staff have no idle timeout, so urgent work is never interrupted (ADR-015); the Admin/Principal has the 30-minute idle sign-out above (ADR-048)
+- A session lasts 1 week from sign-in, however active (ADR-057). Both roles are signed out after their idle setting: Staff 60 minutes, Admin/Principal 30 minutes, each 10 to 240 and changed by Staff on the Settings page (ADR-078, which replaced ADR-015's no-timeout rule for Staff and ADR-048's fixed 30 minutes)
 - Account lockout after 5 consecutive failed attempts (5-minute lock)
 - Every login logged with who and when (see Audit Trail, below)
 
@@ -36,7 +36,7 @@ Modules 1 to 5 are the baseline (from the Software Engineering I Technical Docum
 - Edit user account (name, username, role)
 - Optionally add, replace, or remove a staff-account profile picture (JPEG, PNG, or WebP, client-cropped/resized to a 256 px square); show an initials avatar when absent, keep the role badge visible, and audit the change by field name only
 - Disable or re-enable a user account (never deleted: a disabled account stays listed and in the audit history, and can't sign in)
-- Reset a password to a temporary one that must be changed at the next sign-in (no self-service recovery; a lost Admin password is fixed outside the app)
+- Reset a password to a temporary one that must be changed at the next sign-in (self-service recovery with an authenticator app is under Password Management, ADR-073; a lost Admin password with no authenticator is reset on the clinic PC with `php artisan cliniq:reset-admin-password`)
 - Never disable or demote the last active Admin/Principal, including one's own account
 - View list of all user accounts
 - Search/filter user accounts
@@ -82,14 +82,14 @@ Modules 1 to 5 are the baseline (from the Software Engineering I Technical Docum
 
 **Contact Information Management**
 - Add/edit one or more emergency contacts — *Staff*. Optional at saving, and the record shows as Incomplete until one is added (ADR-059); the ordered list has no fixed maximum, its first contact is primary, and Staff can move another contact to the top.
-- View all emergency contacts, primary first, with each contact's verification state — *Staff*
-- Mark each contact number as verified/unverified — *Staff*
+- View all emergency contacts, primary first — *Staff*
+- ~~Mark each contact number as verified/unverified~~ Removed by ADR-088 (noted Saturday, November 28, 2026 — 20:55 PHT): contacts keep name, relationship, phone and order, with no verification state.
 - A student has **no number of their own** on the record (ADR-054): families are reached through the emergency contacts. Staff records keep theirs.
 - **Birthdate (optional)** (ADR-054): a real date, never in the future. The form shows a soft note when the age is more than `config.unusualAgeYears` (3, to confirm) from the usual age for the grade (Kinder 5, Grade n is n + 5), and still saves. The age is calculated, never stored; the Student Profile header shows it. The date shows only in the profile details, the Add/Edit Student form and the profile printout, never on a list, picker, Dashboard, report or other printout.
 
 **Yearly List and Archiving (ADR-047, ADR-051) — the import is built (the screen on sample data; the backend, with its preview, Sunday, November 15, 2026); the 5-year deletion is not built**
 - Grade level and section come from one yearly import of the registrar's student list; there is no bulk promotion button. The import adds new students, updates continuing ones (and fills each student's birthdate when the list has one, ADR-054) and flags students missing from the new list. It waits for the school's data privacy agreement
-- Before the import is applied, the clinician sees the list of students that would be archived. A student missing from the new list is then archived automatically, without a reason; a returning student is restored, not re-created
+- Before the import is applied, the clinician sees the list of students that would be archived. Only the missing students the clinician checks are archived (none are checked at first), with the reason "Not on the new list"; a student on the new list whose record is archived keeps the archive and has only the grade and section updated (`StudentImportService.php`, `StudentImportPage.tsx`; Zean chose this built behaviour over ADR-047 and ADR-051's automatic archive and restore, Saturday, November 28, 2026 — 21:45 PHT)
 - The clinician can also archive a single record at any time (built)
 - A student's record is kept **5 years from the archive date**, then deleted; the audit log is kept 10 years
 
@@ -105,10 +105,10 @@ Modules 1 to 5 are the baseline (from the Software Engineering I Technical Docum
 - Resolve/complete a flagged record
 - Log which staff member resolved each flag
 
-**Parent Contact Validation**
-- Prompt staff to verify the contact number on first save
-- Re-flag the record if the number is unreachable during an emergency
-- Log verification with class adviser/Registrar's Office
+**Parent Contact Validation** — *removed by ADR-088 (noted Saturday, November 28, 2026 — 20:55 PHT); kept here as history. An unreachable contact no longer changes a contact state or creates a re-verification task; parent-notification attempts record only who was called and the outcome.*
+- ~~Prompt staff to verify the contact number on first save~~
+- ~~Re-flag the record if the number is unreachable during an emergency~~
+- ~~Log verification with class adviser/Registrar's Office~~
 
 ### 2a. Staff Patients (ADR-043) — *Access: Staff (School Clinician) only*
 Teachers, non-teaching staff and utility workers can be clinic patients. Built Monday, October 26, 2026.
@@ -204,7 +204,7 @@ Teachers, non-teaching staff and utility workers can be clinic patients. Built M
 - Log a notification attempt
 - Record outcome (Reached / No answer / Left message or voicemail / Wrong number) and **who was called**: one of the student's emergency contacts, or “Other” with a typed name and number
 - Timestamp every attempt, tied to the incident record
-- Flag for re-verification if the contact is unreachable
+- ~~Flag for re-verification if the contact is unreachable~~ Removed by ADR-088 (noted Saturday, November 28, 2026 — 22:10 PHT): an unreachable contact creates no re-verification task.
 - View full notification history for an incident
 
 **Not part of an incident (ADR-049, 053):** no head-injury watch list, no "parents unreachable" or "released to" fields, no emergency-medicine fields, no severity levels, and no safety rule engine for doses, ages, weights or repeat intervals — the clinician decides and the system records and keeps a trail.

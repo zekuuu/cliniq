@@ -14,7 +14,7 @@ Kept in sync with the canonical Project Plan, Section 1.4. If you edit one, edit
 
 *In scope:*
 - User Management (sign-in, two roles: Staff, and Admin/Principal who manages every account)
-- Student Records (encoding, medical history, allergies, contact validation, a yearly list import, archiving) and staff patients (teachers and school employees recorded as patients, ADR-043)
+- Student Records (encoding, medical history, allergies, emergency contacts (no contact verification since ADR-088), a yearly list import, archiving) and staff patients (teachers and school employees recorded as patients, ADR-043)
 - Clinic Visit Monitoring (daily logging, complaints, treatment with medicines taken from inventory, excuse letters, PE/Sports referrals, follow-ups)
 - Emergency Response (two-stage incident logging, hospital referral tracking, parent-notification outcome logging)
 - Reports Generation (monthly reports with a weekly breakdown, incident reports, complaint summaries, a monthly inventory print, and Sports Reports for PE instructors)
