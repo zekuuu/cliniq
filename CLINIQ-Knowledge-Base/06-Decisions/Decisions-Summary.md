@@ -379,3 +379,11 @@ Result toasts use existing light semantic fills and matching accent borders: gre
 ### ADR-097: Recover from an out-of-date build in the browser
 
 A tab running a build that `npm run prod` has replaced (left open, or restored by the browser at start-up) reloads once when it needs a deleted screen file, then shows “CLINIQ was updated. Reload to continue.” with Reload and Go to Dashboard, never React Router's developer page. The vhost sends `index.html` with `no-store`. Monday, November 30, 2026 — 04:16 PHT. [ADR-097](ADR-097-Recover-From-An-Out-Of-Date-Build.md)
+
+### ADR-098: A missed nightly backup is caught up, and the schedule is visible
+
+The scheduler checks every minute and backs up once after 16:00 (moved from 18:00: school closes at 5 PM), or within a minute of the PC starting if 16:00 was missed. The Backup page and the Staff Dashboard show the next automatic backup, warn when the scheduler has not run for a day, and name an enabled location (an unplugged drive) with no successful backup in 48 hours. Monday, November 30, 2026 — 05:25 PHT. [ADR-098](ADR-098-Catch-Up-And-Visible-Nightly-Backup.md)
+
+### ADR-099: The backup time and sign-out backup are settings, and backups follow a GFS rotation
+
+Both roles set the daily backup time (any time; a time when the PC is off becomes a catch-up) and turn the backup at every sign-out on or off in Settings, audited. Each location keeps every backup of the last 2 days, then the newest of each day for 30 days, of each week for 12 weeks and of each month for 12 months, instead of the latest 60 files. Monday, November 30, 2026 — 06:05 PHT. [ADR-099](ADR-099-Backup-Settings-And-GFS-Retention.md)
