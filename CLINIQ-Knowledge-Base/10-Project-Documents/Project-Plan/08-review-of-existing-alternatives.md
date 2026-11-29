@@ -25,7 +25,23 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 **Table 4.** Feature comparison of the related systems and CLINIQ
 
 <table>
-<tr><th>Feature</th><th>SEAIT</th><th>E-Konsulta</th><th>SurgiCare</th><th>ClinicSync</th><th>EduHealth</th><th>CLINIQ</th></tr>
+<tr><th>Feature</th><th>
+
+~~$\textcolor{red}{\text{SEAIT}}$~~**$\textcolor{green}{\text{E-Konsulta}}$**
+
+</th><th>
+
+~~$\textcolor{red}{\text{E-Konsulta}}$~~**$\textcolor{green}{\text{ClinicSync}}$**
+
+</th><th>SurgiCare</th><th>
+
+~~$\textcolor{red}{\text{ClinicSync}}$~~**$\textcolor{green}{\text{EduHealth}}$**
+
+</th><th>
+
+~~$\textcolor{red}{\text{EduHealth}}$~~**$\textcolor{green}{\text{Medical Tracker}}$**
+
+</th><th>CLINIQ</th></tr>
 <tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Role-based access control</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
 <tr><td>Dashboard overview</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>

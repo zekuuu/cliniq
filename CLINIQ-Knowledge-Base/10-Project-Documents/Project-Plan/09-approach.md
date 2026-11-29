@@ -47,7 +47,7 @@ Design principles, methods, and models:
 
 Testing methods and assessment scheme:
 
-Every iteration includes unit tests of new logic, regression tests of earlier modules, and functional checks before the review session. The frontend uses Vitest and React Testing Library, the backend uses Pest, and database constraint tests verify the schema rules. Integration testing, usability testing, and UAT follow after the modules are connected. The project is assessed through four measures:
+Every iteration includes unit tests of new logic, regression tests of earlier modules, and functional checks before the review session. The frontend uses Vitest and React Testing Library, the backend uses Pest, and database constraint tests verify the schema rules. Integration testing, usability testing, and UAT follow after the modules are ~~$\textcolor{red}{\text{connected.}}$~~**$\textcolor{green}{\text{connected. A load test on a fictional school of 900 students checks response-time budgets under Apache, as on the clinic workstation.}}$** The project is assessed through four measures:
 
 - Review sessions with the School Clinician after each iteration.
 - Automated test results for the frontend, the backend, and the database constraints.
@@ -73,8 +73,20 @@ The table below lists the technology stack CLINIQ will use.
 
 <table>
 <tr><th>Category</th><th>Technology</th><th>Reason</th></tr>
-<tr><td>Frontend</td><td>React 19, TypeScript 6, Vite 8, and Tailwind CSS 4</td><td>Builds a fast single-page application that compiles to static files, so the clinic workstation needs no Node.js at run time.</td></tr>
-<tr><td>Routing and data</td><td>React Router 7 and a promise-based data hook with feature-level API files</td><td>Provides path-based screens with one role-guarded route table. The same hook later switches from sample data to the real API.</td></tr>
+<tr><td>Frontend</td><td>
+
+React 19, TypeScript 6, Vite 8, ~~$\textcolor{red}{\text{and }}$~~Tailwind CSS ~~$\textcolor{red}{\text{4}}$~~**$\textcolor{green}{\text{4, and Sonner for action messages}}$**
+
+</td><td>Builds a fast single-page application that compiles to static files, so the clinic workstation needs no Node.js at run time.</td></tr>
+<tr><td>Routing and data</td><td>
+
+React Router ~~$\textcolor{red}{\text{7 and}}$~~**$\textcolor{green}{\text{7,}}$** a promise-based data hook with feature-level API ~~$\textcolor{red}{\text{files}}$~~**$\textcolor{green}{\text{files, and TanStack Query 5 for the long server-paged lists}}$**
+
+</td><td>
+
+Provides path-based screens with one role-guarded route table. The same ~~$\textcolor{red}{\text{hook later switches}}$~~**$\textcolor{green}{\text{API files switch}}$** ~~$\textcolor{red}{\text{from}}$~~**$\textcolor{green}{\text{between}}$** sample data ~~$\textcolor{red}{\text{to}}$~~**$\textcolor{green}{\text{and}}$** the real API.
+
+</td></tr>
 <tr><td>Charts</td><td>Chart.js 4 with react-chartjs-2</td><td>Is lighter than the alternative considered, which matters on a 4 GB workstation. Each chart has a table fallback.</td></tr>
 <tr><td>Backend</td><td>Laravel 13 (PHP 8.3 or newer) with Laravel Sanctum 4 in SPA cookie mode</td><td>Is a mature framework with built-in validation, scheduling, and testing. Sanctum suits a React and Laravel pairing and avoids storing tokens in the browser (Laravel, n.d.).</td></tr>
 <!-- p.24 -->

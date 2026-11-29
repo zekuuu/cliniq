@@ -25,7 +25,7 @@ flowchart TB
   C(("<b>CLINIQ</b><br><b>(clinic workstation)</b>"))
   CEIT -. milestone review .-> C
   CLIN -- "records,<br>reports" --> C
-  PRIN -- "view only;<br>Monthly Report (PDF)" --> C
+  PRIN -- "reads on screen, manages accounts;<br>Monthly Report (PDF)" --> C
   REG -. CSV file .-> C
   PE -. referral .-> C
   PAR -- "phone call by<br>clinician" --> C
@@ -54,7 +54,11 @@ flowchart TB
 <tr><th>Party</th><th>Role in the Project</th></tr>
 <tr><td>Cavite State University, CEIT (Prof. Kryss Coleen Creus, Course Adviser)</td><td>Parent organization. Provides academic oversight, milestone review, and grading.</td></tr>
 <tr><td>Ms. Jennesse Baas, School Clinician</td><td>Customer and product owner. Validates requirements, participates in user acceptance testing (UAT), and receives training.</td></tr>
-<tr><td>MCA Administration / Principal</td><td>Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on screen and to manage accounts. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.</td></tr>
+<tr><td>MCA Administration / Principal</td><td>
+
+Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on ~~$\textcolor{red}{\text{screen and}}$~~**$\textcolor{green}{\text{screen,}}$** to manage ~~$\textcolor{red}{\text{accounts}}$~~**$\textcolor{green}{\text{accounts, to add school events to the activity calendar, and to run and check backups}}$**. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.
+
+</td></tr>
 <tr><td>Registrar’s Office</td><td>Source of authoritative student information, including the yearly list that sets each student’s grade and section. The import waits for the school’s data privacy agreement.</td></tr>
 <!-- p.13 -->
 <tr><td>PE/Sports Department</td><td>Source of injury referrals that the Staff log. Requests a printed Sports Report. Has no system account.</td></tr>

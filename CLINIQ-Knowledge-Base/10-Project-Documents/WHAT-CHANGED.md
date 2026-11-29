@@ -1,6 +1,318 @@
 # What changed
 
-Last updated: Saturday, November 28, 2026 — 19:14 PHT · `main` 960db50c (plus uncommitted changes on `feat/session-stability`)
+Last updated: Saturday, November 28, 2026 — 21:42 PHT · `feat/session-stability` 960db50c (plus uncommitted changes)
+
+## Saturday, November 28, 2026 — 21:42 PHT · feat/session-stability 960db50c plus uncommitted changes
+
+### Project Plan
+
+**06 · 1.3 Objective 4** (p. 10). Because: ADR-050; Module-Overview (Dashboard: the possible-cluster alert is clinician only); DashboardPage.tsx.
+
+> 4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, ~~$\textcolor{red}{\text{a possible-cluster alert, }}$~~frequent-visitor warnings, and an activity calendar.
+
+**06 · 1.4 Scope, user management** (p. 11). Because: ADR-078, ADR-091 (Settings warning periods); ADR-073 (authenticator recovery); Module-Overview, Password Management.
+
+> - User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out ~~$\textcolor{red}{\text{times}}$~~**$\textcolor{green}{\text{times and warning periods, password recovery with an authenticator app}}$**, and a Report an issue window on every screen.
+
+**06 · 1.4 Scope, student records** (p. 11). Because: ADR-088 (contact verification removed); Module-Overview, Contact Information Management.
+
+> - Student records (encoding, medical history, allergies, ~~$\textcolor{red}{\text{contact validation}}$~~**$\textcolor{green}{\text{emergency contacts}}$**, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
+
+**07 · Table 1, MCA Administration / Principal** (p. 12). Because: Module-Overview (calendar events for both roles, ADR-042; Backup with the same abilities for both, ADR-037); Facts sheet routes /calendar and /backup (Both).
+
+> Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on ~~$\textcolor{red}{\text{screen and}}$~~**$\textcolor{green}{\text{screen,}}$** to manage ~~$\textcolor{red}{\text{accounts}}$~~**$\textcolor{green}{\text{accounts, to add school events to the activity calendar, and to run and check backups}}$**. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.
+
+🔵 **07 · Figure 1, Principal edge** (p. 12). Because: Module-Overview (User Management: the Admin manages every account, ADR-033); Table 1 Admin row. Figure 1: the Principal's link now reads "reads on screen, manages accounts; Monthly Report (PDF)" instead of "view only".
+
+**08 · 3.3 Table 4, column headings** (p. 18). Because: CLINIQ_Review_of_Related_Systems.md master feature table (lines 242-272): each column's ticks match these five systems, the ones reviewed in 3.2 (SEAIT is not reviewed).
+
+> ~~$\textcolor{red}{\text{SEAIT}}$~~**$\textcolor{green}{\text{E-Konsulta}}$** | ~~$\textcolor{red}{\text{E-Konsulta}}$~~**$\textcolor{green}{\text{ClinicSync}}$** | ~~$\textcolor{red}{\text{ClinicSync}}$~~**$\textcolor{green}{\text{EduHealth}}$** | ~~$\textcolor{red}{\text{EduHealth}}$~~**$\textcolor{green}{\text{Medical Tracker}}$**
+
+**09 · 4.1 Testing methods** (p. 22). Because: Test-Strategy.md (load test on a fictional 900-student school, response-time budgets on Apache).
+
+> Every iteration includes unit tests of new logic, regression tests of earlier modules, and functional checks before the review session. The frontend uses Vitest and React Testing Library, the backend uses Pest, and database constraint tests verify the schema rules. Integration testing, usability testing, and UAT follow after the modules are ~~$\textcolor{red}{\text{connected.}}$~~**$\textcolor{green}{\text{connected. A load test on a fictional school of 900 students checks response-time budgets under Apache, as on the clinic workstation.}}$** The project is assessed through four measures:
+
+**09 · Table 5, Frontend** (p. 23). Because: Tech-Stack.md (Sonner, ADR-083); Facts sheet (sonner 2.0.8).
+
+> React 19, TypeScript 6, Vite 8, ~~$\textcolor{red}{\text{and }}$~~Tailwind CSS ~~$\textcolor{red}{\text{4}}$~~**$\textcolor{green}{\text{4, and Sonner for action messages}}$**
+
+**09 · Table 5, Routing and data** (p. 23). Because: Tech-Stack.md (TanStack Query, ADR-082); ADR-080; frontend/src/lib/api/mode.ts.
+
+> React Router ~~$\textcolor{red}{\text{7 and}}$~~**$\textcolor{green}{\text{7,}}$** a promise-based data hook with feature-level API ~~$\textcolor{red}{\text{files}}$~~**$\textcolor{green}{\text{files, and TanStack Query 5 for the long server-paged lists}}$** | Provides path-based screens with one role-guarded route table. The same ~~$\textcolor{red}{\text{hook later switches}}$~~**$\textcolor{green}{\text{API files switch}}$** ~~$\textcolor{red}{\text{from}}$~~**$\textcolor{green}{\text{between}}$** sample data ~~$\textcolor{red}{\text{to}}$~~**$\textcolor{green}{\text{and}}$** the real API.
+
+**10 · FR-01** (p. 25). Because: Screen-Inventory #3 (Archive) and #42 (Settings); Facts sheet routes /archive and /settings (Both).
+
+> <b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings, }}$**maintains calendar events and accounts, has full Backup Verification, and never prints. PE/Sports Instructors have no account.
+
+**10 · FR-02** (p. 25). Because: StudentService.php (the LRN is locked once the record is saved); Functional-Requirements FR-02 and ADR-047 (a visit or incident keeps the grade and section of its date).
+
+> <b>Student and staff records.</b> Support student record encoding with duplicate detection and mandatory fields; lock the LRN once ~~$\textcolor{red}{\text{it is used}}$~~**$\textcolor{green}{\text{the record is saved}}$** and require a reason to correct a name. Record teachers and school employees as clinic patients identified by a Staff No. Import the registrar’s yearly student list (which sets grade and section) and the staff list through a preview, keep incomplete records in a review queue, and archive students missing from the new list after a ~~$\textcolor{red}{\text{review.}}$~~**$\textcolor{green}{\text{review. A visit or incident keeps the grade and section the student had when it was saved.}}$** The registrar’s file format and the school’s privacy agreement are still pending.
+
+**10 · FR-04** (p. 25). Because: Functional-Requirements FR-04; ADR-053 and ADR-070 (one main symptom and up to three extra tags).
+
+> <b>Visits, excuse letters, and referrals.</b> Log daily clinic visits with the ~~$\textcolor{red}{\text{complaint}}$~~**$\textcolor{green}{\text{symptoms (one main symptom and up to three extra tags)}}$**, treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. Handle excuse letters with one-step approval and a warning above three days, and log PE/Sports referrals. Medical certificates are out of scope.
+
+**10 · FR-06** (p. 26). Because: ADR-091 (Settings: upcoming follow-up window, default 7 days, 1 to 30); Screen-Inventory #42.
+
+> <b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up overdue after three days and close it automatically after seven; these starting values are settings that the School Clinician ~~$\textcolor{red}{\text{confirms.}}$~~**$\textcolor{green}{\text{confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.}}$**
+
+**10 · FR-07** (p. 26). Because: ADR-091 (Settings: near-expiry warning, default 30 days, 1 to 180); Screen-Inventory #42.
+
+> <b>Inventory.</b> Deduct medicines and supplies from received batches, earliest-expiring first, with low-stock and near-expiry alerts and explicit disposal of expired stock. Refuse a dispense beyond the usable stock; lock the medicines of a completed incident; add a new batch on restock; and flag a large write-off. Suggest items tagged for the selected symptom first, without blocking other ~~$\textcolor{red}{\text{items.}}$~~**$\textcolor{green}{\text{items. The near-expiry alert starts 30 days before expiry, a setting Staff can change (1 to 180 days).}}$**
+
+**10 · FR-09** (p. 26). Because: Functional-Requirements FR-10; Module-Overview display-privacy rule (the Student List shows names).
+
+> <b>Privacy display.</b> Show only the masked LRN (last four digits), never a name, on multi-student **$\textcolor{green}{\text{activity }}$**lists and ~~$\textcolor{red}{\text{dashboards}}$~~**$\textcolor{green}{\text{dashboards (visit and incident logs, frequent-visitor flags); the student masterlist shows names}}$**. Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only.
+
+**10 · FR-10** (p. 26). Because: ADR-050; Module-Overview, Dashboard (the possible-cluster alert is for the clinician only); holiday sync: routes/console.php (hourly 7:00 to 18:00); CalendarService.php (30 days); VisitCalendar.tsx (warns when the current year has no holidays or the list cannot be loaded); SRS DR-050.
+
+> <b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster ~~$\textcolor{red}{\text{alert}}$~~**$\textcolor{green}{\text{alert (Staff only)}}$**, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A ~~$\textcolor{red}{\text{monthly }}$~~holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays or the list cannot be loaded}}$**. The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.
+
+**10 · FR-11** (p. 26). Because: BackupStatusPage.tsx ("Mark as Verified"); Functional-Requirements FR-24 and Module-Overview (locations are never edited or deleted).
+
+> <b>Backup.</b> Run daily automated backups to the internal and external locations chosen by the School Clinician, and run a backup at sign-out. Show a status indicator, offer Back up now and ~~$\textcolor{red}{\text{Verify latest backup}}$~~**$\textcolor{green}{\text{Mark as Verified (for the latest backup)}}$** actions, and warn when the last good backup is older than 48 hours. The School Clinician can add and disable backup locations but never **$\textcolor{green}{\text{edit or }}$**delete them, and the system creates the backup folders in each location automatically.
+
+**10 · FR-12** (p. 27). Because: Functional-Requirements FR-15; Module-Overview, Audit Trail (record changes; opened incident reports, ADR-048).
+
+> <b>Audit log.</b> Record every sign-in, submission, approval, print, **$\textcolor{green}{\text{record change, }}$**and opened ~~$\textcolor{red}{\text{profile}}$~~**$\textcolor{green}{\text{profile or incident report}}$** in an append-only audit log that both roles can view read-only. Log summaries name the fields and never the values.
+
+**10 · FR-13** (p. 27). Because: Functional-Requirements FR-17 and FR-18; ADR-078 (two-minute warning); Facts sheet idle rows.
+
+> <b>Sign-in security and recovery.</b> Apply sign-in lockout and 7-day ~~$\textcolor{red}{\text{sessions}}$~~**$\textcolor{green}{\text{sessions, and make a new or reset account change its password first}}$**. Support authenticator-based password recovery, with authenticator setup, disabling, and recovery codes in the account menu. Sign out idle users per role after a **$\textcolor{green}{\text{two-minute }}$**warning; the idle times are settings that Staff change (default 60 minutes for Staff and 30 minutes for Admin, each between 10 and 240 minutes).
+
+**10 · NFR-05** (p. 27). Because: BackupService.php prune() keeps the latest backup_keep_last of every backup (daily, sign-out, manual); SRS DR-079.
+
+> <b>Backup and recovery.</b> Keep the latest 60 ~~$\textcolor{red}{\text{daily backups}}$~~**$\textcolor{green}{\text{backups}}$** per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least one location on a drive kept away from the clinic room. The system makes no cloud copy.
+
+**10 · Table 8, Clinic workstation** (p. 28). Because: Deployment-Diagram.md (not yet installed on the clinic PC); Project Plan 6 WBS 16.3 Not started.
+
+> Acts as both the application server and the database server. The planned minimum is an Intel Core i3 or equivalent, 4 GB RAM, and 100 GB storage. The ICT Head could not recall the exact specifications, so the team ~~$\textcolor{red}{\text{checked}}$~~**$\textcolor{green}{\text{will check}}$** them at deployment.
+
+**10 · Table 8, Software (tools)** (p. 29). Because: Facts sheet, Node.js row.
+
+> XAMPP (Apache, PHP, and MariaDB), Composer, and Node.js ~~$\textcolor{red}{\text{22 or later}}$~~**$\textcolor{green}{\text{22.22.2 or a later 22.x, 24.15 or a later 24.x, or 26 or later}}$** (development only)
+
+**10 · Table 8, Software (libraries)** (p. 29). Because: Tech-Stack.md; Facts sheet stack table.
+
+> Laravel, Sanctum, React, TypeScript, Vite, **$\textcolor{green}{\text{React Router, TanStack Query, }}$**Tailwind CSS, Chart.js, **$\textcolor{green}{\text{Sonner, }}$**Vitest, Pest, and Git
+
+**10 · Table 9, Data** (p. 29). Because: insert_product_defaults migration (Kinder and Grade 1 to Grade 12); SRS DR-091.
+
+> Still to be collected: ~~$\textcolor{red}{\text{grade levels, }}$~~complaint types (approved by the School Clinician), the medicine and supply list with starting stock and expiry dates, initial accounts, and the registrar’s file format.
+
+**10 · 5.3.1 Architecture notes** (p. 30). Because: ItemsGivenField.tsx and InventoryItemPicker.tsx (the allergy match is a non-blocking browser warning); ADR-084 (the server refuses a dispense beyond stock).
+
+> - Business rules (~~$\textcolor{red}{\text{allergy checks, }}$~~stock deduction, **$\textcolor{green}{\text{the stock limit, }}$**and approvals) live on the server, so they cannot be bypassed from the browser. Sign-in uses Laravel Sanctum in SPA cookie mode, so the browser stores no API token.
+
+🔵 **10 · Figure 5, DATA node** (p. 30). Because: Facts sheet (47 tables); ADR-088 dropped emergency_contact_verifications. Figure 5: the database node now reads "47 tables" instead of "48 tables".
+
+### SRS
+
+**09 · 21.3.1 Scope, Student Records** (p. 48). Because: ADR-088 (contact verification removed); Module-Overview, Contact Information Management.
+
+> - **Student Records** – encoding, lookup by LRN or name, medical history, allergies, ~~$\textcolor{red}{\text{contact validation}}$~~**$\textcolor{green}{\text{ordered emergency contacts}}$**, and the annual registrar-list import.
+
+**09 · 21.3.1 Scope, Clinic Visit Monitoring** (p. 48). Because: Scope.md; Module-Overview, Clinic Visit Monitoring (medicines and supplies given come out of inventory).
+
+> - **Clinic Visit Monitoring** – daily logging, symptoms, ~~$\textcolor{red}{\text{treatment}}$~~**$\textcolor{green}{\text{treatment with medicines and supplies taken from inventory}}$**, excuse letters, PE/Sports referrals, and follow-up handling.
+
+**09 · 21.3.1 Scope, deployment** (p. 49). Because: Scope.md; ADR-079 item 1 (clinic PC only, http://localhost, no LAN access).
+
+> - Deployment on the school’s existing single workstation via ~~$\textcolor{red}{\text{XAMPP over the school’s internal network}}$~~**$\textcolor{green}{\text{XAMPP (Apache, PHP and MariaDB), used only on that computer at http://localhost}}$**.
+
+**09 · 21.3.1 Scope, operating context** (p. 49). Because: ADR-079 items 1 and 4; User-Roles-and-Permissions (the Admin signs in at the clinic workstation).
+
+> The system will operate on the school’s existing desktop workstation ~~$\textcolor{red}{\text{and its internal network}}$~~**$\textcolor{green}{\text{only}}$**, with School Clinician access for clinic personnel and limited, read-oriented Admin/Principal access for the School Principal and ~~$\textcolor{red}{\text{Administration}}$~~**$\textcolor{green}{\text{Administration, who sign in at the clinic workstation}}$**. Core work is available without public internet.
+
+**09 · 21.3.2 Limitations, canteen access** (p. 49). Because: Scope.md and User-Roles-and-Permissions (canteen staff access designed, deferred); Module-Overview, deferred modules.
+
+> **$\textcolor{green}{\text{- Canteen staff access (checking food allergies before serving) is designed but deferred to a later phase.}}$**
+
+**09 · 21.4 User classes, School Administration / Principal** (p. 51). Because: ADR-079 items 3 and 4; User-Roles-and-Permissions.
+
+> - School Administration / Principal – Manages user accounts and has limited, read-oriented access to clinic data, reports, and the Clinic Overview Dashboard. Signs the printed incident report by ~~$\textcolor{red}{\text{hand.}}$~~**$\textcolor{green}{\text{hand. Uses the Admin account at the clinic workstation and receives the Monthly Report as a PDF from the School Clinician.}}$**
+
+**09 · 21.5 Product functions, lead-in** (p. 52). Because: The section’s own list: 12 numbered areas (User Management to Backup Verification Assistant).
+
+> CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}{\text{twelve functional areas}}$** and one cross-cutting audit trail. Detailed functional requirements are given in Section 3. The list below summarizes the major functions of each ~~$\textcolor{red}{\text{module}}$~~**$\textcolor{green}{\text{area}}$**.
+
+**09 · 21.5 Product functions, lead-in (each area)** (p. 52). Because: The section’s own list of twelve areas (see the lead-in edit above).
+
+> CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}{\text{twelve functional areas}}$** and one cross-cutting audit trail. Detailed functional requirements are given in Section 3. The list below summarizes the major functions of each ~~$\textcolor{red}{\text{module}}$~~**$\textcolor{green}{\text{area}}$**.
+
+**09 · 21.5 item 1, sessions** (p. 52). Because: ADR-057 (7-day sessions); ADR-078 (idle sign-out for both roles); Facts sheet idle rows.
+
+> - ~~$\textcolor{red}{\text{Fixed-length sessions and Admin idle cutoff}}$~~**$\textcolor{green}{\text{Seven-day maximum sessions and idle sign-out for both roles (Staff 60 minutes, Admin 30 minutes, both settings)}}$**
+
+**09 · 21.5 item 1, Settings page** (p. 53). Because: ADR-078 item 2; ADR-091; Screen-Inventory #42.
+
+> - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads)}}$**
+
+**09 · 21.5 item 2, parent-contact validation** (p. 53). Because: ADR-088 items 1 to 4 (contact verification removed from the database, API and screens).
+
+> - ~~$\textcolor{red}{\text{Parent-contact validation}}$~~
+
+**09 · 21.5 item 12, backup verification** (p. 54). Because: ADR-037; User-Roles-and-Permissions (both roles have the same Backup abilities); Module-Overview, Backup Verification.
+
+> - Backup verification by ~~$\textcolor{red}{\text{the nurse}}$~~**$\textcolor{green}{\text{either role}}$**
+
+**09 · 21.6 Technical constraints, room security** (p. 55). Because: ADR-079 items 1 and 5; ADR-078; README.md (Deployment).
+
+> **$\textcolor{green}{\text{- Because the room is shared and unlocked, the workstation needs a Windows sign-in password, a screen lock after 5 to 10 minutes, BitLocker if it runs Windows Pro, a Windows Firewall rule blocking inbound connections, backups on a second or USB drive kept away from the room, and one Staff account per covering person; CLINIQ also signs out an idle user.}}$**
+
+**09 · 21.6 Technology Stack, Frontend** (p. 55). Because: Tech-Stack.md (TanStack Query, ADR-082; Sonner, ADR-083); Facts sheet stack table.
+
+> - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, ~~$\textcolor{red}{\text{and Chart.js}}$~~**$\textcolor{green}{\text{Chart.js, TanStack Query (paged lists), and Sonner (action notifications)}}$**.
+
+**09 · 21.8 Dependencies, frontend connection** (p. 57). Because: README.md, Current state (connected behind a mock/API switch); ADR-080; ADR-081.
+
+> - Connection of the frontend to the completed backend is a prerequisite for ~~$\textcolor{red}{\text{UAT; until then every screen runs on a sample-data layer}}$~~**$\textcolor{green}{\text{UAT. It is built behind a mock/API switch, and the sample-data layer stays the default until API mode is switched on}}$**.
+>
+> **$\textcolor{green}{\text{- Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the nightly backup and the holiday sync.}}$**
+>
+> **$\textcolor{green}{\text{- Importing the registrar’s yearly student list depends on the school’s data privacy agreement.}}$**
+
+🔵 **09 · Figure 1, CLINIQ node** (p. 52). Because: ADR-079 item 1; Tech-Stack.md (used only on the clinic workstation). Figure 1: the CLINIQ node now reads "Used only on the clinic workstation at http://localhost (no LAN access)" instead of "Accessed over the clinician’s workspace and the school LAN".
+
+**10 · DR-009** (p. 59). Because: API-Contract (students/{id}/restore); ADR-085 (Undo restores an archive).
+
+> The system shall archive or deactivate a student record instead of deleting it. Archived records shall be excluded from default active-student lists, search results, and dropdowns unless the School Clinician explicitly includes them. A manual archive shall require a reason, and an archived record shall keep its archive date, reason, and school ~~$\textcolor{red}{\text{year.}}$~~**$\textcolor{green}{\text{year. An archived student record may be restored.}}$**
+
+**10 · DR-018** (p. 60). Because: ADR-067 (no emergency contact, or no sex on old records); Data-Dictionary, personnel record status.
+
+> The system shall flag ~~$\textcolor{red}{\text{an older}}$~~**$\textcolor{green}{\text{a}}$** staff patient record that ~~$\textcolor{red}{\text{is missing sex or an emergency contact}}$~~**$\textcolor{green}{\text{has no emergency contact, or an older record that is missing sex,}}$** for review. Completing the record shall resolve the review and log who completed it and when.
+
+**10 · DR-019** (p. 60). Because: API-Contract (personnel/{id}/restore); ADR-085.
+
+> The system shall archive a staff patient record instead of deleting it. A manual archive shall require a ~~$\textcolor{red}{\text{reason.}}$~~**$\textcolor{green}{\text{reason. An archived staff patient record may be restored.}}$**
+
+**10 · DR-020** (p. 60). Because: Data-Dictionary, inventory_transactions (neither patient means general use); Reference-Schema.sql chk_txn_one_patient; InventoryDispensePage.tsx.
+
+> Each visit, incident, ~~$\textcolor{red}{\text{follow-up, and medicine dispensing record}}$~~**$\textcolor{green}{\text{and follow-up}}$** shall link to exactly one patient, either a student or a staff ~~$\textcolor{red}{\text{patient}}$~~**$\textcolor{green}{\text{patient; a medicine dispensing record shall link to at most one, or to none for general use}}$**.
+
+**10 · DR-021** (p. 60). Because: StudentImportService.php apply() (an archived match only gets its grade and section; Zean chose the code over ADR-047 on Saturday, November 28, 2026).
+
+> The student list import shall let the School Clinician select a CSV file, map its columns, preview the result, and apply it. Rows shall match by LRN: new students shall be ~~$\textcolor{red}{\text{added, returning students updated, and archived matches restored}}$~~**$\textcolor{green}{\text{added and returning students updated; an archived match keeps its archive and has only its grade and section updated}}$**.
+
+**10 · DR-022** (p. 60). Because: StudentImportService.php apply() and StudentImportPage.tsx (only checked students are archived; none are checked at first); Zean chose the code over ADR-051 on Saturday, November 28, 2026.
+
+> Before a student list import is applied, the system shall show which current students are missing from the new list. ~~$\textcolor{red}{\text{Students absent from the list shall be archived with the import reason when the import is applied.}}$~~**$\textcolor{green}{\text{The School Clinician shall check the students who have left; only the checked students shall be archived, with the reason “Not on the new list”, when the import is applied. No student is checked at first.}}$**
+
+**10 · DR-027** (p. 61). Because: VisitService.php (“Choose where the patient went after the visit.”); Data-Dictionary, visits.disposition NOT NULL.
+
+> The system shall enforce mandatory fields on clinic-visit and incident records and shall not save a record until its required fields are complete, except for the Stage 1 emergency capture in the next requirement. A visit shall require a ~~$\textcolor{red}{\text{patient and}}$~~**$\textcolor{green}{\text{patient,}}$** a main ~~$\textcolor{red}{\text{symptom}}$~~**$\textcolor{green}{\text{symptom, and a disposition}}$**.
+
+**10 · DR-029** (p. 61). Because: pe_referrals migration chk_pe_disposition (no resting in clinic); Data-Dictionary, pe_referrals.
+
+> A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~disposition shall be one of: returned to class, resting in clinic, sent home, or referred to ~~$\textcolor{red}{\text{hospital}}$~~**$\textcolor{green}{\text{hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital}}$**. For a staff patient, the first shall read “Returned to work”.
+
+**10 · DR-041** (p. 62). Because: Data-Dictionary, pe_referrals.treatment NOT NULL.
+
+> A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, **$\textcolor{green}{\text{the treatment, }}$**and the disposition. A PE/Sports referral applies to students only.
+
+**10 · DR-046** (p. 63). Because: InventoryService.php (disposal only from an expired batch); API-Contract, inventory adjustments.
+
+> Adjust Stock shall be used for corrections and disposal. It shall require a selected batch, an add, remove, or counted quantity, and a reason; a note shall be ~~$\textcolor{red}{\text{optional}}$~~**$\textcolor{green}{\text{optional, and a disposal of expired stock shall be allowed only from an expired batch}}$**. A manual adjustment shall not take a batch below zero, and removing at least 25% of an item on hand, or leaving it at zero, shall be flagged in the audit log.
+
+**10 · DR-048** (p. 63). Because: ReferenceController.php (department suggestions are built from personnel rows, not a setting).
+
+> Selection lists shall be read from stored reference settings: complaint types, vital-sign ranges, the number of days after which a medical-certificate warning appears, the unusual-age distance, the large write-off percent, grade levels, ~~$\textcolor{red}{\text{staff types, and staff departments}}$~~**$\textcolor{green}{\text{and staff types. Staff department suggestions shall come from the departments already recorded}}$**.
+
+**10 · DR-050** (p. 63). Because: routes/console.php (hourly 7:00 to 18:00); CalendarService.php (fetches when the last good sync is 30 or more days old); VisitCalendar.tsx (warns when the current year has no holidays or the list cannot be loaded); Zean chose the code over ADR-020 on Saturday, November 28, 2026; gap logged in Backend-Issues.
+
+> The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 18:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, or when the holiday list cannot be loaded}}$**.
+
+**10 · DR-091 (new)** (p. 63). Because: phone.ts (isPhilippinePhone, PHONE_ERROR); StudentFormPage.tsx, StaffFormPage.tsx, StaffImportService.php; insert_product_defaults migration (grade levels); the backend API does not check the format (logged in Backend-Issues).
+
+> **$\textcolor{green}{\text{An emergency contact number shall be a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567), with or without +63; the student and staff forms and the staff import shall refuse any other number. Grade levels shall be Kinder and Grade 1 to Grade 12.}}$**
+
+**10 · (TBD) field-level formats** (p. 64). Because: phone.ts; insert_product_defaults migration (grade levels); API-Contract (date and time formats); see DR-091.
+
+> (Information needed: ~~$\textcolor{red}{\text{field-level formats — contact-number format, grade-level and }}$~~section ~~$\textcolor{red}{\text{values, date/time formats}}$~~**$\textcolor{green}{\text{values}}$**)
+
+**10 · (TBD) visit disposition** (p. 64). Because: VisitService.php; DR-027.
+
+> ~~$\textcolor{red}{\text{(Information needed: whether the disposition is mandatory when a visit is saved)}}$~~**$\textcolor{green}{\text{(Settled: a visit requires a disposition; see DR-027.)}}$**
+
+**10 · Proposed contact-number rule** (p. 64). Because: phone.ts; StudentFormPage.tsx and StaffFormPage.tsx refuse other numbers; see DR-091.
+
+> ~~$\textcolor{red}{\text{Proposed: Once the contact-number format is defined, the system shall reject contact numbers that do not match it. (General data-integrity practice; not stated in the sources.)}}$~~**$\textcolor{green}{\text{(Settled and built; see DR-091.)}}$**
+
+**10 · DR-092 (new)** (p. 65). Because: AppServiceProvider.php (login, recovery and api limiters); API-Contract, error codes (429 with Retry-After).
+
+> **$\textcolor{green}{\text{The system shall limit request rates: sign-in to 10 a minute per address, password recovery to 5 a minute per username, and other requests to 120 a minute per user, answering “Too many requests” with the seconds to wait.}}$**
+
+**10 · Table 1, Settings** (p. 66). Because: ADR-091; API-Contract settings/operational; routes/api.php.
+
+> Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$**. | Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings}}$**.
+
+**10 · DR-067** (p. 67). Because: API-Contract, display-privacy rules (no birthdate or age in a list); Data-Dictionary, students.birth_date.
+
+> Rolling multi-patient screens (such as the Visit Log, Incident Log, and the Dashboard’s frequent-visitor section) shall identify a student by a masked LRN showing only the last four digits, and a staff patient by Staff No. Search results and rosters may show names for ~~$\textcolor{red}{\text{selection.}}$~~**$\textcolor{green}{\text{selection. A list of several people shall never show a birthdate or an age.}}$**
+
+**10 · DR-068** (p. 67). Because: Data-Dictionary, sports_reports.include_conditions; ADR-034 item 3.
+
+> Screens for a single deliberate lookup — an opened student record, the full profile, and relevant individual printouts — shall show the full LRN. The masterlist shall not show medical or confidential fields (allergies, conditions, contact details, visit reasons) inline; these require opening the individual profile. A Sports Report shall show full names, grade, and selected encounter ~~$\textcolor{red}{\text{summaries only}}$~~**$\textcolor{green}{\text{summaries, plus recorded conditions and allergies only when the School Clinician chooses to include them,}}$** and shall omit LRNs, contacts, vitals, medicines, and private notes.
+
+**10 · DR-075** (p. 67). Because: Data-Dictionary, audit_logs.summary; API-Contract, audit rules (never the LRN).
+
+> Each audit entry shall hold the actor, the role at the time, the action, the timestamp, the target, and a compact summary. The summary shall name changed fields rather than health ~~$\textcolor{red}{\text{values or}}$~~**$\textcolor{green}{\text{values,}}$** ~~$\textcolor{red}{\text{credentials}}$~~**$\textcolor{green}{\text{credentials, or the LRN}}$**. A name correction shall carry its reason and no old or new name.
+
+**10 · DR-081** (p. 69). Because: BackupService.php (the zip holds cliniq.sql and manifest.json; pictures are stored in the database, Data-Dictionary); Zean chose the code over ADR-052 on Saturday, November 28, 2026; gap logged in Backend-Issues.
+
+> The system shall run an automated backup once daily, and shall also back up at sign-out and on a manual “Back up now” action. Each backup shall be a zip file containing the database ~~$\textcolor{red}{\text{dump, the uploaded files, and}}$~~**$\textcolor{green}{\text{dump and}}$** a checksum manifest, written to every enabled local location in date-organized folders.
+
+**11 · FR-005** (p. 71). Because: AuthenticatorService.php (a wrong setup code is a validation error; recovery calls the lockout); DR-064.
+
+> A user shall be able to set up, replace, and disable an authenticator app, and to save the one-time recovery codes. The system shall reject an incorrect ~~$\textcolor{red}{\text{code, and failed attempts}}$~~**$\textcolor{green}{\text{code; failed codes during password recovery (FR-006)}}$** shall count toward the lockout in FR-001.
+
+**11 · FR-008** (p. 71). Because: ADR-091; Screen-Inventory #42; routes/api.php settings/operational.
+
+> The School Clinician shall be able to view and change the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$** on the Settings screen, and the Admin shall be able to view them. The system shall refuse a value outside the allowed range.
+
+**11 · FR-011** (p. 71). Because: StudentService.php (the API refuses an LRN change on a saved record, not only the form); Module-Overview, Student Records.
+
+> The system shall refuse an LRN that is not exactly 12 digits or that duplicates another student’s LRN, and shall state which rule failed. An existing LRN shall not be ~~$\textcolor{red}{\text{editable in the normal edit form}}$~~**$\textcolor{green}{\text{editable}}$**.
+
+**11 · FR-023** (p. 72). Because: StudentImportService.php apply(); StudentImportPage.tsx (only checked students are archived; none at first); Zean chose the code over ADR-047 and ADR-051.
+
+> The School Clinician shall be able to import the yearly student list by selecting a CSV file, mapping columns, previewing, and applying. Before applying, the system shall show the students missing from the list, and on applying it shall archive ~~$\textcolor{red}{\text{them with the import reason}}$~~**$\textcolor{green}{\text{only the students the School Clinician checks, with the reason “Not on the new list”}}$**.
+
+**11 · FR-033** (p. 73). Because: Module-Overview, Excuse Letters (replacement with a reason; superseded and voided letters); Screen-Inventory, Excuse Letter; ExcuseLetterService.php.
+
+> The School Clinician shall be able to prepare, review, approve, and print an excuse letter for a student visit that was sent home or referred to hospital. A draft shall carry a watermark and shall not be printable, and the system shall warn when the excused period exceeds the number of days in ~~$\textcolor{red}{\text{BR-017.}}$~~**$\textcolor{green}{\text{BR-017. The School Clinician shall be able to issue a replacement for an approved letter with a reason; the old letter shall be kept and marked Superseded, and a letter whose visit was entered in error shall be marked Voided.}}$**
+
+**11 · FR-040** (p. 74). Because: FollowUpService.php setStatus (“Cancelled needs a reason; Missed’s is optional”); Module-Overview, Follow-Ups.
+
+> The School Clinician shall be able to create a follow-up after a visit or an incident, list follow-ups by status, set a status to Completed, Missed, or Cancelled, and reschedule a missed follow-up. The system shall refuse a ~~$\textcolor{red}{\text{Missed or }}$~~Cancelled status without a ~~$\textcolor{red}{\text{reason}}$~~**$\textcolor{green}{\text{reason, shall accept an optional reason for Missed,}}$** and shall refuse to reschedule a cancelled follow-up.
+
+**11 · FR-053** (p. 75). Because: VisitCalendar.tsx (the holiday line has no role check); Facts sheet route /calendar (Both).
+
+> The system shall refresh the holiday list as described in DR-050 and shall show the warnings described there to ~~$\textcolor{red}{\text{the School Clinician}}$~~**$\textcolor{green}{\text{both roles}}$**.
+
+**11 · FR-054** (p. 75). Because: Functional-Requirements FR-22; ADR-077; Screen-Inventory, Reports (Admin view-only month list).
+
+> The system shall provide four monthly report views, the Monthly Report, the Incident register, the Symptom summary, and the Inventory sheet, based on live exact ~~$\textcolor{red}{\text{counts.}}$~~**$\textcolor{green}{\text{counts. The Admin shall choose a Report month and open each report as a view-only on-screen A4 sheet with masked LRNs.}}$**
+
+**11 · FR-067 (new)** (p. 76). Because: Screen-Inventory (Privacy Policy page; account menu); Design-System (Login footer); Facts sheet route /privacy-policy (Both).
+
+> **$\textcolor{green}{\text{Every role shall be able to open a static Privacy Policy page from the sidebar footer, the account menu and the Login screen.}}$**
+
+**11 · BR-002** (p. 79). Because: ADR-091 (Staff change the two warning periods).
+
+> Only the School Clinician performs clinical work, manages staff patient records, creates Sports Reports, manages inventory, approves and prints clinic documents, changes the idle sign-out ~~$\textcolor{red}{\text{minutes}}$~~**$\textcolor{green}{\text{minutes and the two warning periods}}$**, and prints the filtered Audit Log.
+
+**11 · BR-007** (p. 79). Because: Reference-Schema.sql (visits, incidents and follow-ups need one patient; chk_txn_one_patient allows none); InventoryDispensePage.tsx (general use).
+
+> Every ~~$\textcolor{red}{\text{clinical link (visit, incident, follow-up, dispensing) has}}$~~**$\textcolor{green}{\text{visit, incident and follow-up has}}$** exactly one patient, a student or a staff ~~$\textcolor{red}{\text{patient}}$~~**$\textcolor{green}{\text{patient; a dispensing has at most one, and none when it is for general use}}$**.
+
+**11 · BR-019** (p. 80). Because: FollowUpService.php dueState (due for the three days after the date, then overdue) and closeMissed (more than seven days after).
+
+> A pending follow-up is shown as Upcoming within seven days before its date, Due today on its date, ~~$\textcolor{red}{\text{and Overdue from three days after its date}}$~~**$\textcolor{green}{\text{Due for the three days after it, and Overdue from the fourth day after its date}}$**. It closes automatically as Missed **$\textcolor{green}{\text{more than }}$**seven days after its date. A missed follow-up may be rescheduled and a cancelled one may not.
+
+**11 · BR-020** (p. 81). Because: ADR-091; Screen-Inventory #42; OperationalSettingsController (Staff write).
+
+> Starting values are: frequent visitor at three visits in 14 days, an upcoming window of seven days, the top five symptoms, a near-expiry window of 30 days, and a possible-cluster alert at three students with the same main symptom and grade within three days. They are stored as ~~$\textcolor{red}{\text{settings,}}$~~**$\textcolor{green}{\text{settings and await clinician confirmation; the School Clinician can change the upcoming window (1 to 30 days) and the near-expiry window (1 to 180 days) on the Settings screen, and the others}}$** are changed in the database by the developer or the IT ~~$\textcolor{red}{\text{provider, and await clinician confirmation}}$~~**$\textcolor{green}{\text{provider}}$**.
 
 ## Saturday, November 28, 2026 — 19:14 PHT · main 960db50c
 

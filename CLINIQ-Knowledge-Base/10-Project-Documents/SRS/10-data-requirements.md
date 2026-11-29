@@ -29,7 +29,11 @@ The system shall hold a student’s emergency contacts in order, with the first 
 If a contact number proves unreachable during an emergency, the system shall ~~$\textcolor{red}{\text{re-flag the record and prompt the School Clinician to verify the number with the class adviser or Registrar’s Office; the verification shall be logged.}}$~~**$\textcolor{green}{\text{record the person contacted, number dialed, time, and call outcome without creating a re-verification flag.}}$**
 
 </td></tr>
-<tr><td><b>DR-009</b></td><td>The system shall archive or deactivate a student record instead of deleting it. Archived records shall be excluded from default active-student lists, search results, and dropdowns unless the School Clinician explicitly includes them. A manual archive shall require a reason, and an archived record shall keep its archive date, reason, and school year.</td></tr>
+<tr><td><b>DR-009</b></td><td>
+
+The system shall archive or deactivate a student record instead of deleting it. Archived records shall be excluded from default active-student lists, search results, and dropdowns unless the School Clinician explicitly includes them. A manual archive shall require a reason, and an archived record shall keep its archive date, reason, and school ~~$\textcolor{red}{\text{year.}}$~~**$\textcolor{green}{\text{year. An archived student record may be restored.}}$**
+
+</td></tr>
 <tr><td><b>DR-010</b></td><td>An existing LRN shall be locked against change in the normal edit form. An authorized correction process outside the normal edit form is TBD.</td></tr>
 <tr><td><b>DR-011</b></td><td>A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. A correction to a name shall require a reason.</td></tr>
 <tr><td><b>DR-012</b></td><td>Birthdate shall be optional and shall not be in the future. The student’s age shall be calculated from the birthdate and not stored. The system shall hold no personal phone number for the student.</td></tr>
@@ -45,17 +49,37 @@ If a contact number proves unreachable during an emergency, the system shall ~~$
 <tr><td><b>DR-016</b></td><td>The system shall generate each Staff No. automatically in the pattern STF-0001. The Staff No. shall not be entered manually and shall not change after creation.</td></tr>
 <tr><td><b>DR-017</b></td><td>The system shall require the following fields before a new staff patient record can be saved: first name, last name, sex, and type. Type shall be one of Teacher, Non-teaching staff, Utility worker, or Other. Department or role, contact number, emergency contacts, allergies, and conditions shall be optional.</td></tr>
 <!-- p.60 -->
-<tr><td><b>DR-018</b></td><td>The system shall flag an older staff patient record that is missing sex or an emergency contact for review. Completing the record shall resolve the review and log who completed it and when.</td></tr>
-<tr><td><b>DR-019</b></td><td>The system shall archive a staff patient record instead of deleting it. A manual archive shall require a reason.</td></tr>
-<tr><td><b>DR-020</b></td><td>Each visit, incident, follow-up, and medicine dispensing record shall link to exactly one patient, either a student or a staff patient.</td></tr>
+<tr><td><b>DR-018</b></td><td>
+
+The system shall flag ~~$\textcolor{red}{\text{an older}}$~~**$\textcolor{green}{\text{a}}$** staff patient record that ~~$\textcolor{red}{\text{is missing sex or an emergency contact}}$~~**$\textcolor{green}{\text{has no emergency contact, or an older record that is missing sex,}}$** for review. Completing the record shall resolve the review and log who completed it and when.
+
+</td></tr>
+<tr><td><b>DR-019</b></td><td>
+
+The system shall archive a staff patient record instead of deleting it. A manual archive shall require a ~~$\textcolor{red}{\text{reason.}}$~~**$\textcolor{green}{\text{reason. An archived staff patient record may be restored.}}$**
+
+</td></tr>
+<tr><td><b>DR-020</b></td><td>
+
+Each visit, incident, ~~$\textcolor{red}{\text{follow-up, and medicine dispensing record}}$~~**$\textcolor{green}{\text{and follow-up}}$** shall link to exactly one patient, either a student or a staff ~~$\textcolor{red}{\text{patient}}$~~**$\textcolor{green}{\text{patient; a medicine dispensing record shall link to at most one, or to none for general use}}$**.
+
+</td></tr>
 </table>
 
 **Imports and school year**
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>DR-021</b></td><td>The student list import shall let the School Clinician select a CSV file, map its columns, preview the result, and apply it. Rows shall match by LRN: new students shall be added, returning students updated, and archived matches restored.</td></tr>
-<tr><td><b>DR-022</b></td><td>Before a student list import is applied, the system shall show which current students are missing from the new list. Students absent from the list shall be archived with the import reason when the import is applied.</td></tr>
+<tr><td><b>DR-021</b></td><td>
+
+The student list import shall let the School Clinician select a CSV file, map its columns, preview the result, and apply it. Rows shall match by LRN: new students shall be ~~$\textcolor{red}{\text{added, returning students updated, and archived matches restored}}$~~**$\textcolor{green}{\text{added and returning students updated; an archived match keeps its archive and has only its grade and section updated}}$**.
+
+</td></tr>
+<tr><td><b>DR-022</b></td><td>
+
+Before a student list import is applied, the system shall show which current students are missing from the new list. ~~$\textcolor{red}{\text{Students absent from the list shall be archived with the import reason when the import is applied.}}$~~**$\textcolor{green}{\text{The School Clinician shall check the students who have left; only the checked students shall be archived, with the reason “Not on the new list”, when the import is applied. No student is checked at first.}}$**
+
+</td></tr>
 <tr><td><b>DR-023</b></td><td>The yearly student list shall drive each student’s grade level and section. Historical visits and incidents shall keep the grade level and section recorded at the time.</td></tr>
 <tr><td><b>DR-024</b></td><td>The staff list import shall let the School Clinician map columns, preview, and apply a CSV file. Rows shall match by Staff No. when supplied, otherwise by normalized name and type. Unknown supplied numbers, ambiguous matches, and repeated rows shall be flagged and skipped, and a matching archived record may be restored.</td></tr>
 <tr><td><b>DR-025</b></td><td>In a staff list import, empty cells shall preserve existing data, and a contact from the file shall be added only where the record has no contact. Staff absent from the file shall remain unchanged, and the applied changes shall be audited as counts.</td></tr>
@@ -66,13 +90,21 @@ If a contact number proves unreachable during an emergency, the system shall ~~$
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>DR-027</b></td><td>The system shall enforce mandatory fields on clinic-visit and incident records and shall not save a record until its required fields <!-- p.61 --> are complete, except for the Stage 1 emergency capture in the next requirement. A visit shall require a patient and a main symptom.</td></tr>
+<tr><td><b>DR-027</b></td><td>
+
+The system shall enforce mandatory fields on clinic-visit and incident records and shall not save a record until its required fields <!-- p.61 --> are complete, except for the Stage 1 emergency capture in the next requirement. A visit shall require a ~~$\textcolor{red}{\text{patient and}}$~~**$\textcolor{green}{\text{patient,}}$** a main ~~$\textcolor{red}{\text{symptom}}$~~**$\textcolor{green}{\text{symptom, and a disposition}}$**.
+
+</td></tr>
 <tr><td><b>DR-028</b></td><td>
 
 For an emergency incident, Stage 1 shall require only the patient and the main symptom, with ~~$\textcolor{red}{\text{vital readings and notes optional}}$~~**$\textcolor{green}{\text{an editable “When it happened” time defaulting to now and optional notes; Stage 1 shall not accept entered vital readings}}$**, and shall save immediately. The record shall remain marked as an incomplete Stage 1 record until the School Clinician completes Stage 2, and incident lists shall show each incident’s stage. Every Stage 2 field shall be optional, and a completed Stage 2 left empty may still be approved after a no-treatment warning. **$\textcolor{green}{\text{Stage 2 readings shall each have their own clinician-entered time; the system shall retain the immutable entry time separately.}}$**
 
 </td></tr>
-<tr><td><b>DR-029</b></td><td>A visit or PE/Sports referral disposition shall be one of: returned to class, resting in clinic, sent home, or referred to hospital. For a staff patient, the first shall read “Returned to work”.</td></tr>
+<tr><td><b>DR-029</b></td><td>
+
+A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~disposition shall be one of: returned to class, resting in clinic, sent home, or referred to ~~$\textcolor{red}{\text{hospital}}$~~**$\textcolor{green}{\text{hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital}}$**. For a staff patient, the first shall read “Returned to work”.
+
+</td></tr>
 <tr><td><b>DR-030</b></td><td>A hospital referral shall record destination, mode of transport, and departure time.</td></tr>
 <tr><td><b>DR-031</b></td><td>Each parent/guardian notification attempt shall be timestamped, tied to its incident record, and recorded with the person called, the number dialed, the relationship, and an outcome of exactly one of: Reached, No answer, Left message or voicemail, or Wrong number. For an incident involving a staff patient, the staff patient’s emergency contact shall be called.</td></tr>
 <tr><td><b>DR-032</b></td><td>A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to Missed or Cancelled shall require a reason. A pending follow-up shall be overdue 3 days after its date, and a scheduled job shall close it automatically as Missed 7 days after its date.</td></tr>
@@ -84,7 +116,11 @@ For an emergency incident, Stage 1 shall require only the patient and the main s
 <tr><td><b>DR-038</b></td><td>Marking a visit Entered in error shall require a reason. The record shall be kept, excluded from ordinary lists and metrics, and locked against editing. Linked stock shall be restored through adjustments, its excuse letter voided, and its pending follow-ups cancelled.</td></tr>
 <tr><td><b>DR-039</b></td><td>A visit escalated to an incident shall keep its original medicine record and be shown as Escalated, and the event shall be counted once, as the incident. Medicines recorded on an incident shall be locked when Stage 2 is completed.</td></tr>
 <tr><td><b>DR-040</b></td><td>A missed follow-up may be rescheduled into a new pending follow-up that keeps any “Stay home until cleared” instruction. A cancelled follow-up shall not be rescheduled.</td></tr>
-<tr><td><b>DR-041</b></td><td>A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, and the disposition. A PE/Sports referral applies to students only.</td></tr>
+<tr><td><b>DR-041</b></td><td>
+
+A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, **$\textcolor{green}{\text{the treatment, }}$**and the disposition. A PE/Sports referral applies to students only.
+
+</td></tr>
 </table>
 
 **Inventory**
@@ -96,7 +132,11 @@ For an emergency incident, Stage 1 shall require only the patient and the main s
 <tr><td><b>DR-044</b></td><td>Restocking shall be a separate, manually initiated action that records a positive quantity and adds a new batch with its own received date and expiration date. Editing an item shall not overwrite batch dates or stock.</td></tr>
 <!-- p.63 -->
 <tr><td><b>DR-045</b></td><td>The system shall show usable, expired, and total stock separately. An item shall be flagged low when its usable stock is at or below its low-stock threshold. The near-expiry and expired checks shall run independently, and the flags shall be shown as distinct badges.</td></tr>
-<tr><td><b>DR-046</b></td><td>Adjust Stock shall be used for corrections and disposal. It shall require a selected batch, an add, remove, or counted quantity, and a reason; a note shall be optional. A manual adjustment shall not take a batch below zero, and removing at least 25% of an item on hand, or leaving it at zero, shall be flagged in the audit log.</td></tr>
+<tr><td><b>DR-046</b></td><td>
+
+Adjust Stock shall be used for corrections and disposal. It shall require a selected batch, an add, remove, or counted quantity, and a reason; a note shall be ~~$\textcolor{red}{\text{optional}}$~~**$\textcolor{green}{\text{optional, and a disposal of expired stock shall be allowed only from an expired batch}}$**. A manual adjustment shall not take a batch below zero, and removing at least 25% of an item on hand, or leaving it at zero, shall be flagged in the audit log.
+
+</td></tr>
 <tr><td><b>DR-047</b></td><td>An item may carry optional allergy keywords and optional symptom tags (“Commonly used for”). Symptom tags shall prioritize suggestions for a visit’s symptom, while search shall still cover all items and the School Clinician chooses the item.</td></tr>
 </table>
 
@@ -104,14 +144,27 @@ For an emergency incident, Stage 1 shall require only the patient and the main s
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>DR-048</b></td><td>Selection lists shall be read from stored reference settings: complaint types, vital-sign ranges, the number of days after which a medical-certificate warning appears, the unusual-age distance, the large write-off percent, grade levels, staff types, and staff departments.</td></tr>
+<tr><td><b>DR-048</b></td><td>
+
+Selection lists shall be read from stored reference settings: complaint types, vital-sign ranges, the number of days after which a medical-certificate warning appears, the unusual-age distance, the large write-off percent, grade levels, ~~$\textcolor{red}{\text{staff types, and staff departments}}$~~**$\textcolor{green}{\text{and staff types. Staff department suggestions shall come from the departments already recorded}}$**.
+
+</td></tr>
 <tr><td><b>DR-049</b></td><td>
 
 Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. School-year dates remain editable on Archive; clinical and security limits remain fixed.}}$**
 
 </td></tr>
-<tr><td><b>DR-050</b></td><td>The holiday list shall be refreshed monthly by a scheduled job that needs internet access. If a refresh fails, the system shall keep the last good list. The system shall warn when the last good refresh is older than 45 days, or when next year’s list is missing in December.</td></tr>
+<tr><td><b>DR-050</b></td><td>
+
+The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 18:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, or when the holiday list cannot be loaded}}$**.
+
+</td></tr>
 <tr><td><b>DR-051</b></td><td>An issue report shall record its description, the screen it was reported from, and the role of the person who reported it.</td></tr>
+<tr><td><b>DR-091</b></td><td>
+
+**$\textcolor{green}{\text{An emergency contact number shall be a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567), with or without +63; the student and staff forms and the staff import shall refuse any other number. Grade levels shall be Kinder and Grade 1 to Grade 12.}}$**
+
+</td></tr>
 </table>
 
 **User accounts**
@@ -128,13 +181,25 @@ Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>(TBD)</b></td><td>(Information needed: field-level formats — contact-number format, grade-level and section values, date/time formats)</td></tr>
-<tr><td><b>(TBD)</b></td><td>(Information needed: whether the disposition is mandatory when a visit is saved)</td></tr>
+<tr><td><b>(TBD)</b></td><td>
+
+(Information needed: ~~$\textcolor{red}{\text{field-level formats — contact-number format, grade-level and }}$~~section ~~$\textcolor{red}{\text{values, date/time formats}}$~~**$\textcolor{green}{\text{values}}$**)
+
+</td></tr>
+<tr><td><b>(TBD)</b></td><td>
+
+~~$\textcolor{red}{\text{(Information needed: whether the disposition is mandatory when a visit is saved)}}$~~**$\textcolor{green}{\text{(Settled: a visit requires a disposition; see DR-027.)}}$**
+
+</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: clinician confirmation of the starting symptom labels, vital-sign ranges, medical tags, and thresholds)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: wording of the PE/Sports referral)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: the real registrar file layout, access, and the data agreement)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: whether the trend-bucket cluster calculation in the dashboard (settings cluster_min_count 8 and cluster_ratio 2) is a requirement or is retired)</td></tr>
-<tr><td><b>Proposed</b></td><td>Proposed: Once the contact-number format is defined, the system shall reject contact numbers that do not match it. (General data-integrity practice; not stated in the sources.)</td></tr>
+<tr><td><b>Proposed</b></td><td>
+
+~~$\textcolor{red}{\text{Proposed: Once the contact-number format is defined, the system shall reject contact numbers that do not match it. (General data-integrity practice; not stated in the sources.)}}$~~**$\textcolor{green}{\text{(Settled and built; see DR-091.)}}$**
+
+</td></tr>
 </table>
 
 ### 22.2. Data Security and Privacy Requirements
@@ -158,6 +223,11 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>DR-063</b></td><td>A user shall be able to enroll an authenticator app by a setup QR code or a manual key, confirm a six-digit code, and then save eight one-time recovery codes. Replacing or disabling the authenticator shall require a current code or a recovery code.</td></tr>
 <tr><td><b>DR-064</b></td><td>A user who forgot a password shall enter the username, which the system checks first; the check may tell the user that the username is unknown, disabled, or has no authenticator. The user shall then verify an authenticator or recovery code and choose a new password. Recovery failures shall count toward the same lockout rules. Routine sign-in shall remain username and password, and the Admin’s temporary password reset shall remain a fallback for the School Clinician. If an Admin has lost both the password and the authenticator, an offline administrator reset command run on the clinic workstation shall be the last resort.</td></tr>
 <tr><td><b>DR-065</b></td><td>The authenticator secret shall be stored encrypted and recovery codes hashed with a slow hash, and a reused authenticator code step shall be rejected. A copy of the application key shall be kept in a password-protected file, with the password kept apart alongside the handover documents.</td></tr>
+<tr><td><b>DR-092</b></td><td>
+
+**$\textcolor{green}{\text{The system shall limit request rates: sign-in to 10 a minute per address, password recovery to 5 a minute per username, and other requests to 120 a minute per user, answering “Too many requests” with the seconds to wait.}}$**
+
+</td></tr>
 </table>
 
 **Table 1. Role-based access**
@@ -170,7 +240,15 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>Dashboard and calendar</b></td><td>Clinical Overview actions and alerts, Trends, calendar, and school-event management.</td><td>Overview activity summary, Trends, and calendar; can manage school events. Clinical action queues are School Clinician-only. Admin incident totals and the log omit staff incidents.</td></tr>
 <tr><td><b>Archive and audit</b></td><td>Reads the Archive including the Staff tab, and the Audit Log, with authorized audit printing.</td><td>Reads the Archive without the Staff tab, and the Audit Log. Staff-record audit entries show the Staff No. and offer no record link.</td></tr>
 <tr><td><b>Backup</b></td><td>Status, history, run, verify, and manage locations.</td><td>Status, history, run, verify, and manage locations.</td></tr>
-<tr><td><b>Settings</b></td><td>Reads and changes the idle sign-out minutes of each role.</td><td>Reads the idle sign-out minutes.</td></tr>
+<tr><td><b>Settings</b></td><td>
+
+Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$**.
+
+</td><td>
+
+Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings}}$**.
+
+</td></tr>
 <tr><td><b>Accounts</b></td><td>Own display name, profile picture, password, and authenticator settings.</td><td>Same own-account functions. Also manages users, roles, disable/enable, and temporary password resets.</td></tr>
 </table>
 
@@ -179,8 +257,16 @@ CLINIQ handles student health information and these requirements protect it in l
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-066</b></td><td>The system shall operate on the clinic workstation only, at http://localhost. It shall not be reachable from the school network and shall not be exposed to the public internet. Windows Firewall shall block inbound connections, and Apache and MariaDB shall accept connections from the workstation itself only (127.0.0.1). The only use of the network is the optional internet call that refreshes the holiday list.</td></tr>
-<tr><td><b>DR-067</b></td><td>Rolling multi-patient screens (such as the Visit Log, Incident Log, and the Dashboard’s frequent-visitor section) shall identify a <!-- p.67 --> student by a masked LRN showing only the last four digits, and a staff patient by Staff No. Search results and rosters may show names for selection.</td></tr>
-<tr><td><b>DR-068</b></td><td>Screens for a single deliberate lookup — an opened student record, the full profile, and relevant individual printouts — shall show the full LRN. The masterlist shall not show medical or confidential fields (allergies, conditions, contact details, visit reasons) inline; these require opening the individual profile. A Sports Report shall show full names, grade, and selected encounter summaries only, and shall omit LRNs, contacts, vitals, medicines, and private notes.</td></tr>
+<tr><td><b>DR-067</b></td><td>
+
+Rolling multi-patient screens (such as the Visit Log, Incident Log, and the Dashboard’s frequent-visitor section) shall identify a <!-- p.67 --> student by a masked LRN showing only the last four digits, and a staff patient by Staff No. Search results and rosters may show names for ~~$\textcolor{red}{\text{selection.}}$~~**$\textcolor{green}{\text{selection. A list of several people shall never show a birthdate or an age.}}$**
+
+</td></tr>
+<tr><td><b>DR-068</b></td><td>
+
+Screens for a single deliberate lookup — an opened student record, the full profile, and relevant individual printouts — shall show the full LRN. The masterlist shall not show medical or confidential fields (allergies, conditions, contact details, visit reasons) inline; these require opening the individual profile. A Sports Report shall show full names, grade, and selected encounter ~~$\textcolor{red}{\text{summaries only}}$~~**$\textcolor{green}{\text{summaries, plus recorded conditions and allergies only when the School Clinician chooses to include them,}}$** and shall omit LRNs, contacts, vitals, medicines, and private notes.
+
+</td></tr>
 <tr><td><b>DR-069</b></td><td>Student and staff health data shall be used only within the clinic context, and data shall be collected and used only for clinic operations.</td></tr>
 <tr><td><b>DR-070</b></td><td>Parent/guardian notification records shall be retained as acknowledgment of data use for emergency purposes.</td></tr>
 <tr><td><b>DR-071</b></td><td>The Admin/Principal shall not receive staff patient details. Aggregates and approved-report references may include staff activity, but no staff patient record, name, or clinical detail.</td></tr>
@@ -193,7 +279,11 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-073</b></td><td>The system shall log, with the acting user, role, and a timestamp: every sign-in, sign-out, and lockout; every form submission and record write; every approval (excuse letter and incident report); every archive, calendar change, stock movement, and backup action; and every authorized print.</td></tr>
 <tr><td><b>DR-074</b></td><td>Opening a student or staff profile or an incident report shall be logged once per record per sign-in session, where the user’s role can open it, so every record opened is attributable to a user account and timestamped. Lists, searches, and audit reads shall not create view entries.</td></tr>
-<tr><td><b>DR-075</b></td><td>Each audit entry shall hold the actor, the role at the time, the action, the timestamp, the target, and a compact summary. The summary shall name changed fields rather than health values or credentials. A name correction shall carry its reason and no old or new name.</td></tr>
+<tr><td><b>DR-075</b></td><td>
+
+Each audit entry shall hold the actor, the role at the time, the action, the timestamp, the target, and a compact summary. The summary shall name changed fields rather than health ~~$\textcolor{red}{\text{values or}}$~~**$\textcolor{green}{\text{values,}}$** ~~$\textcolor{red}{\text{credentials}}$~~**$\textcolor{green}{\text{credentials, or the LRN}}$**. A name correction shall carry its reason and no old or new name.
+
+</td></tr>
 <tr><td><b>DR-076</b></td><td>The Audit Log Viewer shall be read-only for both roles, shall show entries in pages with action labels that do not reveal health details, <!-- p.68 --> and shall provide date, actor, action, and target filters. The School Clinician may print the filtered matching set.</td></tr>
 <tr><td><b>DR-077</b></td><td>The application’s database account shall have SELECT and INSERT permission on the audit log table and no UPDATE or DELETE permission.</td></tr>
 </table>
@@ -224,7 +314,11 @@ CLINIQ handles student health information and these requirements protect it in l
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>DR-081</b></td><td>The system shall run an automated backup once daily, and shall also back up at sign-out and on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database dump, the uploaded files, and a checksum manifest, written to every enabled local location in date-organized folders.</td></tr>
+<tr><td><b>DR-081</b></td><td>
+
+The system shall run an automated backup once daily, and shall also back up at sign-out and on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database ~~$\textcolor{red}{\text{dump, the uploaded files, and}}$~~**$\textcolor{green}{\text{dump and}}$** a checksum manifest, written to every enabled local location in date-organized folders.
+
+</td></tr>
 <tr><td><b>DR-082</b></td><td>If the scheduled backup does not run, a user shall be able to start a backup manually.</td></tr>
 <tr><td><b>DR-083</b></td><td>Backup locations shall be drives chosen in the application: the clinic workstation’s drive and a second or USB drive that is kept away from the clinic room. A backup only on the clinic workstation’s own disk shall not be sufficient. Either role shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable them. An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.</td></tr>
 <tr><td><b>DR-084</b></td><td>The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, and of a successful backup older than 48 hours. It shall let either role run and verify a backup and mark a backup as verified.</td></tr>

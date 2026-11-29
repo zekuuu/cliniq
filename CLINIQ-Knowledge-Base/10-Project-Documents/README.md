@@ -5,6 +5,9 @@ Markdown copies of the groupmate's Project Plan and SRS, one file per section in
 Copy text from the combined files [00-Combined-Project-Plan.md](Project-Plan/00-Combined-Project-Plan.md) and [00-Combined-SRS.md](SRS/00-Combined-SRS.md); figures are in each `assets/` folder.
 See [WHAT-CHANGED.md](WHAT-CHANGED.md) for what changed since the last version.
 Rebuild after editing a section: `npm run docs:documents` (`-- --diagrams` redraws the Mermaid figures, `-- --check` verifies).
+Keep them true to the Knowledge Base with `/update-project-docs` (added Saturday, November 28, 2026 — 19:52 PHT): it audits every section file against its sources in both directions and records a coverage table; `/update-docs` runs it as its last step.
+
+**Last audited (every section):** Saturday, November 28, 2026 — 21:42 PHT, `feat/session-stability` at `main` `960db50c` plus uncommitted changes; 26 section files, 77 edits ([coverage table](../08-Logs/Project-Docs-Audit-2026-11-28/NOTES.md)).
 
 ## Source map
 

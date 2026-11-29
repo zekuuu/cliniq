@@ -46,20 +46,20 @@ This SRS covers the complete CLINIQ system as a single, self-contained applicati
 The system will provide centralized management of student health and clinic information around the following in scope:
 
 - **User Management** – authentication, role-based access for School Clinician and Admin/Principal accounts, and offline account recovery.
-- **Student Records** – encoding, lookup by LRN or name, medical history, allergies, contact validation, and the annual registrar-list import.
+- **Student Records** – encoding, lookup by LRN or name, medical history, allergies, ~~$\textcolor{red}{\text{contact validation}}$~~**$\textcolor{green}{\text{ordered emergency contacts}}$**, and the annual registrar-list import.
 - **Staff Patient Records** – records for teachers and school employees receiving care, with their own import and incomplete-record review.
-- **Clinic Visit Monitoring** – daily logging, symptoms, treatment, excuse letters, PE/Sports referrals, and follow-up handling.
+- **Clinic Visit Monitoring** – daily logging, symptoms, ~~$\textcolor{red}{\text{treatment}}$~~**$\textcolor{green}{\text{treatment with medicines and supplies taken from inventory}}$**, excuse letters, PE/Sports referrals, and follow-up handling.
 - **Emergency Response** – two-stage incident logging (fast capture, then completed detail), hospital referral tracking, <!-- p.49 --> timestamped parent/guardian call logging, and a printed incident report for the Principal’s signature.
 - **Reports Generation** – four monthly report views, the Monthly Report as a PDF for the Principal, and clinician-prepared Sports Reports.
 - First-Aid Checklist Quick-Reference, Medicine & Supply Inventory Tracker, and Backup Verification Assistant.
 - **Clinic Overview Dashboard** and a separate **Activity Calendar** with school events and Philippine holidays.
 - **Archive and School Year** – a read-only year-indexed Archive and manual school-year management.
 - A cross-cutting **audit trail** of sign-ins, record opens, form submissions, approvals, with a read-only Audit Log Viewer, and a cross-cutting issue reporting window on every screen.
-- Deployment on the school’s existing single workstation via XAMPP over the school’s internal network.
+- Deployment on the school’s existing single workstation via ~~$\textcolor{red}{\text{XAMPP over the school’s internal network}}$~~**$\textcolor{green}{\text{XAMPP (Apache, PHP and MariaDB), used only on that computer at http://localhost}}$**.
 - RA 10173 (Data Privacy Act of 2012) – aligned data handling, audit logging, and local backups.
 - Staff training and a User Acceptance Testing (UAT) phase at the client site.
 
-The system will operate on the school’s existing desktop workstation and its internal network, with School Clinician access for clinic personnel and limited, read-oriented Admin/Principal access for the School Principal and Administration. Core work is available without public internet.
+The system will operate on the school’s existing desktop workstation ~~$\textcolor{red}{\text{and its internal network}}$~~**$\textcolor{green}{\text{only}}$**, with School Clinician access for clinic personnel and limited, read-oriented Admin/Principal access for the School Principal and ~~$\textcolor{red}{\text{Administration}}$~~**$\textcolor{green}{\text{Administration, who sign in at the clinic workstation}}$**. Core work is available without public internet.
 
 #### 21.3.2. Limitations
 
@@ -68,6 +68,7 @@ The current implementation of CLINIQ has the following documented limitations:
 - The system is intended to operate on the clinic workstation only. It has no LAN access, no hostname, and no HTTPS, and it is not used from other computers.
 - Parent/guardian self-service access is outside the current system scope.
 - Remote or cloud access, including remote or cloud hosting, is outside the current implementation scope.
+**$\textcolor{green}{\text{- Canteen staff access (checking food allergies before serving) is designed but deferred to a later phase.}}$**
 - Activities that require clinical judgment remain the responsibility of clinic staff.
 - The system supports clinic personnel by providing organized and timely information but does not replace their professional responsibilities.
 - The current environment has limited device availability, including dependence on a single workstation. When the workstation is unavailable during an emergency, the event is captured on paper and encoded later.
@@ -98,7 +99,7 @@ CLINIQ interacts with Mendez Christian Academy’s stakeholders as follows:
 <!-- p.51 -->
 
 - School Clinician – Primary operator; performs clinical work, inventory, reports, backups, and printing on the clinic workstation. Other designated staff who cover the clinic when the School Clinician is away each have their own account.
-- School Administration / Principal – Manages user accounts and has limited, read-oriented access to clinic data, reports, and the Clinic Overview Dashboard. Signs the printed incident report by hand.
+- School Administration / Principal – Manages user accounts and has limited, read-oriented access to clinic data, reports, and the Clinic Overview Dashboard. Signs the printed incident report by ~~$\textcolor{red}{\text{hand.}}$~~**$\textcolor{green}{\text{hand. Uses the Admin account at the clinic workstation and receives the Monthly Report as a PDF from the School Clinician.}}$**
 - PE/Sports Instructor – Refers injured students on a physical referral slip (logged by the School Clinician); receives Sports Reports the School Clinician prepares. Has no system access.
 - Registrar’s Office – Source of authoritative student information, including the yearly student list; consulted to verify unreachable parent contact numbers.
 - Parents and Guardians – Have no system access; receive emergency notifications through a phone call placed by clinic staff using contact information retrieved from the system.
@@ -127,7 +128,7 @@ flowchart TB
   AD["<b>Admin/Principal</b><br>limited read-oriented access to clinic data"]
   PE["<b>P.E. / Sports Instructor</b><br>referral slpis in; Printed Sports Report<br>(no slgn-in)"]
   REG["<b>Registrar’s Office</b><br>Source of authoritative<br>student information"]
-  C["<b>CLINIQ</b><br>Accessed over the clinician’s workspace<br>and the school LAN<br>• React + TypeScript (Vite, Tailwind CSS)<br>• Laravel (PHP) back end  – Sanctum auth<br>• MariaDB Database – incl. audit log"]
+  C["<b>CLINIQ</b><br>Used only on the clinic workstation<br>at http://localhost (no LAN access)<br>• React + TypeScript (Vite, Tailwind CSS)<br>• Laravel (PHP) back end  – Sanctum auth<br>• MariaDB Database – incl. audit log"]
   PAR["<b>Parents / Guardians</b><br>Contacted using phone by staff<br>(no system access)"]
   IT["<b>Outsourced IT Provider</b><br>Maintains workstation/network:<br>backup-recovery testing"]
   BAK["<b>Backup Storage</b><br>Internal drive or external drive<br>(local locations)"]
@@ -180,17 +181,18 @@ The system will run on the school’s existing desktop workstation using XAMPP (
 
 ### 21.5. Product Functions
 
-CLINIQ consists of ten modules and one cross-cutting audit trail. Detailed functional requirements are given in Section 3. The list below summarizes the major functions of each module.
+CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}{\text{twelve functional areas}}$** and one cross-cutting audit trail. Detailed functional requirements are given in Section 3. The list below summarizes the major functions of each ~~$\textcolor{red}{\text{module}}$~~**$\textcolor{green}{\text{area}}$**.
 
 1. **User Management**
     - Sign-in/sign-out
-    - Fixed-length sessions and Admin idle cutoff
+    - ~~$\textcolor{red}{\text{Fixed-length sessions and Admin idle cutoff}}$~~**$\textcolor{green}{\text{Seven-day maximum sessions and idle sign-out for both roles (Staff 60 minutes, Admin 30 minutes, both settings)}}$**
     - Account lockout
     - User account management (Admin)
     - Password management
     <!-- p.53 -->
     - Authenticator-based account recovery and an offline administrator reset
     - Role assignment
+    - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads)}}$**
 2. **Student Records**
     - Student encoding with LRN
     - Medical history
@@ -198,7 +200,7 @@ CLINIQ consists of ten modules and one cross-cutting audit trail. Detailed funct
     - Ordered emergency contacts
     - Duplicate detection
     - Incomplete-record review queue
-    - Parent-contact validation
+    - ~~$\textcolor{red}{\text{Parent-contact validation}}$~~
     - Annual registrar-list import
     - Archiving
 3. **Staff Patient Records**
@@ -253,7 +255,7 @@ CLINIQ consists of ten modules and one cross-cutting audit trail. Detailed funct
     - Daily, sign-out, and manual backups to local locations
     - Backup status and history
     - Location management
-    - Backup verification by the nurse
+    - Backup verification by ~~$\textcolor{red}{\text{the nurse}}$~~**$\textcolor{green}{\text{either role}}$**
     - Guided recovery checklist
 
 **Audit Trail (cross-cutting)**
@@ -276,10 +278,11 @@ CLINIQ consists of ten modules and one cross-cutting audit trail. Detailed funct
 - Minimum recommended hardware for the proposed stack is Intel Core i3 (or equivalent), 4GB RAM, and 100GB storage; the exact specifications of the existing clinic workstation were not recalled by the ICT Head at the time of the interview.
 - Only one clinic workstation and one printer are currently available; no barcode reader, RFID, or biometric device is required or planned.
 - The clinic room is shared and unlocked; other staff use the workstation when the School Clinician is away (see Sections 2.2 and 3.2.3).
+**$\textcolor{green}{\text{- Because the room is shared and unlocked, the workstation needs a Windows sign-in password, a screen lock after 5 to 10 minutes, BitLocker if it runs Windows Pro, a Windows Firewall rule blocking inbound connections, backups on a second or USB drive kept away from the room, and one Staff account per covering person; CLINIQ also signs out an idle user.}}$**
 
 **Technology Stack**
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, and Chart.js.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, ~~$\textcolor{red}{\text{and Chart.js}}$~~**$\textcolor{green}{\text{Chart.js, TanStack Query (paged lists), and Sonner (action notifications)}}$**.
 - **Backend:** Laravel (PHP framework) REST API, handling system logic, routing, validation, authentication, and server-side processes.
 - **Database:** MariaDB via XAMPP, storing patient records, clinic visits, user accounts, inventory, and reports.
 - **Authentication:** Laravel Sanctum in SPA cookie mode, managing sign-in, sessions, and role-based access.
@@ -330,5 +333,7 @@ The following documentation and training components are committed as deliverable
 - The school’s outsourced IT provider is depended on for major system restoration, hardware replacement, security patching, and support of the backup and recovery process.
 - Client sign-off from the School Clinician is depended on at the end of each development iteration, per the Iterative/Prototyping approach.
 - Completion of the frontend development phase (October 2 to November 13, 2026) and the backend development phase (November 14 to 20, 2026) in the Project Plan’s Gantt chart is a prerequisite for the System Consultation and User Acceptance Testing (UAT) phases that follow them.
-- Connection of the frontend to the completed backend is a prerequisite for UAT; until then every screen runs on a sample-data layer.
+- Connection of the frontend to the completed backend is a prerequisite for ~~$\textcolor{red}{\text{UAT; until then every screen runs on a sample-data layer}}$~~**$\textcolor{green}{\text{UAT. It is built behind a mock/API switch, and the sample-data layer stays the default until API mode is switched on}}$**.
+**$\textcolor{green}{\text{- Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the nightly backup and the holiday sync.}}$**
+**$\textcolor{green}{\text{- Importing the registrar’s yearly student list depends on the school’s data privacy agreement.}}$**
 - An internet connection is depended on only for the monthly holiday-list refresh.

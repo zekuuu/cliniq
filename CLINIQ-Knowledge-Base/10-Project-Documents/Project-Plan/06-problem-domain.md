@@ -41,7 +41,7 @@ Specific Objectives:
 2. Reduce documentation errors through system validation (duplicate detection, mandatory fields, and standardized first-aid checklists) across all visit and incident records.
 3. Automate the monthly health summaries and incident reports that the School Clinician now compiles manually in Excel.
 <!-- p.10 -->
-4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, a possible-cluster alert, frequent-visitor warnings, and an activity calendar.
+4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, ~~$\textcolor{red}{\text{a possible-cluster alert, }}$~~frequent-visitor warnings, and an activity calendar.
 5. Establish an automated, verifiable daily backup to the internal and external drives chosen by the School Clinician, with a visible status indicator and a warning when the last good backup is older than 48 hours.
 6. Deliver the working system, staff training, and complete documentation within the first semester of AY 2026–2027 at a total implementation cost of about PHP 10,000 or less.
 
@@ -65,8 +65,8 @@ CLINIQ benefits the following stakeholders
 
 The project covers:
 
-- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out times, and a Report an issue window on every screen.
-- Student records (encoding, medical history, allergies, contact validation, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
+- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out ~~$\textcolor{red}{\text{times}}$~~**$\textcolor{green}{\text{times and warning periods, password recovery with an authenticator app}}$**, and a Report an issue window on every screen.
+- Student records (encoding, medical history, allergies, ~~$\textcolor{red}{\text{contact validation}}$~~**$\textcolor{green}{\text{emergency contacts}}$**, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
 - Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, excuse letters, PE/Sports referrals, and follow-ups).
 - Emergency response (two-stage incident logging, hospital referral tracking, and parent-notification outcome logging).
 - Reports (monthly reports with a weekly breakdown, incident reports, symptom summaries, a monthly inventory sheet, and Sports Reports).

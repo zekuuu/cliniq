@@ -157,7 +157,7 @@ Specific Objectives:
 2. Reduce documentation errors through system validation (duplicate detection, mandatory fields, and standardized first-aid checklists) across all visit and incident records.
 3. Automate the monthly health summaries and incident reports that the School Clinician now compiles manually in Excel.
 <!-- p.10 -->
-4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, a possible-cluster alert, frequent-visitor warnings, and an activity calendar.
+4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, frequent-visitor warnings, and an activity calendar.
 5. Establish an automated, verifiable daily backup to the internal and external drives chosen by the School Clinician, with a visible status indicator and a warning when the last good backup is older than 48 hours.
 6. Deliver the working system, staff training, and complete documentation within the first semester of AY 2026–2027 at a total implementation cost of about PHP 10,000 or less.
 
@@ -181,8 +181,8 @@ CLINIQ benefits the following stakeholders
 
 The project covers:
 
-- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out times, and a Report an issue window on every screen.
-- Student records (encoding, medical history, allergies, contact validation, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
+- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out times and warning periods, password recovery with an authenticator app, and a Report an issue window on every screen.
+- Student records (encoding, medical history, allergies, emergency contacts, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
 - Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, excuse letters, PE/Sports referrals, and follow-ups).
 - Emergency response (two-stage incident logging, hospital referral tracking, and parent-notification outcome logging).
 - Reports (monthly reports with a weekly breakdown, incident reports, symptom summaries, a monthly inventory sheet, and Sports Reports).
@@ -225,7 +225,7 @@ flowchart TB
   C(("<b>CLINIQ</b><br><b>(clinic workstation)</b>"))
   CEIT -. milestone review .-> C
   CLIN -- "records,<br>reports" --> C
-  PRIN -- "view only;<br>Monthly Report (PDF)" --> C
+  PRIN -- "reads on screen, manages accounts;<br>Monthly Report (PDF)" --> C
   REG -. CSV file .-> C
   PE -. referral .-> C
   PAR -- "phone call by<br>clinician" --> C
@@ -254,7 +254,7 @@ flowchart TB
 <tr><th>Party</th><th>Role in the Project</th></tr>
 <tr><td>Cavite State University, CEIT (Prof. Kryss Coleen Creus, Course Adviser)</td><td>Parent organization. Provides academic oversight, milestone review, and grading.</td></tr>
 <tr><td>Ms. Jennesse Baas, School Clinician</td><td>Customer and product owner. Validates requirements, participates in user acceptance testing (UAT), and receives training.</td></tr>
-<tr><td>MCA Administration / Principal</td><td>Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on screen and to manage accounts. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.</td></tr>
+<tr><td>MCA Administration / Principal</td><td>Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on screen, to manage accounts, to add school events to the activity calendar, and to run and check backups. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.</td></tr>
 <tr><td>Registrar’s Office</td><td>Source of authoritative student information, including the yearly list that sets each student’s grade and section. The import waits for the school’s data privacy agreement.</td></tr>
 <!-- p.13 -->
 <tr><td>PE/Sports Department</td><td>Source of injury referrals that the Staff log. Requests a printed Sports Report. Has no system account.</td></tr>
@@ -341,7 +341,23 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 **Table 4.** Feature comparison of the related systems and CLINIQ
 
 <table>
-<tr><th>Feature</th><th>SEAIT</th><th>E-Konsulta</th><th>SurgiCare</th><th>ClinicSync</th><th>EduHealth</th><th>CLINIQ</th></tr>
+<tr><th>Feature</th><th>
+
+E-Konsulta
+
+</th><th>
+
+ClinicSync
+
+</th><th>SurgiCare</th><th>
+
+EduHealth
+
+</th><th>
+
+Medical Tracker
+
+</th><th>CLINIQ</th></tr>
 <tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Role-based access control</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
 <tr><td>Dashboard overview</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
@@ -438,7 +454,7 @@ Design principles, methods, and models:
 
 Testing methods and assessment scheme:
 
-Every iteration includes unit tests of new logic, regression tests of earlier modules, and functional checks before the review session. The frontend uses Vitest and React Testing Library, the backend uses Pest, and database constraint tests verify the schema rules. Integration testing, usability testing, and UAT follow after the modules are connected. The project is assessed through four measures:
+Every iteration includes unit tests of new logic, regression tests of earlier modules, and functional checks before the review session. The frontend uses Vitest and React Testing Library, the backend uses Pest, and database constraint tests verify the schema rules. Integration testing, usability testing, and UAT follow after the modules are connected. A load test on a fictional school of 900 students checks response-time budgets under Apache, as on the clinic workstation. The project is assessed through four measures:
 
 - Review sessions with the School Clinician after each iteration.
 - Automated test results for the frontend, the backend, and the database constraints.
@@ -464,8 +480,8 @@ The table below lists the technology stack CLINIQ will use.
 
 <table>
 <tr><th>Category</th><th>Technology</th><th>Reason</th></tr>
-<tr><td>Frontend</td><td>React 19, TypeScript 6, Vite 8, and Tailwind CSS 4</td><td>Builds a fast single-page application that compiles to static files, so the clinic workstation needs no Node.js at run time.</td></tr>
-<tr><td>Routing and data</td><td>React Router 7 and a promise-based data hook with feature-level API files</td><td>Provides path-based screens with one role-guarded route table. The same hook later switches from sample data to the real API.</td></tr>
+<tr><td>Frontend</td><td>React 19, TypeScript 6, Vite 8, Tailwind CSS 4, and Sonner for action messages</td><td>Builds a fast single-page application that compiles to static files, so the clinic workstation needs no Node.js at run time.</td></tr>
+<tr><td>Routing and data</td><td>React Router 7, a promise-based data hook with feature-level API files, and TanStack Query 5 for the long server-paged lists</td><td>Provides path-based screens with one role-guarded route table. The same API files switch between sample data and the real API.</td></tr>
 <tr><td>Charts</td><td>Chart.js 4 with react-chartjs-2</td><td>Is lighter than the alternative considered, which matters on a 4 GB workstation. Each chart has a table fallback.</td></tr>
 <tr><td>Backend</td><td>Laravel 13 (PHP 8.3 or newer) with Laravel Sanctum 4 in SPA cookie mode</td><td>Is a mature framework with built-in validation, scheduling, and testing. Sanctum suits a React and Laravel pairing and avoids storing tokens in the browser (Laravel, n.d.).</td></tr>
 <!-- p.24 -->
@@ -490,21 +506,21 @@ Each requirement states one behavior that the team can verify through testing. T
 
 <table>
 <tr><th>ID</th><th>The system shall…</th></tr>
-<tr><td>FR-01</td><td><b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, and the audit log, maintains calendar events and accounts, has full Backup Verification, and never prints. PE/Sports Instructors have no account.</td></tr>
-<tr><td>FR-02</td><td><b>Student and staff records.</b> Support student record encoding with duplicate detection and mandatory fields; lock the LRN once it is used and require a reason to correct a name. Record teachers and school employees as clinic patients identified by a Staff No. Import the registrar’s yearly student list (which sets grade and section) and the staff list through a preview, keep incomplete records in a review queue, and archive students missing from the new list after a review. The registrar’s file format and the school’s privacy agreement are still pending.</td></tr>
+<tr><td>FR-01</td><td><b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, the audit log, the Archive, and Settings, maintains calendar events and accounts, has full Backup Verification, and never prints. PE/Sports Instructors have no account.</td></tr>
+<tr><td>FR-02</td><td><b>Student and staff records.</b> Support student record encoding with duplicate detection and mandatory fields; lock the LRN once the record is saved and require a reason to correct a name. Record teachers and school employees as clinic patients identified by a Staff No. Import the registrar’s yearly student list (which sets grade and section) and the staff list through a preview, keep incomplete records in a review queue, and archive students missing from the new list after a review. A visit or incident keeps the grade and section the student had when it was saved. The registrar’s file format and the school’s privacy agreement are still pending.</td></tr>
 <tr><td>FR-03</td><td><b>School year.</b> Let Staff start each new school year by hand after a Dashboard reminder. The system archives records by reviewed rules, and archived records stay read-only.</td></tr>
-<tr><td>FR-04</td><td><b>Visits, excuse letters, and referrals.</b> Log daily clinic visits with the complaint, treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. Handle excuse letters with one-step approval and a warning above three days, and log PE/Sports referrals. Medical certificates are out of scope.</td></tr>
+<tr><td>FR-04</td><td><b>Visits, excuse letters, and referrals.</b> Log daily clinic visits with the symptoms (one main symptom and up to three extra tags), treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. Handle excuse letters with one-step approval and a warning above three days, and log PE/Sports referrals. Medical certificates are out of scope.</td></tr>
 <tr><td>FR-05</td><td><b>Emergency incidents.</b> Support two-stage incident logging, with the essential fields captured first and the details completed afterward. Record when the incident happened separately from the immutable entry time; accept optional, individually timed readings during Stage 2. Track hospital referrals, and log each parent-notification attempt with a timestamp and an outcome.</td></tr>
 <!-- p.26 -->
-<tr><td>FR-06</td><td><b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up overdue after three days and close it automatically after seven; these starting values are settings that the School Clinician confirms.</td></tr>
-<tr><td>FR-07</td><td><b>Inventory.</b> Deduct medicines and supplies from received batches, earliest-expiring first, with low-stock and near-expiry alerts and explicit disposal of expired stock. Refuse a dispense beyond the usable stock; lock the medicines of a completed incident; add a new batch on restock; and flag a large write-off. Suggest items tagged for the selected symptom first, without blocking other items.</td></tr>
+<tr><td>FR-06</td><td><b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up overdue after three days and close it automatically after seven; these starting values are settings that the School Clinician confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.</td></tr>
+<tr><td>FR-07</td><td><b>Inventory.</b> Deduct medicines and supplies from received batches, earliest-expiring first, with low-stock and near-expiry alerts and explicit disposal of expired stock. Refuse a dispense beyond the usable stock; lock the medicines of a completed incident; add a new batch on restock; and flag a large write-off. Suggest items tagged for the selected symptom first, without blocking other items. The near-expiry alert starts 30 days before expiry, a setting Staff can change (1 to 180 days).</td></tr>
 <tr><td>FR-08</td><td><b>Reports.</b> Generate monthly reports with a weekly breakdown, incident reports, symptom summaries, a monthly inventory sheet, and Sports Reports, each as an A4 printout. The School Clinician prints a report or saves it as a PDF from the print window and sends the Monthly Report to the Principal. The Admin/Principal sees a view-only month list of reports, without printing.</td></tr>
-<tr><td>FR-09</td><td><b>Privacy display.</b> Show only the masked LRN (last four digits), never a name, on multi-student lists and dashboards. Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only.</td></tr>
-<tr><td>FR-10</td><td><b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster alert, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A monthly holiday sync keeps the holidays current and warns when it is stale. The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.</td></tr>
-<tr><td>FR-11</td><td><b>Backup.</b> Run daily automated backups to the internal and external locations chosen by the School Clinician, and run a backup at sign-out. Show a status indicator, offer Back up now and Verify latest backup actions, and warn when the last good backup is older than 48 hours. The School Clinician can add and disable backup locations but never delete them, and the system creates the backup folders in each location automatically.</td></tr>
+<tr><td>FR-09</td><td><b>Privacy display.</b> Show only the masked LRN (last four digits), never a name, on multi-student activity lists and dashboards (visit and incident logs, frequent-visitor flags); the student masterlist shows names. Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only.</td></tr>
+<tr><td>FR-10</td><td><b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster alert (Staff only), frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A holiday sync keeps the holidays current (it fetches the list when the last good sync is 30 or more days old), and the calendar warns when the current year has no holidays or the list cannot be loaded. The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.</td></tr>
+<tr><td>FR-11</td><td><b>Backup.</b> Run daily automated backups to the internal and external locations chosen by the School Clinician, and run a backup at sign-out. Show a status indicator, offer Back up now and Mark as Verified (for the latest backup) actions, and warn when the last good backup is older than 48 hours. The School Clinician can add and disable backup locations but never edit or delete them, and the system creates the backup folders in each location automatically.</td></tr>
 <!-- p.27 -->
-<tr><td>FR-12</td><td><b>Audit log.</b> Record every sign-in, submission, approval, print, and opened profile in an append-only audit log that both roles can view read-only. Log summaries name the fields and never the values.</td></tr>
-<tr><td>FR-13</td><td><b>Sign-in security and recovery.</b> Apply sign-in lockout and 7-day sessions. Support authenticator-based password recovery, with authenticator setup, disabling, and recovery codes in the account menu. Sign out idle users per role after a warning; the idle times are settings that Staff change (default 60 minutes for Staff and 30 minutes for Admin, each between 10 and 240 minutes).</td></tr>
+<tr><td>FR-12</td><td><b>Audit log.</b> Record every sign-in, submission, approval, print, record change, and opened profile or incident report in an append-only audit log that both roles can view read-only. Log summaries name the fields and never the values.</td></tr>
+<tr><td>FR-13</td><td><b>Sign-in security and recovery.</b> Apply sign-in lockout and 7-day sessions, and make a new or reset account change its password first. Support authenticator-based password recovery, with authenticator setup, disabling, and recovery codes in the account menu. Sign out idle users per role after a two-minute warning; the idle times are settings that Staff change (default 60 minutes for Staff and 30 minutes for Admin, each between 10 and 240 minutes).</td></tr>
 </table>
 
 **Table 7.** Non-Functional Requirements
@@ -515,7 +531,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><td>NFR-02</td><td><b>Security and privacy.</b> Protect data with bcrypt-hashed passwords, 7-day sessions, per-role idle sign-out with a warning, authenticator-based recovery, an offline password reset for the Admin account, and data handling in line with Republic Act No. 10173. Lock an account for five minutes after five failed sign-ins and record the lockout in the audit log without recording password values.</td></tr>
 <tr><td>NFR-03</td><td><b>Audit and retention.</b> Retain the audit log for ten years; the application’s database account cannot update or delete audit log rows. Retain student and staff-patient records for five years from archive. The retention policy is defined, and the tool that purges old records is planned.</td></tr>
 <tr><td>NFR-04</td><td><b>Offline operation and deployment.</b> Function fully offline, hosted on the clinic workstation and used only there at http://localhost, with Windows Firewall blocking inbound connections. Apply physical controls because the clinic room is shared and unlocked: a Windows sign-in password, a screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro.</td></tr>
-<tr><td>NFR-05</td><td><b>Backup and recovery.</b> Keep the latest 60 daily backups per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least <!-- p.28 --> one location on a drive kept away from the clinic room. The system makes no cloud copy.</td></tr>
+<tr><td>NFR-05</td><td><b>Backup and recovery.</b> Keep the latest 60 backups per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least <!-- p.28 --> one location on a drive kept away from the clinic room. The system makes no cloud copy.</td></tr>
 <tr><td>NFR-06</td><td><b>Usability.</b> Be learnable by non-technical clinic staff within a single training session.</td></tr>
 <tr><td>NFR-07</td><td><b>Maintainability.</b> Remain maintainable by the school’s outsourced IT provider after the team’s academic involvement ends, with every module a loosely coupled unit that can be developed and tested independently.</td></tr>
 <tr><td>NFR-08</td><td><b>Data integrity.</b> Enforce integrity rules in the database through CHECK, UNIQUE, and foreign-key constraints, verified by constraint tests.</td></tr>
@@ -529,18 +545,18 @@ Table 8 groups the hardware, software, people, and data that the project needs.
 
 <table>
 <tr><th>Type</th><th>Resource</th><th>Notes</th></tr>
-<tr><td rowspan="4">Hardware</td><td>Clinic workstation (existing, Windows 11)</td><td>Acts as both the application server and the database server. The planned minimum is an Intel Core i3 or equivalent, 4 GB RAM, and 100 GB storage. The ICT Head could not recall the exact specifications, so the team checked them at deployment.</td></tr>
+<tr><td rowspan="4">Hardware</td><td>Clinic workstation (existing, Windows 11)</td><td>Acts as both the application server and the database server. The planned minimum is an Intel Core i3 or equivalent, 4 GB RAM, and 100 GB storage. The ICT Head could not recall the exact specifications, so the team will check them at deployment.</td></tr>
 <tr><td>Clinic printer (existing)</td><td>Prints reports, excuse letters, and incident reports.</td></tr>
 <tr><td>External USB hard drive and USB flash drive (to be purchased)</td><td>The hard drive is the backup location kept away from the clinic room. The flash drive carries the installer and the handover copy. Possible client expense.</td></tr>
 <tr><td>Development computers of the team</td><td>Each runs the same XAMPP setup as the clinic workstation.</td></tr>
 <!-- p.29 -->
 <tr><td>Servers</td><td>Apache and MariaDB on the clinic workstation</td><td>No external server, virtual desktop, or cloud resource is used. Apache listens on 127.0.0.1 only.</td></tr>
 <tr><td>Network</td><td>School LAN and Wi-Fi (PLDT Fiber)</td><td>Exists but is not used by CLINIQ. The Internet is optional and used only for the holiday list synchronization.</td></tr>
-<tr><td rowspan="2">Software</td><td>XAMPP (Apache, PHP, and MariaDB), Composer, and Node.js 22 or later (development only)</td><td>Versions are pinned from the development machine and matched to the clinic workstation at deployment.</td></tr>
-<tr><td>Laravel, Sanctum, React, TypeScript, Vite, Tailwind CSS, Chart.js, Vitest, Pest, and Git</td><td>All are free and open source, so no license fees apply. Windows 11 is already licensed on the clinic workstation.</td></tr>
+<tr><td rowspan="2">Software</td><td>XAMPP (Apache, PHP, and MariaDB), Composer, and Node.js 22.22.2 or a later 22.x, 24.15 or a later 24.x, or 26 or later (development only)</td><td>Versions are pinned from the development machine and matched to the clinic workstation at deployment.</td></tr>
+<tr><td>Laravel, Sanctum, React, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, Chart.js, Sonner, Vitest, Pest, and Git</td><td>All are free and open source, so no license fees apply. Windows 11 is already licensed on the clinic workstation.</td></tr>
 <tr><td>People</td><td>The three proponents, Ms. Jennesse Baas, the school’s ICT Head, and the outsourced IT provider</td><td>The School Clinician reviews each prototype and takes part in UAT. The IT provider handles recovery testing and major hardware issues.</td></tr>
 <tr><td>Room security</td><td>Windows sign-in password, screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro</td><td>Required because the clinic room is shared and unlocked.</td></tr>
-<tr><td>Data</td><td>Sample data now and real seed data later</td><td>Still to be collected: grade levels, complaint types (approved by the School Clinician), the medicine and supply list with starting stock and expiry dates, initial accounts, and the registrar’s file format.</td></tr>
+<tr><td>Data</td><td>Sample data now and real seed data later</td><td>Still to be collected: complaint types (approved by the School Clinician), the medicine and supply list with starting stock and expiry dates, initial accounts, and the registrar’s file format.</td></tr>
 </table>
 
 ### 5.3. System Overview
@@ -573,7 +589,7 @@ flowchart LR
       FE["Built React frontend<br>(static files)"]
       API["Laravel API<br>Sanctum SPA cookie<br>rules, audit, reports"]
     end
-    DATA["DATA<br>MariaDB<br>48 tables<br>127.0.0.1:3306"]
+    DATA["DATA<br>MariaDB<br>47 tables<br>127.0.0.1:3306"]
     TS["Task Scheduler<br>(schedule:run each minute)"]
   end
   PRIN["Principal<br>Monthly Report<br>(print or Save as PDF)"]
@@ -598,7 +614,7 @@ flowchart LR
 
 </details>
 
-- Business rules (allergy checks, stock deduction, and approvals) live on the server, so they cannot be bypassed from the browser. Sign-in uses Laravel Sanctum in SPA cookie mode, so the browser stores no API token.
+- Business rules (stock deduction, the stock limit, and approvals) live on the server, so they cannot be bypassed from the browser. Sign-in uses Laravel Sanctum in SPA cookie mode, so the browser stores no API token.
 - Windows Task Scheduler runs the Laravel scheduler every minute, and the daily backup writes a zip file to the locations chosen in the system. MariaDB uses a limited application account that can only insert and read the audit log.
 - The backend has eleven modules, shared services, and three scheduled jobs (backup, holiday sync, and follow-up closing). It is built and tested, and the frontend connects to it through a mock/API switch (ADR-080); everything is on main (ADR-081).
 - If the clinic workstation ever joins the school network, a new decision on hostname, firewall rule, and HTTPS is required; no code change is expected.
