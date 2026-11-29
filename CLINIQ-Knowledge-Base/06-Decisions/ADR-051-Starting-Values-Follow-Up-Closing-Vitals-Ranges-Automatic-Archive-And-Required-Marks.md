@@ -1,3 +1,5 @@
+> **Note, Saturday, November 28, 2026 — 21:45 PHT:** the built student list import (`StudentImportService.php`, `StudentImportPage.tsx`) archives only the missing students the clinician checks (none are checked at first), with the reason "Not on the new list", and does not restore an archived student who is on the new list: it only updates that record's grade and section. Zean chose the code over the automatic archive and restore described here (`/update-project-docs` audit, Saturday, November 28, 2026). The text below is unchanged history.
+
 # ADR-051: Starting numbers, follow-up closing, vitals ranges, automatic archive with 5-year retention, the allergy wording and required marks
 
 **Date:** Thursday, October 29, 2026 — 13:46 PHT
