@@ -150,6 +150,8 @@ it('searches active students by LRN prefix first, then by every word of the name
         ->and($this->postJson('/api/students/search', ['q' => '00002'])->json('data'))->toBe([]);
     $this->postJson('/api/students/query', ['search' => 'reyes jo'])->assertJsonCount(1, 'data');
     $this->postJson('/api/students/query', ['search' => '1000'])->assertJsonPath('data.0.fullName', 'Ana Abad');
+    // The Student List also finds the shown last 4 (ADR-087).
+    $this->postJson('/api/students/query', ['search' => '0002'])->assertJsonCount(1, 'data')->assertJsonPath('data.0.fullName', 'Ana Abad');
 
     signIn($this->admin);
     $this->postJson('/api/students/search', ['q' => 'ana'])->assertForbidden();

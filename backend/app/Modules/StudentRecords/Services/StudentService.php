@@ -45,7 +45,7 @@ final class StudentService
         $rows = $this->records(fn (Builder $q) => $q
             ->when(! $includeArchived, fn (Builder $w) => $w->whereNull('s.archived_at'))
             ->when($gradeLevel !== '', fn (Builder $w) => $w->where('g.name', $gradeLevel)))
-            ->filter(fn (StudentRecord $s): bool => $search === '' || PersonName::matches($s->fullName, $search) || ($digits && str_starts_with($s->lrn, $search)))
+            ->filter(fn (StudentRecord $s): bool => $search === '' || PersonName::matches($s->fullName, $search) || ($digits && Lrn::searchMatches($s->lrn, $search)))
             ->filter(fn (StudentRecord $s): bool => $recordStatus === '' || $s->complete() === ($recordStatus === 'complete'));
 
         return array_values($rows->take($limit ?? $rows->count())->map(fn (StudentRecord $s): array => $s->row())->all());
