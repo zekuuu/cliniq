@@ -46,6 +46,13 @@ const DEFAULT_MS: Record<Kind, number> = {
 const pending = new Set<string>()
 let undoCount = 0
 
+/**
+ * Sent on `window` after an Undo succeeds. `useAsyncData` reloads on it, so the screen on view
+ * shows the reverted record even when the page that offered the Undo has already gone (a form
+ * that returned to its profile).
+ */
+export const UNDONE_EVENT = 'cliniq:undone'
+
 function show(kind: Kind, message: string, { id, ...options }: NotifyOptions = {}) {
   const duration = options.duration ?? (options.action ? ACTION_MS : DEFAULT_MS[kind])
   const result = id !== undefined && pending.delete(id)
@@ -175,6 +182,7 @@ export const notify = {
             () => {
               show('success', options.undone, { id })
               options.onUndone?.()
+              window.dispatchEvent(new Event(UNDONE_EVENT))
             },
             (cause: unknown) => {
               show(

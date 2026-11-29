@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { UNDONE_EVENT } from '../lib/notify'
 
 /**
  * Minimal async-loading hook: plain promise + React state.
@@ -59,6 +60,12 @@ export function useAsyncData<T>(key: string, loader: () => Promise<T>): AsyncDat
   const reload = useCallback(() => {
     setAttempt((n) => n + 1)
   }, [])
+
+  // A successful Undo may change what this screen shows; reload it (notify.undoable).
+  useEffect(() => {
+    window.addEventListener(UNDONE_EVENT, reload)
+    return () => window.removeEventListener(UNDONE_EVENT, reload)
+  }, [reload])
 
   const isCurrent = settled?.requestKey === requestKey
   const data = settled?.failed ? undefined : settled?.data
