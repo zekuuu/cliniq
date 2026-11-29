@@ -19,6 +19,7 @@ import {
   type InventoryItemView,
 } from './api/inventoryApi'
 import { ITEM_BRAND_LABELS } from '../../types/entities'
+import { defaultAdjustBatchId } from './defaultAdjustBatch'
 
 /** The API writes an `opening` row for a new item's starting count (ERD; the mock has none). */
 const isOpening = (type: string) => type === 'opening'
@@ -181,13 +182,8 @@ export function AdjustStockModal({
   onSaved: (message: string, transactionId?: string) => void
 }) {
   const [mode, setMode] = useState<AdjustMode>('remove')
-  const [batchId, setBatchId] = useState(
-    item.batches.find(
-      (batch) =>
-        batch.expirationDate && batch.expirationDate < new Date().toISOString().slice(0, 10),
-    )?.id ??
-      item.batches[0]?.id ??
-      '',
+  const [batchId, setBatchId] = useState(() =>
+    defaultAdjustBatchId(item.batches, new Date().toISOString().slice(0, 10)),
   )
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState<StaffAdjustmentReason | ''>('')
