@@ -375,3 +375,7 @@ Rows and headers keep a direct primary action, Print, and emergency actions. App
 ### ADR-096: Light semantic backgrounds for result toasts
 
 Result toasts use existing light semantic fills and matching accent borders: green for success, red for error, amber for warning, blue for info. This replaces the earlier white-card rule; dark text, outline icons, countdown lines and Undo styling remain. Thursday, November 26, 2026 — 22:43 PHT. [ADR-096](ADR-096-Light-Semantic-Toast-Backgrounds.md)
+
+### ADR-097: Recover from an out-of-date build in the browser
+
+A tab running a build that `npm run prod` has replaced (left open, or restored by the browser at start-up) reloads once when it needs a deleted screen file, then shows “CLINIQ was updated. Reload to continue.” with Reload and Go to Dashboard, never React Router's developer page. The vhost sends `index.html` with `no-store`. Monday, November 30, 2026 — 04:16 PHT. [ADR-097](ADR-097-Recover-From-An-Out-Of-Date-Build.md)
