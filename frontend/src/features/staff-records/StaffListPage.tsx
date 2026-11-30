@@ -82,11 +82,11 @@ const baseColumns: Array<DataTableColumn<Personnel>> = [
   {
     key: 'name',
     header: 'Full name',
-    width: '24%',
+    width: '23%',
     rowHeader: true,
     cell: (person) => (
       <span className="flex flex-wrap items-center gap-2">
-        {person.fullName}
+        {person.displayName}
         {person.archived && (
           <Badge tone="neutral" variant="outline" icon="archive">
             Archived
@@ -98,14 +98,14 @@ const baseColumns: Array<DataTableColumn<Personnel>> = [
   {
     key: 'number',
     header: 'Staff No.',
-    width: '12%',
+    width: '10%',
     cell: (person) => <span className="tabular-nums">{person.staffNumber}</span>,
   },
   { key: 'type', header: 'Type', width: '16%', cell: (person) => person.type },
   {
     key: 'department',
     header: 'Department or role',
-    width: '20%',
+    width: '16%',
     cell: (person) => person.department ?? '—',
   },
   {
@@ -121,12 +121,23 @@ const baseColumns: Array<DataTableColumn<Personnel>> = [
   {
     key: 'actions',
     header: 'Actions',
-    width: '15%',
+    width: '22%',
     align: 'left',
     cell: (person) => (
-      <Link to={paths.staffProfile(person.id)} className={buttonClassName({ size: 'sm' })}>
-        View Profile
-      </Link>
+      // Edit beside View Profile, one click from the list (Zean, November 30, 2026).
+      <span className="flex flex-wrap gap-2">
+        <Link to={paths.staffProfile(person.id)} className={buttonClassName({ size: 'sm' })}>
+          View Profile
+        </Link>
+        <Link
+          to={paths.staffEdit(person.id)}
+          aria-label={`Edit ${person.displayName}`}
+          className={buttonClassName({ size: 'sm' })}
+        >
+          <Icon name="pencil" />
+          Edit
+        </Link>
+      </span>
     ),
   },
 ]
@@ -249,7 +260,7 @@ export function StaffListPage({ viewer = getMockSessionUser() }: { viewer?: Sess
           cell: (person) => (
             <Link
               to={paths.staffEdit(person.id)}
-              aria-label={`Edit Record for ${person.fullName}`}
+              aria-label={`Edit Record for ${person.displayName}`}
               className={buttonClassName({ size: 'sm' })}
             >
               <Icon name="pencil" />

@@ -23,10 +23,10 @@ describe('Student List', () => {
     expect(table.querySelector('caption')).toHaveClass('sr-only')
     expect(Array.from(table.querySelectorAll('col')).map((column) => column.style.width)).toEqual([
       '27%',
-      '20%',
-      '15%',
-      '23%',
-      '15%',
+      '16%',
+      '12%',
+      '21%',
+      '24%', // View Profile and Edit side by side (Zean, November 30, 2026)
     ])
     expect(screen.queryByRole('columnheader', { name: /allergies/i })).not.toBeInTheDocument()
     expect(

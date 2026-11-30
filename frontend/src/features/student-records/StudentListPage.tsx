@@ -89,24 +89,24 @@ const baseColumns: Array<DataTableColumn<StudentListRow>> = [
     header: 'Full name',
     width: '27%',
     rowHeader: true,
-    cell: (student) => student.fullName,
+    cell: (student) => student.displayName,
   },
   {
     key: 'number',
     header: 'LRN',
-    width: '20%',
+    width: '16%',
     cell: (student) => <MaskedLrn lrn={student.lrn} />,
   },
   {
     key: 'grade',
     header: 'Grade level',
-    width: '15%',
+    width: '12%',
     cell: (student) => student.gradeLevel,
   },
   {
     key: 'status',
     header: 'Record status',
-    width: '23%',
+    width: '21%',
     cell: (student) => (
       <div className="flex flex-wrap gap-1">
         <Badge tone={student.recordComplete ? 'success' : 'warning'} variant="soft">
@@ -123,14 +123,13 @@ const baseColumns: Array<DataTableColumn<StudentListRow>> = [
   {
     key: 'actions',
     header: 'Actions',
-    width: '15%',
-    align: 'right',
+    width: '24%',
+    // Left, like the Staff List: the header lines up with the button (Zean, November 30, 2026).
+    align: 'left',
     cell: (student) => (
-      // A router link: a plain href reloaded the whole app and its shell reads (ADR-082).
-      <Link
-        to={paths.studentProfile(student.id)}
-        className="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-md border border-border px-2.5 text-xs font-semibold text-brand-green-dark transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green motion-reduce:transition-none"
-      >
+      // A router link: a plain href reloaded the whole app and its shell reads (ADR-082). The
+      // Staff List's button style (Zean, November 30, 2026).
+      <Link to={paths.studentProfile(student.id)} className={buttonClassName({ size: 'sm' })}>
         View Profile
       </Link>
     ),
@@ -216,6 +215,25 @@ export function StudentListPage({ viewer = getMockSessionUser() }: { viewer?: Se
     if (column.key === 'number') return { ...column, sort: sortColumn('number', 'LRN') }
     if (column.key === 'grade') return { ...column, sort: sortColumn('grade', 'Grade level') }
     if (column.key === 'status') return { ...column, sort: sortColumn('status', 'Record status') }
+    // Edit beside View Profile, one click from the list (Zean, November 30, 2026). Staff only:
+    // the Admin reads student records (ADR-038) and the edit route is Staff only.
+    if (column.key === 'actions' && viewer.role === 'staff')
+      return {
+        ...column,
+        cell: (student) => (
+          <span className="flex flex-wrap gap-2">
+            {column.cell(student)}
+            <Link
+              to={paths.studentEdit(student.id)}
+              aria-label={`Edit ${student.displayName}`}
+              className={buttonClassName({ size: 'sm' })}
+            >
+              <Icon name="pencil" />
+              Edit
+            </Link>
+          </span>
+        ),
+      }
     return column
   })
 
