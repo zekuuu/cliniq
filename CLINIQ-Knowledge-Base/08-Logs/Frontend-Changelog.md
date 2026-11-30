@@ -1,5 +1,9 @@
 # Changelog
 
+| Monday, November 30, 2026 — 21:03 PHT | Open items settled with Zean: backup locations Staff only (Project Plan FR-01; SRS DR-083, FR-061, BR-002, BR-004; ADR-052 note; API contract; backend FIX for the missing API guard), ADR-095 canonical pointers (Context Brief, Modules & Features), ERD overview redrawn with Graphviz (47 tables); no SRS additions for the Dashboard chips or the reload page. | [session](Agent-Sessions/2026-11-30-open-items-backup-locations-adr-095-erd.md) |
+
+| Monday, November 30, 2026 — 20:41 PHT | Project documents delta check on `main` `8439fbcc` (no code change since the 19:06 audit): sections fed by the four source pages corrected afterwards re-checked; Project Plan 0 edits, SRS 0 edits. | [session](Agent-Sessions/2026-11-30-project-docs-audit-delta.md) |
+
 | Monday, November 30, 2026 — 19:07 PHT | Documentation sync of `main` `182bb23d` (46 commits since `960db50c`; ADR-097 to ADR-100): READMEs, Start-Here digest, KB requirement, architecture, design and development pages swept against the code; four diagrams redrawn; canonical pointers for ADR-089 to ADR-100 and the import (approved by Zean); Project Plan 6 and SRS 14 marked edits; `docs-facts`, `docs-adr-index` and `docs-trace` tool fixes. All docs checks pass; an independent review found 11 issues, all fixed or listed. | [session](Agent-Sessions/2026-11-30-docs-main-sync-182bb23d.md), [NOTES](Main-Sync-2026-11-30/NOTES.md) |
 
 | Monday, November 30, 2026 — 10:06 PHT | ADR-100: screens show the middle initial ("Bianca R. Abalos") in lists, pickers, the Archive, visit and incident screens, queues, dialogs and button names; printouts, document pages, profile headings, forms and search keep the full name. `formatShortName`; `displayName` on student and staff types and the mock. 1324 tests (all failures were timeouts and passed alone); checked live on 8081. | [session](Agent-Sessions/2026-11-30-middle-initial-display.md) |
