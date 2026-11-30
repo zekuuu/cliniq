@@ -387,3 +387,7 @@ The scheduler checks every minute and backs up once after 16:00 (moved from 18:0
 ### ADR-099: The backup time and sign-out backup are settings, and backups follow a GFS rotation
 
 Both roles set the daily backup time (any time; a time when the PC is off becomes a catch-up) and turn the backup at every sign-out on or off in Settings, audited. Each location keeps every backup of the last 2 days, then the newest of each day for 30 days, of each week for 12 weeks and of each month for 12 months, instead of the latest 60 files. Monday, November 30, 2026 — 06:05 PHT. [ADR-099](ADR-099-Backup-Settings-And-GFS-Retention.md)
+
+### ADR-100: Screens show the middle initial; printouts, profile headings and forms the full name
+
+Lists, pickers, the Archive, visit and incident screens, dialogs and button names show "First M. Last" (the first letter of the middle name, "Dela Cruz" as "D."). Printouts and document pages, the profile heading and "Full name" field, forms and search keep the full name. The API returns `displayName` beside `fullName`. Monday, November 30, 2026 — 10:06 PHT. [ADR-100](ADR-100-Middle-Initial-On-Screens.md)
