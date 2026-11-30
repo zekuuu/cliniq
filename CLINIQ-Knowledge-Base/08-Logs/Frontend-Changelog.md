@@ -1,5 +1,13 @@
 # Changelog
 
+| Monday, November 30, 2026 — 10:06 PHT | ADR-100: screens show the middle initial ("Bianca R. Abalos") in lists, pickers, the Archive, visit and incident screens, queues, dialogs and button names; printouts, document pages, profile headings, forms and search keep the full name. `formatShortName`; `displayName` on student and staff types and the mock. 1324 tests (all failures were timeouts and passed alone); checked live on 8081. | [session](Agent-Sessions/2026-11-30-middle-initial-display.md) |
+
+| Monday, November 30, 2026 — 07:04 PHT | Student and Staff Lists: an Edit button beside View Profile (Student List: Staff only), the shared button style on both, and column widths that keep the two buttons on one row at 1366 px and the page cap (measured on 8081). Tests 286 passed. | [session](Agent-Sessions/2026-11-30-student-list-actions-left.md) |
+
+| Monday, November 30, 2026 — 06:58 PHT | Follow-Ups: the row's "Update status" dropdown is sized to its text (137 px, was a fixed 176 px), panel included. Follow-up tests 50 passed; measured on 8081. | [session](Agent-Sessions/2026-11-30-follow-up-status-select-width.md) |
+
+| Monday, November 30, 2026 — 06:56 PHT | Student List: the Actions header and View Profile buttons are left-aligned, as on the Staff List. Student tests 101 passed. | [session](Agent-Sessions/2026-11-30-student-list-actions-left.md) |
+
 | Monday, November 30, 2026 — 06:05 PHT | ADR-099: Settings has an "Automatic backup" card for both roles: Backup time and "Also back up at every sign-out", with Save, Undo and audit. The Backup page links "Change time" and states the GFS retention. Mock config `backupTime` and `signOutBackup` replace `backupKeepLast`. 272 related tests passed; checked live on 8081 as the Admin. | [session](Agent-Sessions/2026-11-30-backup-settings-and-retention.md) |
 
 | Monday, November 30, 2026 — 05:37 PHT | The Dashboard's "Next backup" chip is shorter: "Next backup 4:00 PM" today, "tomorrow 4:00 PM", else "Dec 2, 4:00 PM" (was the full "Nov 30, 2026 · 6:00 PM"). The backup now runs at 16:00 (ADR-098). 80 backup and Dashboard tests passed. | [session](Agent-Sessions/2026-11-30-backend-backup-catch-up-and-schedule.md) |

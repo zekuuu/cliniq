@@ -1,0 +1,21 @@
+Date/Day/Time: Monday, November 30, 2026 — 10:06 PHT
+Agent: Claude Code (Opus 5.5)
+Task: Show the middle initial on screens, the full middle name on printouts, profile headings and forms (ADR-100)
+Status: Completed
+Prompt/Request: Zean: "Then for displaying names, make middle name into middle initial except for those need it like printing etc". Asked where the full middle name stays, Zean chose "Printouts + profile header + forms". Asked how a two-word middle name becomes an initial, Zean chose the first letter only ("Dela Cruz" becomes "D.").
+Files Modified:
+- Backend: `app/Shared/Support/PersonName.php` (`short()`), `app/Modules/StudentRecords/Services/StudentRecord.php`, `app/Modules/StaffPatients/Services/PersonnelRecord.php`, `app/Modules/StudentRecords/Controllers/ArchiveController.php`, `tests/Unit/PersonNameTest.php` (new), `tests/Feature/StudentRecordsTest.php`, `tests/Feature/StaffPatientsTest.php`
+- Frontend: `lib/personName.ts` (`formatShortName`) and its test, `types/entities.ts`, `lib/mock-db/selectors.ts`, `lib/mock-db/api.ts`, `lib/mock-db/types.ts`, `lib/mock-db/integrity.ts`, `features/reports/api/sportsReportApi.ts`, `features/student-records/api/incompleteRecordsApi.ts`, and the screens `components/forms/PatientPicker.tsx`, `components/forms/StudentPicker.tsx`, `features/archive/ArchivePage.tsx`, `features/clinic-visits/NewVisitEntryPage.tsx`, `features/clinic-visits/VisitDetailPage.tsx`, `features/emergency-response/IncidentEntryPage.tsx`, `features/staff-records/StaffIncompleteRecordsPage.tsx`, `features/staff-records/StaffListPage.tsx`, `features/staff-records/StaffProfilePage.tsx`, `features/student-records/IncompleteRecordsQueuePage.tsx`, `features/student-records/StudentFormPage.tsx`, `features/student-records/StudentListPage.tsx`, `features/student-records/StudentProfilePage.tsx`; shape tests `contractFixes`, `search`, `personnel`
+- Docs: ADR-100 (new), `ADR-Index.md`, `Decisions-Summary.md`, `API-Contract.md`, `.claude/skills/cliniq-display-privacy/SKILL.md`, `Skills-Setup.md`, KB README and Start-Here counts; logs
+Changes Made:
+- `displayName` ("First M. Last") is built from the name parts on read, beside the unchanged `fullName`. It is on `Student`, `Personnel`, list rows, search results, duplicate matches and Archive rows, in the API and the mock.
+- Screens switched to `displayName`: the pickers and their suggestions, the Student and Staff Lists, the Archive, New Visit and New Incident identity lines, Visit Details (on screen), both Incomplete Records queues, the duplicate-name warning, the archive confirm dialogs and the accessible names of row actions.
+- Kept on `fullName`: every printout and document page (excuse letter, incident report, PE/sports referral, parent notification, sports report and its form), the profile headings and "Full name" field, the edit and import forms, and every search (a middle name typed in full still matches).
+- `cliniq-display-privacy` now says which form to use; Skills-Setup row updated. Old → new: screens showed the full name → screens show the middle initial.
+Reason: shorter names on screens; printouts and records keep the complete name.
+Testing Performed:
+- Backend: `PersonNameTest` (initial, accented initial, none, blank, full name intact); the student and staff shape tests now include `displayName`; 27 related tests passed.
+- Frontend: a `formatShortName` test; shape tests updated. The full run had 32 failures under load, all timeouts. Each failing file then passed on its own, 15 files and 179 tests, then the last 3 files with 31 tests. `tsc -b` and ESLint: clean.
+- Live on 8081 (deployed): the Student List shows "Bianca R. Abalos", the Staff List "Danica P. Agbayani", and the profile heading "Bianca Rivera Abalos". Searching "bianca rivera" finds "Bianca R. Abalos".
+Known Issues: running Prettier on whole folders rewrote about 100 unrelated files with identical bytes, so `git status` lists them as modified though they have no changes. Four (`LoginPage.tsx`, `InventoryFormPage.tsx`, `InventoryListPage.test.tsx`, `review-round-2.test.tsx`) received real formatting-only changes. None of these belongs in a commit; restoring them was refused by the tool's safety check, and is left to Zean.
+Next Steps: canonical documents need ADR-100 (DOC). Review and commit are Zean's.
