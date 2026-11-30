@@ -178,6 +178,19 @@ describe('staff records and history', () => {
     ])
   })
 
+  it('refuses an emergency contact number that is not Philippine, as the API does (ADR-101)', async () => {
+    const contact = { name: 'Ben Test', relationship: 'Spouse', phone: '12345' }
+    await expect(
+      savePersonnel({ ...newStaff('Ana Test'), emergencyContacts: [contact] }, { actor: STAFF }),
+    ).rejects.toThrow('Enter a Philippine mobile number')
+    await expect(
+      savePersonnel(
+        { ...newStaff('Ana Test'), emergencyContacts: [{ ...contact, phone: '(02) 8123-4567' }] },
+        { actor: STAFF },
+      ),
+    ).resolves.toMatchObject({ action: 'create' })
+  })
+
   it('assigns the next free Staff No., logs each write as Staff, and never deletes', async () => {
     const first = await savePersonnel(newStaff('Ana Test'), { actor: STAFF })
     const second = await savePersonnel(newStaff('Ben Test'), { actor: STAFF })

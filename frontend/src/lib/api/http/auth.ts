@@ -178,13 +178,20 @@ let lastKeepAlive = 0
 /**
  * `POST /api/session/keepalive`: counts as activity and answers the server's idle seconds left,
  * which the idle warning follows (ADR-078). Sent on "Stay signed in", and at most once a minute while
- * the person is active; never on a timer.
+ * the person is active; never on a timer. A failed one does not hold back the next (ADR-101).
  */
 export async function keepAlive(force = false): Promise<number | null> {
   const now = Date.now()
   if (!force && now - lastKeepAlive < 60_000) return null
   lastKeepAlive = now
-  const { idleSecondsLeft } = await http.post<{ idleSecondsLeft: number }>('/session/keepalive')
+  let answer: { idleSecondsLeft: number }
+  try {
+    answer = await http.post<{ idleSecondsLeft: number }>('/session/keepalive')
+  } catch (error) {
+    lastKeepAlive = 0
+    throw error
+  }
+  const { idleSecondsLeft } = answer
   window.dispatchEvent(new CustomEvent(API_ACTIVITY_EVENT, { detail: { idleSecondsLeft } }))
   return idleSecondsLeft
 }

@@ -122,7 +122,7 @@ import {
   nameMatches,
   type NameParts,
 } from '../personName'
-import { isPhilippinePhone } from '../phone'
+import { isPhilippinePhone, PHONE_ERROR } from '../phone'
 import type { StaffImportRow } from '../staffImport'
 import type {
   AdjustmentReason,
@@ -1400,6 +1400,12 @@ const NAME_PART_LABELS = {
   middleName: 'middle name',
 } as const
 
+/** ADR-101: the save refuses a filled-in contact number that is not Philippine, as the API does. */
+function requirePhilippinePhones(contacts: { phone: string }[]): void {
+  if (contacts.some((c) => c.phone.trim() && !isPhilippinePhone(c.phone)))
+    throw new Error(PHONE_ERROR)
+}
+
 /**
  * Cleans the three name parts (trimmed, single spaces) and enforces the rules the forms show:
  * first and last name required, middle name optional, each within `NAME_PART_MAX` (ADR-064).
@@ -1481,6 +1487,7 @@ export function saveStudent(
     if (!options.studentId && matches.length && !options.confirmDuplicate)
       return { status: 'duplicate', matches }
 
+    requirePhilippinePhones(input.emergencyContacts)
     const birthDate = input.birthDate || null
     if (birthDate && !isRealDate(birthDate)) throw new Error('Enter a real birthdate.')
     if (birthDate && birthDate > s.today) throw new Error("The birthdate can't be in the future.")
@@ -2171,6 +2178,7 @@ export function savePersonnel(
     const department = input.department?.trim() || null
     if (department && department.length > PERSONNEL_DEPARTMENT_MAX)
       throw new Error(`Department or role can be at most ${PERSONNEL_DEPARTMENT_MAX} characters.`)
+    requirePhilippinePhones(input.emergencyContacts)
     const fields = {
       ...name,
       sex: input.sex,
@@ -4808,6 +4816,8 @@ export function saveBackupLocation(
 ): Promise<BackupLocation> {
   return write('save backup location', (s) => {
     const by = actorOr(options.actor)
+    // ADR-052, ADR-101: Staff manage the locations; the API answers the Admin 403.
+    if (by.role !== 'staff') throw new Error("You don't have access to this.")
     const fields = cleanLocation(input)
     // The backend also refuses a folder it can't find or write to; a browser can't check that.
     const same = (path: string) => path.replace(/[\\/]+$/, '').toLowerCase()
@@ -4869,6 +4879,7 @@ export function setBackupLocationEnabled(
   actor?: SessionUser,
 ): Promise<BackupLocation> {
   return write(enabled ? 'enable backup location' : 'disable backup location', (s) => {
+    if (actorOr(actor).role !== 'staff') throw new Error("You don't have access to this.")
     const location = must(
       s.frontendOnly.backupLocations.find((l) => l.id === id),
       'Backup location',
@@ -4920,6 +4931,8 @@ export function getHolidays(from: ISODate, to: ISODate): Promise<HolidayFeed> {
       years: [...new Set(all.map((h) => Number(h.date.slice(0, 4))))],
       lastUpdated: holidayData.meta.lastUpdated,
       source: holidayData.meta.source,
+      // The backend's seeded `holiday_stale_days` (ADR-020, ADR-101).
+      staleAfterDays: 45,
     }
   })
 }

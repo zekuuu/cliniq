@@ -96,4 +96,18 @@ describe('Dashboard calendar holiday layer (ADR-020)', () => {
     expect(await screen.findByText('No holidays loaded for 2028.')).toBeInTheDocument()
     expect(screen.getByText(/Holidays updated/)).toBeInTheDocument()
   })
+
+  it('warns when the last update is older than the stale-days setting (ADR-101)', async () => {
+    renderCalendar({ today: '2026-12-16' }) // updated Nov 1: 45 days, not yet stale
+    expect(await screen.findByText(/Holidays updated Nov 1, 2026/)).toBeInTheDocument()
+    expect(screen.queryByText('The holiday list may be out of date.')).not.toBeInTheDocument()
+    renderCalendar({ today: '2026-12-17' })
+    expect(await screen.findByText('The holiday list may be out of date.')).toBeInTheDocument()
+  })
+
+  it('warns in December when next year has no holidays (ADR-101)', async () => {
+    renderCalendar({ today: '2027-12-01' })
+    expect(await screen.findByText('No holidays loaded for 2028 yet.')).toBeInTheDocument()
+    expect(screen.queryByText('No holidays loaded for 2027.')).not.toBeInTheDocument()
+  })
 })

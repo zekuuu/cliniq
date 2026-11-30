@@ -6,6 +6,9 @@ import { keepAlive } from '../lib/api/http/auth'
 /** The warning shows this long before the sign-out (ADR-078; one minute under ADR-048). */
 export const IDLE_WARNING_MS = 120_000
 
+/** A failed keep-alive is tried again once after this long; a second failure opens the warning (ADR-101). */
+export const KEEPALIVE_RETRY_MS = 5_000
+
 const ACTIVITY_EVENTS = [
   'pointerdown',
   'pointermove',
@@ -32,6 +35,8 @@ export function useIdleSignOut(
   // While the warning is open only an explicit choice (`stay`) keeps the session: a Tab or a pointer
   // move toward "Sign out now" must not close the warning under the person's hand.
   const warningRef = useRef(false)
+  // ADR-101: retries a failed keep-alive once; set by the effect while `minutes` is on.
+  const failedRef = useRef<() => void>(() => undefined)
   useLayoutEffect(() => {
     timeoutRef.current = onTimeout
   })
@@ -50,11 +55,25 @@ export function useIdleSignOut(
     // at most once a minute; every answered request restarts the count, and the keep-alive's
     // `idleSecondsLeft` sets it exactly. Nothing is sent while the person is idle.
     const onApi = apiMode('AUTH') === 'api'
+    // ADR-101: a failed keep-alive is retried once; if that fails too, the server may not have
+    // counted the activity, so the warning opens and "Stay signed in" tries again.
+    let retry: ReturnType<typeof setTimeout> | undefined
+    failedRef.current = () => {
+      if (retry !== undefined) return
+      retry = setTimeout(() => {
+        void keepAlive(true)
+          .catch(() => {
+            if (warningRef.current) return
+            lastRef.current = Date.now() - (limit - IDLE_WARNING_MS)
+          })
+          .finally(() => (retry = undefined))
+      }, KEEPALIVE_RETRY_MS)
+    }
     const personActivity = onApi
       ? () => {
           if (warningRef.current) return
           activity()
-          void keepAlive().catch(() => undefined)
+          void keepAlive().catch(() => failedRef.current())
         }
       : activity
     const apiActivity = (event: Event) => {
@@ -79,6 +98,8 @@ export function useIdleSignOut(
     }, 1000)
     return () => {
       clearInterval(timer)
+      clearTimeout(retry)
+      failedRef.current = () => undefined
       for (const name of ACTIVITY_EVENTS)
         window.removeEventListener(name, personActivity, { capture: true })
       window.removeEventListener(API_ACTIVITY_EVENT, apiActivity)
@@ -90,7 +111,7 @@ export function useIdleSignOut(
     lastRef.current = Date.now()
     setSecondsLeft(null)
     // "Stay signed in" on the API tells the server too; its answer resets the count (ADR-078).
-    if (apiMode('AUTH') === 'api') void keepAlive(true).catch(() => undefined)
+    if (apiMode('AUTH') === 'api') void keepAlive(true).catch(() => failedRef.current())
   }, [])
 
   return { secondsLeft, stay }

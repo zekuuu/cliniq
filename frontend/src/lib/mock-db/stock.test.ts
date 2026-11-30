@@ -476,7 +476,8 @@ describe('the monthly report’s medicines and supplies given', () => {
   beforeEach(() => resetMockDb())
 
   it('totals each item’s dispenses minus what visit edits returned, from the stock movements', async () => {
-    const month = new Date().toISOString().slice(0, 7)
+    // The mock's own (local) today: a UTC month is last month before 08:00 PHT on the 1st.
+    const month = getMockToday().slice(0, 7)
     const given = async () =>
       (await getMonthlyReport(month)).itemsGiven.find((row) => row.itemName === 'Gauze Pads')
         ?.quantity ?? 0

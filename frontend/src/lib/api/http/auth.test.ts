@@ -199,6 +199,14 @@ describe('AUTH in API mode (S1)', () => {
     window.removeEventListener('cliniq:api-activity', heard)
   })
 
+  it('does not let a failed keep-alive hold back the next one (ADR-101)', async () => {
+    replies.push({ status: 503, body: { code: 'server_error', message: 'Down.' } })
+    replies.push({ status: 200, body: { data: { idleSecondsLeft: 3600 } } })
+    await expect(keepAlive(true)).rejects.toBeTruthy()
+    await expect(keepAlive()).resolves.toBe(3600)
+    expect(calls.filter((c) => c.url === '/api/session/keepalive')).toHaveLength(2)
+  })
+
   it('turns recovery refusals into RecoveryError with the attempts left', async () => {
     replies.push({
       status: 422,

@@ -183,6 +183,13 @@ describe('Staff wording, extra complaints and backup locations', () => {
   it('adds and disables a backup location, each audited, never edits or deletes it, and backs up to each enabled one', async () => {
     const added = await saveBackupLocation({ label: 'USB stick', path: 'F:\\' }, { actor: STAFF })
     await setBackupLocationEnabled(added.id, false, STAFF)
+    // ADR-101: the Admin reads the list but cannot add or enable a location.
+    await expect(
+      saveBackupLocation({ label: 'Admin USB', path: 'G:\\' }, { actor: ADMIN }),
+    ).rejects.toThrow("You don't have access to this.")
+    await expect(setBackupLocationEnabled(added.id, true, ADMIN)).rejects.toThrow(
+      "You don't have access to this.",
+    )
     const entries = getRecordedAuditEntries().filter(
       (entry) => entry.targetRecord?.type === 'backup-location',
     )

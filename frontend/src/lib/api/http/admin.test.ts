@@ -14,6 +14,7 @@ afterEach(() => {
 })
 
 const admin = { id: '3', name: 'Principal', role: 'admin' as const }
+const staff = { id: '2', name: 'Nurse', role: 'staff' as const }
 const rule = (name: string, message = 'Refused.') => ({
   status: 409,
   body: { code: 'rule_violated', rule: name, message },
@@ -50,8 +51,9 @@ describe('USERS, BACKUP, ISSUE_REPORTS and REFERENCE in API mode (S7)', () => {
 
   it('adds and enables backup locations, and browses folders', async () => {
     const calls = stubApi(() => ok({}))
-    await data.saveBackupLocation({ label: 'USB', path: 'E:\\Backups' }, { actor: admin })
-    await data.setBackupLocationEnabled('2', false, admin)
+    // Staff manage the locations (ADR-052, ADR-101).
+    await data.saveBackupLocation({ label: 'USB', path: 'E:\\Backups' }, { actor: staff })
+    await data.setBackupLocationEnabled('2', false, staff)
     await data.listBackupFolders('E:\\')
     expect(calls.map((c) => [c.method, decodeURIComponent(c.url), c.body])).toEqual([
       ['POST', '/api/backups/locations', { label: 'USB', path: 'E:\\Backups' }],

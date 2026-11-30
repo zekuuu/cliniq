@@ -13,7 +13,7 @@ import {
 } from '../../../components'
 import { useAsyncData } from '../../../hooks/useAsyncData'
 import { cn } from '../../../lib/cn'
-import { formatDate, parseISODate } from '../../../lib/dates'
+import { diffDays, formatDate, parseISODate } from '../../../lib/dates'
 import { sortTableRows, toggleTableSort, type TableSortState } from '../../../lib/tableSort'
 import type { ISODate } from '../../../types/entities'
 import { fetchCalendarDays, fetchHolidays } from '../api/dashboardApi'
@@ -865,7 +865,9 @@ function CalendarSkeleton({ view, periodFrom }: { view: CalendarView; periodFrom
 
 /**
  * Where the holidays came from (ADR-020), shown to Staff and Admin. The warning variant appears when
- * the source has nothing for the current year, so a stale list is never silently trusted.
+ * the source has nothing for the current year, when the last good update is older than
+ * `staleAfterDays`, or in December when next year is still missing (ADR-101), so a stale list is never
+ * silently trusted.
  */
 function HolidaySourceLine({
   feed,
@@ -879,15 +881,21 @@ function HolidaySourceLine({
   if (!feed && !failed) return null
   const year = Number(today.slice(0, 4))
   const missing = failed || !feed?.years.includes(year)
+  const nextMissing = !failed && today.slice(5, 7) === '12' && !feed?.years.includes(year + 1)
+  const stale =
+    !failed && !!feed?.lastUpdated && diffDays(feed.lastUpdated, today) > feed.staleAfterDays
+  const warn = missing || nextMissing || stale
   return (
     <p
       className={cn(
         'flex flex-wrap items-center gap-1 text-xs',
-        missing ? 'font-semibold text-warning-text' : 'text-text-secondary',
+        warn ? 'font-semibold text-warning-text' : 'text-text-secondary',
       )}
     >
-      {missing && <Icon name="alertTriangle" size={14} />}
+      {warn && <Icon name="alertTriangle" size={14} />}
       {missing && !failed && <span>No holidays loaded for {year}.</span>}
+      {nextMissing && <span>No holidays loaded for {year + 1} yet.</span>}
+      {stale && <span>The holiday list may be out of date.</span>}
       {feed && !failed ? (
         // On the API a feed never synced has no update date yet (ADR-080): the "No holidays" line says enough.
         feed.lastUpdated && (

@@ -249,6 +249,8 @@ export interface HolidayFeed {
   years: number[]
   lastUpdated: ISODate
   source: string
+  /** `holiday_stale_days`: warn when `lastUpdated` is older than this (ADR-020, ADR-101). */
+  staleAfterDays: number
 }
 
 export interface CalendarDay {
