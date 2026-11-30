@@ -1,5 +1,9 @@
 # Changelog
 
+| Tuesday, December 01, 2026 — 01:01 PHT | Test fix: `stock.test.ts` took the report month in UTC (`toISOString`), so it failed from 00:00 to 08:00 PHT on the first of a month; it now uses the mock's own today (`getMockToday`). 20/20 pass. | [session](Agent-Sessions/2026-12-01-defense-readiness.md) |
+
+| Tuesday, December 01, 2026 — 00:38 PHT | Defense readiness (ADR-101): a failed keep-alive no longer blocks the next, is retried once after 5 s, then opens the "Still there?" warning; the calendar warns on a holiday list older than `staleAfterDays` and on a missing next year in December; the mock refuses the Admin on adding or enabling a backup location and refuses a non-Philippine contact number, as the API does. Issues lists verified (two VERIFY notes closed, one LATER reworded). | [session](Agent-Sessions/2026-12-01-defense-readiness.md) |
+
 | Monday, November 30, 2026 — 21:03 PHT | Open items settled with Zean: backup locations Staff only (Project Plan FR-01; SRS DR-083, FR-061, BR-002, BR-004; ADR-052 note; API contract; backend FIX for the missing API guard), ADR-095 canonical pointers (Context Brief, Modules & Features), ERD overview redrawn with Graphviz (47 tables); no SRS additions for the Dashboard chips or the reload page. | [session](Agent-Sessions/2026-11-30-open-items-backup-locations-adr-095-erd.md) |
 
 | Monday, November 30, 2026 — 20:41 PHT | Project documents delta check on `main` `8439fbcc` (no code change since the 19:06 audit): sections fed by the four source pages corrected afterwards re-checked; Project Plan 0 edits, SRS 0 edits. | [session](Agent-Sessions/2026-11-30-project-docs-audit-delta.md) |
