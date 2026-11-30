@@ -94,7 +94,7 @@ After the first-time setup, open the `cliniq` folder in VS Code, open a terminal
 npm run dev
 ```
 
-At the repository root, this command first runs `git pull origin main` to fetch the latest changes, then starts the frontend. From the `frontend` folder, `npm run dev` starts the app without pulling.
+At the repository root, this command runs `npm run dev` in the `frontend` folder; it does not pull, so run `git pull origin main` yourself first when you want the latest changes. From the `frontend` folder, `npm run dev` does the same.
 
 Open [http://localhost:5173](http://localhost:5173). Keep PowerShell open while using the app, then press **Ctrl+C** there to stop it.
 
@@ -361,7 +361,7 @@ npm run test
 ## What else
 
 - **Scheduled jobs.** The daily backup (16:00, caught up within a minute of the PC starting if missed, ADR-098), missed follow-ups (00:15) and the holiday sync need the scheduler. While developing, run `php artisan schedule:work` in its own window. On the clinic PC, Windows Task Scheduler runs `php artisan schedule:run` every minute.
-- **A backup location.** On the Backup page, add at least one location on a drive that leaves the room (for example a USB drive). Click **Back up now** once and check that a `.zip` file appears in `<drive>\.cliniq\backups\`.
+- **A backup location.** On the Backup page, add at least one location on a drive that leaves the room (for example a USB drive). Click **Back up now** once and check that a `.zip` file appears in `<drive>\.cliniq\backups\<year>\<month>\`.
 - **"Too many requests" while testing.** Run `php artisan cache:clear`.
 - **The clinic PC.** It is served by Apache at `http://localhost`, not by `php artisan serve`, and needs a few extra settings (`php artisan optimize`, OPcache, the MariaDB buffer size). See [Environment Setup](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md): "Serve `backend/public` from Apache", "Clinic PC only" and "Speed and reliability settings for the clinic PC".
 - **All the commands worth remembering**, with their warnings: [COMMANDS.md](COMMANDS.md).

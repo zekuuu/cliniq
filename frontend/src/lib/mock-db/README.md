@@ -28,7 +28,7 @@ The one exception is `holidays-ph.json`: real nationwide holidays with fixed pro
 (not synthetic, not relative), read only by `getHolidays` in `api.ts` (ADR-020). Add each new
 year's proclaimed dates there, with the proclamation references in its `meta`; `holidays.test.ts`
 pins the list to the proclamation texts. The backend's `cliniq:sync-holidays` job reads the same
-file format (in `backend/`; it replaces this file once the screens use the API).
+file format (in `backend/`); on the real API it feeds the calendar, and this file stays for sample data.
 Feature `api/` modules import from `lib/mock-db` (the index). The Laravel API is built in
 `backend/` and connected behind a mock/API switch (ADR-080): `src/lib/data` sends each call to
 `api.ts` or to its HTTP twin in `src/lib/api/http/`. Nothing above it has to change.
@@ -110,7 +110,7 @@ on every record. Every screen now reads both kinds of patient; lists show the St
 One account per role, plus `demo.new` (a second School Clinician), which has `mustChangePassword: true` for the Force Password
 Change screen (#2). Passwords are in `frontendOnly.devAccounts` and are deliberately fake
 (`demo-…` / `dev-only-…`). The mock session (`session.ts`) exists only after a successful Login with one of
-these accounts. It lasts one week, like the planned Sanctum session (ADR-015, ADR-056), and Log out ends it.
+these accounts. It lasts one week, like the Sanctum session (ADR-015, ADR-057), and Log out ends it.
 
 | Role                                        | Username         | Password      | Password change required |
 | ------------------------------------------- | ---------------- | ------------- | ------------------------ |

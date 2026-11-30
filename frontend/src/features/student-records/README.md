@@ -27,4 +27,4 @@ The Student Profile prints a "Student Health Record" sheet with the whole visit 
 
 ## Not built yet
 
-Nothing decided is waiting in the frontend. The yearly import of the registrar's list (Import Student List, `/students/import`, ADR-047, ADR-051) is built; archived students are read on the Archive page by school year (ADR-072). The 5-year retention purge needs the backend.
+Nothing decided is waiting in the frontend. The yearly import of the registrar's list (Import Student List, `/students/import`, ADR-047, ADR-051) is built; archived students are read on the Archive page by school year (ADR-072). The 5-year retention purge is not built (the `retention_years_after_archive` setting exists).

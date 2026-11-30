@@ -1,6 +1,8 @@
 # CLINIQ Knowledge Base
 
-Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes, `cliniq_dev` and the Facts sheet.
+Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 and the Facts sheet.
+
+Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes, `cliniq_dev` and the Facts sheet.
 
 Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes and current Facts sheet.
 

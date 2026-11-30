@@ -1,6 +1,8 @@
 # Start Here for the SRS and Project Plan
 
-Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
+Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 (the out-of-date build page, the backup catch-up, settings and GFS retention, the middle initial) and the Facts sheet.
+
+Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
 
 Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit and Incident list changes and current Facts sheet.
 
@@ -27,10 +29,10 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 | [`frontend/`](../../frontend) | The React app: every screen, on sample data by default ([`src/lib/mock-db`](../../frontend/src/lib/mock-db/README.md)) or on the real API behind a mock/API switch ([`src/lib/data`](../../frontend/src/lib/data), [`src/lib/api`](../../frontend/src/lib/api), ADR-080) | `cd frontend`, `npm ci`, `npm run dev` ([frontend/README.md](../../frontend/README.md)) |
 | [`.claude/`](../../.claude/) | Project agent skills and commands | [Skills setup](../04-Development/Skills-Setup.md) |
 | [`.github/`](../../.github/) | Repository and GitHub configuration | [Repository guidance](../../AGENTS.md) |
-| [`backend/`](../../backend) | The Laravel API: [`app/Modules`](../../backend/app/Modules), [`routes/api.php`](../../backend/routes/api.php), the 54 migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](../../backend/README.md)) |
+| [`backend/`](../../backend) | The Laravel API: [`app/Modules`](../../backend/app/Modules), [`routes/api.php`](../../backend/routes/api.php), the 55 migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](../../backend/README.md)) |
 | [`backend/tools/load/`](../../backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](../../backend/tools/load/README.md), [COMMANDS.md](../../COMMANDS.md) |
 | [`screenshots/`](../../screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](../../screenshots/INDEX.md) |
-| `scripts/` | `prod.mjs`: builds the frontend for Apache and copies it into `backend/public` (added Saturday, November 28, 2026; not yet committed) | `npm run prod` ([COMMANDS.md](../../COMMANDS.md)) |
+| [`scripts/`](../../scripts/prod.mjs) | `prod.mjs`: builds the frontend for Apache and copies it into `backend/public` (since Saturday, November 28, 2026) | `npm run prod` ([COMMANDS.md](../../COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](../README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | this page, then the table [below](#srs-sections-and-what-to-read) |
 
 Inside `CLINIQ-Knowledge-Base/`:
@@ -51,6 +53,17 @@ Inside `CLINIQ-Knowledge-Base/`:
 | [`10-Project-Documents/`](../10-Project-Documents/) | Markdown Plan and SRS copies |
 
 The branches `backend`, `feat/connect-frontend` and `feat/build-backend` are kept for history only and hold nothing that `main` lacks; the old frontend-only `main`, on sample data with no backend, is the tag [`checkpoint-frontend-only-2026-11-18`](https://github.com/zekuuu/cliniq/tree/checkpoint-frontend-only-2026-11-18) (`f250ab6`).
+
+## Changes since the last sync (Saturday, November 28, 2026 — 19:14 PHT)
+
+For the Project Plan and SRS: `main` at `182bb23d`, 46 commits after `960db50c` (the commit the November 28 sync described, then with uncommitted changes that are now committed), synced Monday, November 30, 2026 — 18:26 PHT. The [Facts sheet](Facts-Sheet.md#numbers) supplies the current counts.
+
+- **New decisions:** ADR-097 (an out-of-date browser tab reloads once, then shows "CLINIQ was updated. Reload to continue." instead of a developer error page; `index.html` is never cached); ADR-098 (a missed daily backup runs within a minute of the PC starting, the backup moves from 18:00 to 16:00, and the Backup page and Staff Dashboard show the next automatic backup and warn when the scheduler is not running or a drive has missed backups); ADR-099 (both roles set the daily backup time and turn the backup at sign-out on or off in Settings; each location keeps a GFS rotation, every backup of 2 days, then daily for 30 days, weekly for 12 weeks, monthly for 12 months, instead of the latest 60); ADR-100 (screens show the middle initial, "First M. Last"; printouts, profile headings and forms keep the full name).
+- **Numbers:** ADRs 96 → **100**; API routes 139 → **141** (`GET` and `PUT /api/settings/backup`); migrations 54 → **55** (one data migration in `system_settings`, no schema change: tables **47** and columns **453** unchanged); API contract 135 headings and 137 endpoints → **136** and **139**; mock API functions 142 → **144**; frontend test files 160 → **164**; backend test files 28 → **31** (Facts sheet, "Numbers"). The recorded full test run is still Saturday, November 28, 2026 (265 backend tests); session logs record 272 backend tests passing on Monday, November 30, 2026, not re-run here.
+- **Feature impact:** the backup at sign-out now runs in a separate process, so sign-out no longer waits, and the confirm dialog shows "Signing out…"; the Student List search matches the last four digits of the LRN; Undo refreshes the page it came from; the Inventory "All stock" choice clears the expired-stock filter and Adjust Stock opens on a batch that has stock; the Follow-Up status dropdown fits its text; the Student and Staff Lists show View and Edit side by side.
+- **Plan/SRS statements now wrong:** the "latest 60 backups" retention (Project Plan NFR-05, SRS DR-079 and BR-028), the backup runs and warnings without the catch-up, the settings and the next-backup line (Plan FR-11; SRS DR-081, DR-084, FR-058, FR-059), the Settings page as read-only for the Admin (Plan FR-01; SRS DR-049, FR-008, BR-004), and the automatic archive of every student missing from the new list (Plan FR-02); all marked in the copies below.
+- **Project documents:** every section audited (Monday, November 30, 2026 — 19:06 PHT); 20 edits, Project Plan 6 and SRS 14, each marked red/green in its section file (see [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md) and the [coverage table](../08-Logs/Main-Sync-2026-11-30/NOTES.md#project-documents)).
+- **Development tooling:** `scripts/prod.mjs` (`npm run prod`) is committed; the clinic PC's Apache virtual host serves `index.html` with `Cache-Control: no-store` and needs an Apache restart after an edit ([Environment Setup](../04-Development/Environment-Setup.md)).
 
 ## Changes since the last sync (Thursday, November 26, 2026 — 22:20 PHT)
 
@@ -329,7 +342,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 
 ## Decided but not built, and built but not tested on real hardware
 
-**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 141 routes (since Monday, November 30, 2026), 262 tests pass. A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 259 remaining constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
+**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 141 routes (since Monday, November 30, 2026); 265 tests passed in the full run recorded in the Facts sheet (Saturday, November 28, 2026). A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 259 remaining constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
 
 **Decided, not built:** a written restore procedure.
 

@@ -1,4 +1,4 @@
-Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for Visit and Incident list navigation, the letter-status API contract and the Facts sheet.
+Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 and the Facts sheet. Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for Visit and Incident list navigation, the letter-status API contract and the Facts sheet.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT; the earlier branch checks are recorded below.
 
@@ -26,7 +26,7 @@ Built for **Mendez Christian Academy** — Asis III, Mendez, Cavite, Philippines
 ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=for-the-badge&logo=mariadb&logoColor=white)
 
-![Status](https://img.shields.io/badge/status-frontend%20on%20mock%20data%20%C2%B7%20backend%20built%2C%20not%20connected-yellow?style=flat-square)
+![Status](https://img.shields.io/badge/status-frontend%20on%20sample%20data%20or%20the%20API%20%C2%B7%20backend%20built%20and%20connected-yellow?style=flat-square)
 ![Deployment](https://img.shields.io/badge/deployment-clinic%20PC%20only-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
@@ -82,7 +82,7 @@ Every feature in this project — down to individual UI decisions like *which sc
 </tr>
 </table>
 
-> Every feature above is built in the frontend and runs on sample (mock) data by default. The backend behind it is built too (phases B0 to B10, 139 routes, 265 tests passing on Saturday, November 28, 2026) and saves to MariaDB, and the screens can run on it behind a mock/API switch (ADR-080). That code is on `main` since Wednesday, November 18, 2026 (ADR-081, [where the code lives](./README.md#where-things-live)). What is decided but not built is listed in [README.md](./README.md#decided-not-built).
+> Every feature above is built in the frontend and runs on sample (mock) data by default. The backend behind it is built too (phases B0 to B10, 141 routes, 265 tests passing in the run recorded on Saturday, November 28, 2026) and saves to MariaDB, and the screens can run on it behind a mock/API switch (ADR-080). That code is on `main` since Wednesday, November 18, 2026 (ADR-081, [where the code lives](./README.md#where-things-live)). What is decided but not built is listed in [README.md](./README.md#decided-not-built).
 
 <br/>
 
@@ -127,13 +127,17 @@ CLINIQ/
 ├── 🤖 CLAUDE.md                 → identical to AGENTS.md (Claude Code auto-loads this one)
 ├── 📄 README.md                 → short SRS-support entry point
 ├── 📄 README_ORIGINAL.md        → you are here (the fuller historical README)
-├── 🛠️ setup-step.md             → first-time Windows setup for the frontend
+├── 🛠️ setup-step.md             → first-time Windows setup, frontend and backend
 ├── 🔗 URL-Parameters.md         → active query parameters
+├── 📄 COMMANDS.md               → every command and script
+├── 📄 CONTRIBUTING.md           → how to contribute
 │
 ├── 🎨 frontend/                 → React + TypeScript + Vite
 │   └── src/features/            → one folder per module, feature-based structure
 │
-├── 📦 package.json              → docs:facts and docs:check (documentation checks)
+├── 📦 package.json              → dev, prod and the docs:* checks
+├── 🛠️ scripts/prod.mjs          → npm run prod: builds the frontend into backend/public
+├── 🖼️ screenshots/              → screenshots of the major screens (INDEX.md)
 │
 ├── ⚙️ backend/                  → Laravel API
 │   ├── app/Modules/             → one folder per module, mirroring the frontend
@@ -151,7 +155,8 @@ CLINIQ/
     ├── 06-Decisions/             → every ADR, with reasoning
     ├── 07-AI-Agents/             → agent workflow rules
     ├── 08-Logs/                  → changelog, session logs, open issues
-    └── 09-References/            → the 5 canonical planning documents, in full
+    ├── 09-References/            → the 5 canonical planning documents, in full
+    └── 10-Project-Documents/     → Markdown copies of the Project Plan and SRS
 ```
 
 One repository, not three — frontend, backend, and the knowledge base travel together so documentation can never quietly drift out of sync with the code.
@@ -175,10 +180,8 @@ npm run dev        # http://localhost:5173
 npm test           # Vitest + React Testing Library
 npm run build      # type-check and production build
 
-# 3. Backend (code on the backend branch; needs MariaDB, the databases and .env, see below)
-cd ..
-git switch backend
-cd backend
+# 3. Backend (on main since ADR-081; needs MariaDB, the databases and .env, see below)
+cd ../backend
 composer install
 php artisan migrate        # with the migration account cliniq_migrate
 composer test              # Pest, on the cliniq_testing database
@@ -198,7 +201,7 @@ Frontend and backend are built as two coordinated tracks — frontend leads (per
 | Track | Phases |
 |---|---|
 | 🎨 **Frontend** | `F0` Setup & design tokens → `F1` 5 reference screens → `F2` every remaining screen, module by module → `F3` polish & accessibility *(screens built on mock data; the F3 demo-ready exit check is still open)* |
-| ⚙️ **Backend** | `B0` Scaffold → `B1` Database schema *(migrations from the [approved ERD](./CLINIQ-Knowledge-Base/02-Architecture/Database/ERD.md), run on MariaDB)* → `B2` Auth/RBAC → `B3` Audit trail → `B4`–`B10` one phase per module *(all built and audited; connecting the frontend is the next, separate step)* |
+| ⚙️ **Backend** | `B0` Scaffold → `B1` Database schema *(migrations from the [approved ERD](./CLINIQ-Knowledge-Base/02-Architecture/Database/ERD.md), run on MariaDB)* → `B2` Auth/RBAC → `B3` Audit trail → `B4`–`B10` one phase per module *(all built and audited, and connected to the frontend behind the mock/API switch, ADR-080)* |
 
 Full phase-by-phase detail, dependencies, and the two Phase F0 decisions (now resolved in ADR-012 and ADR-013): [`CLINIQ-Knowledge-Base/04-Development/Development-Phases.md`](./CLINIQ-Knowledge-Base/04-Development/Development-Phases.md)
 

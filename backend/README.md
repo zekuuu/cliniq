@@ -1,6 +1,6 @@
 # backend
 
-Last checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the seeders on `cliniq_dev` and the Pest run. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit Log letter-status contract and focused paging test.
+Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for the backup catch-up, the backup settings and GFS retention (ADR-098, ADR-099), the background backup at sign-out and `displayName` (ADR-100). Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the seeders on `cliniq_dev` and the Pest run. Earlier checked against the current `main` working tree on Friday, November 27, 2026 — 07:22 PHT for the Visit Log letter-status contract and focused paging test.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
@@ -14,7 +14,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 
 ## Current state
 
-**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 139 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 265 passed (1,823 assertions) on Saturday, November 28, 2026 — 19:36 PHT against `cliniq_check_pest` ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
+**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 141 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 265 passed (1,823 assertions) on Saturday, November 28, 2026 — 19:36 PHT against `cliniq_check_pest` ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
 
 ## Modules and what each exposes
 
@@ -28,18 +28,18 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 | `InventoryTracker` | items, batches, history, movements, Dispense, Restock, Adjust; the stock service that visits and incidents call | B5, B8 |
 | `Dashboard` | summary, cluster alerts, the activity calendar (events, holidays, days) | B9 |
 | `ReportsGeneration` | monthly reports (Staff and Admin), the latest month, Sports Reports | B9 |
-| `BackupVerification` | backup status, Back up now, verify latest, locations and the folder picker | B10 |
+| `BackupVerification` | backup status with the schedule, Back up now, verify latest, locations and the folder picker; the backup time and sign-out switch (`settings/backup`, both roles, ADR-099) | B10 |
 | `FirstAidChecklist` | no routes; holds the first-aid tables' migrations | B1 |
 | `AuditLogViewer` | no code; the Audit Log API lives in `Shared/AuditLog` | B3 |
 | `Shared/AuditLog` | `audit-log` (read, paged), `audit-log/print` (Staff-only streamed A4 document), `audit/views`, `audit/prints` | B3 |
 | `Shared/FollowUps` | follow-ups list and update | B5 |
-| `Shared/Settings` | idle sign-out and operational warning settings; the reference lists (`reference/*`) | B2, B10 |
+| `Shared/Settings` | idle sign-out and operational warning settings; the reference lists (`reference/*`); the backup settings controller is in `BackupVerification` | B2, B10 |
 | `Shared/Feedback` | issue reports | B10 |
 | `Shared/Http` | `health`, `session/keepalive` | B0 |
 
 ## Scheduled jobs and console commands
 
-`routes/console.php` schedules three jobs: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00, while the clinic PC is still on) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old, so a day without internet simply tries again later). On the clinic PC, Windows Task Scheduler must run `php artisan schedule:run` every minute. A backup also runs after each sign-out when a backup location is enabled (ADR-037, ADR-052); the sign-out does not wait for it. The holiday source is `CLINIQ_HOLIDAY_SOURCE_URL` (default: the repo's `holidays-ph.json` on GitHub); `php artisan cliniq:sync-holidays --file=path\to\holidays-ph.json` imports a copy offline, and `--force` fetches now.
+`routes/console.php` schedules three jobs: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup --if-due` (checked every minute; it backs up once after the daily `backup_time`, 16:00 by default, or within a minute of the PC starting when that time was missed, ADR-098, ADR-099) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old, so a day without internet simply tries again later). On the clinic PC, Windows Task Scheduler must run `php artisan schedule:run` every minute. A backup also runs after each sign-out when a backup location is enabled and the `sign_out_backup` setting is on (ADR-037, ADR-052, ADR-099); it runs in a separate `php artisan cliniq:backup --user= --role=` process (`SignOutBackup`, `CLINIQ_PHP_PATH`), so the sign-out does not wait for it. Each location keeps backups by a GFS rotation (`BackupRetention`: every backup of 2 days, then one a day for 30 days, a week for 12 weeks, a month for 12 months; ADR-099). The holiday source is `CLINIQ_HOLIDAY_SOURCE_URL` (default: the repo's `holidays-ph.json` on GitHub); `php artisan cliniq:sync-holidays --file=path\to\holidays-ph.json` imports a copy offline, and `--force` fetches now.
 
 Two commands are run by hand: `php artisan cliniq:create-admin <username>` creates the first Admin on a new install, and `php artisan cliniq:reset-admin-password` is the break-glass reset when no Admin can sign in ([Environment Setup](../CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md)).
 
@@ -69,7 +69,7 @@ composer analyse   # Larastan at level max
 composer check     # all three
 composer audit
 php artisan route:list
-php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 260 constraint tests
+php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 259 constraint tests
 ```
 
 Tests read `.env.testing` (the `cliniq_testing` database, migration account) when it exists, else `.env.example`. `db-checks.php` uses the same file and creates, then drops, the scratch databases `cliniq_check_ref` and `cliniq_check_mig`.
@@ -102,9 +102,9 @@ The module list is ERD rule M-1, which extends ADR-009 (the QR module is gone; t
 
 Middleware on every signed-in route: `auth:sanctum`, then `session.fixed` (ends the session 7 days after sign-in, 401 `session_expired`), `session.idle` (each role's idle minutes, ADR-048 and ADR-078; 401 `session_idle`) and `role:staff,admin`. Sign-in stores the sign-in time under `FixedSessionLifetime::KEY` and starts a fresh idle clock.
 
-## What the frontend will one day do
+## What the frontend does
 
-Nothing here is done in the frontend yet.
+Done in `frontend/src/lib/api` (ADR-080) when a module runs on the API:
 
 1. Call `GET /sanctum/csrf-cookie` once before signing in.
 2. Send every request with credentials (`credentials: 'include'`).

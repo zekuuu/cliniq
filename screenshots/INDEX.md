@@ -54,9 +54,9 @@
 | 23_staff_dispense-log-usage.png | staff | Dispense / log usage | `/inventory/dispense` | Empty form | single | 3072 × 1920 |
 | 24_staff_monthly-report.png | staff | Monthly report | `/reports` | Monthly Report tab, November 2026 | scrolling | 3072 × 2698 |
 | 25_staff_sports-reports.png | staff | Sports reports | `/reports/sports` | Saved-reports list with one report (created for this set, see Notes) | single | 3072 × 1920 |
-| 26_staff_backup-status.png | staff | Backup status | `/backup` | Latest backup, recent runs, one backup location (added for this set, see Notes) | scrolling | 3072 × 2860 |
+| 26_staff_backup-status.png | staff | Backup status | `/backup` | Latest backup, recent runs, one backup location (added for this set, see Notes). Taken before ADR-098 and ADR-099: the page now also shows the next automatic backup and the retention rule | scrolling | 3072 × 2860 |
 | 27_staff_audit-log.png | staff | Audit log | `/audit-log` | Default list (All), first page | scrolling | 3072 × 2048 |
-| 28_staff_settings.png | staff | Settings | `/settings` | "Sign out after inactivity" card | single | 3072 × 1920 |
+| 28_staff_settings.png | staff | Settings | `/settings` | "Sign out after inactivity" card. Taken before ADR-091 and ADR-099: the page now also has the warning periods and "Automatic backup" | single | 3072 × 1920 |
 | 29_admin_dashboard.png | admin | Dashboard | `/` | Admin's Clinic Overview, Today | single | 3072 × 1920 |
 | 30_admin_student-list-read-only.png | admin | Student list (read only) | `/students` | Admin's read-only list, first page, 10 rows of 903 students | scrolling | 3072 × 1956 |
 | 31_admin_reports.png | admin | Reports | `/reports` | Report month drop-down, November 2026 | single | 3072 × 1920 |

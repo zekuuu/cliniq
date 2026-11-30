@@ -96,8 +96,8 @@ but the current code does not read `dateRange`. It is not an active parameter ye
   normal mode. No query parameter signs anyone in or changes the signed-in role.
 - Mock preview switches are read from the current URL. In-app navigation does not automatically carry
   every query parameter to the next screen, so append the switch again when testing another route.
-- These mock switches are temporary frontend-development tools. They will be removed or replaced
-  when the Laravel API and Sanctum authentication become the active implementation.
+- These mock switches are frontend-development tools. They stay while sample data is the default and
+  the real API sits behind a switch (ADR-080); they affect only the mock data layer.
 
 ## Source files
 

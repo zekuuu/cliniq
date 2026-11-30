@@ -24,4 +24,4 @@ No printouts. Tests: `ArchivePage.test.tsx`.
 
 ## Not built yet
 
-The 5-year retention purge needs the backend.
+The 5-year retention purge is not built (the `retention_years_after_archive` setting exists).

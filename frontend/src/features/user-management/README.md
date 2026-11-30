@@ -23,4 +23,4 @@ No printout. Tests: `UserFormPage.test.tsx`, `UserAvatar.test.tsx`, `accounts.te
 
 ## Not built yet
 
-- Disabling an account ends its sessions (ADR-048): needs the backend (B2). Password recovery is the authenticator app (ADR-073), built in `features/account/` and `features/auth/`; the Admin's Reset Password stays the fallback.
+- Disabling an account ends its sessions (ADR-048): built in the backend. Password recovery is the authenticator app (ADR-073), built in `features/account/` and `features/auth/`; the Admin's Reset Password stays the fallback.

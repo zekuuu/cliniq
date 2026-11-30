@@ -172,7 +172,7 @@ Creates the first Admin/Principal account (ADR-079). Prints a generated **one-ti
 Break-glass reset for a locked-out Administrator. Asks for the username and a temporary password at the console (never on the command line). Record each use on paper with the Principal.
 
 ### `php artisan cliniq:backup`
-Backs up to every enabled location now (ADR-037). The scheduler also runs it daily at 16:00, and within a minute of the PC starting if 16:00 was missed (ADR-098).
+Backs up to every enabled location now (ADR-037). The scheduler runs `cliniq:backup --if-due` every minute: it backs up once after the daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), and within a minute of the PC starting if that time was missed (ADR-098). Sign-out starts it with `--user` and `--role` so the audit entry names who signed out.
 
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.
@@ -196,7 +196,7 @@ Run it after editing `.env` if the change does not take effect.
 ### `php artisan optimize`
 Clinic PC only (ADR-082): caches the configuration, routes, events and views. Run it after every update and after any `.env` change (`optimize:clear` first, edit, then `optimize` again). Never on a development machine: the cached configuration ignores the load-test vhost's `SetEnv DB_DATABASE`. Details: Environment-Setup.md, "Speed and reliability settings for the clinic PC".
 
-The [November 25 four-size check](CLINIQ-Knowledge-Base/08-Logs/Load-Test-Nov25/NOTES.md) found that Vite dev's cold Login took 2,412 ms to first paint versus 272 ms in a production preview on this computer. For clinic speed checks, build the frontend (`npm run build` in `frontend/`) and use the documented Apache setup. Those numbers are local measurements, not a clinic PC guarantee.
+The [November 25 four-size check](CLINIQ-Knowledge-Base/08-Logs/Load-Test-Nov25/NOTES.md) found that Vite dev's cold Login took 2,412 ms to first paint versus 272 ms in a production preview on this computer. For clinic speed checks, build the frontend with `npm run prod` and use the documented Apache setup. Those numbers are local measurements, not a clinic PC guarantee.
 
 ---
 
