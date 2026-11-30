@@ -1,5 +1,7 @@
 # Changelog
 
+| Monday, November 30, 2026 — 19:07 PHT | Documentation sync of `main` `182bb23d` (46 commits since `960db50c`; ADR-097 to ADR-100): READMEs, Start-Here digest, KB requirement, architecture, design and development pages swept against the code; four diagrams redrawn; canonical pointers for ADR-089 to ADR-100 and the import (approved by Zean); Project Plan 6 and SRS 14 marked edits; `docs-facts`, `docs-adr-index` and `docs-trace` tool fixes. All docs checks pass; an independent review found 11 issues, all fixed or listed. | [session](Agent-Sessions/2026-11-30-docs-main-sync-182bb23d.md), [NOTES](Main-Sync-2026-11-30/NOTES.md) |
+
 | Monday, November 30, 2026 — 10:06 PHT | ADR-100: screens show the middle initial ("Bianca R. Abalos") in lists, pickers, the Archive, visit and incident screens, queues, dialogs and button names; printouts, document pages, profile headings, forms and search keep the full name. `formatShortName`; `displayName` on student and staff types and the mock. 1324 tests (all failures were timeouts and passed alone); checked live on 8081. | [session](Agent-Sessions/2026-11-30-middle-initial-display.md) |
 
 | Monday, November 30, 2026 — 07:04 PHT | Student and Staff Lists: an Edit button beside View Profile (Student List: Staff only), the shared button style on both, and column widths that keep the two buttons on one row at 1366 px and the page cap (measured on 8081). Tests 286 passed. | [session](Agent-Sessions/2026-11-30-student-list-actions-left.md) |
