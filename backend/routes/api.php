@@ -81,14 +81,11 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::put('users/{id}/active', [UserController::class, 'active'])->whereNumber('id');
         Route::post('users/{id}/reset-password', [UserController::class, 'resetPassword'])->whereNumber('id');
 
-        // Backup (ADR-037, ADR-052): both roles, the same abilities.
+        // Backup (ADR-037, ADR-052): both roles run, verify and read the locations; Staff manage them (ADR-101).
         Route::get('backups/status', [BackupController::class, 'status']);
         Route::post('backups/verify-latest', [BackupController::class, 'verifyLatest']);
         Route::post('backups/run', [BackupController::class, 'run'])->middleware('throttle:6,1');
-        Route::get('backups/folders', [BackupController::class, 'folders']);
         Route::get('backups/locations', [BackupController::class, 'locations']);
-        Route::post('backups/locations', [BackupController::class, 'addLocation']);
-        Route::put('backups/locations/{id}/enabled', [BackupController::class, 'enabled'])->whereNumber('id');
 
         Route::post('issue-reports', [IssueReportController::class, 'store']);
         Route::get('issue-reports', [IssueReportController::class, 'index']);
@@ -138,6 +135,11 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
     Route::middleware('role:staff')->group(function (): void {
         Route::get('audit-log/print', [AuditLogController::class, 'printDocument']);
         Route::post('audit/prints', [AuditLogController::class, 'print']);
+
+        // Backup locations: Staff add, enable and browse folders; the Admin reads the list only (ADR-052, ADR-101).
+        Route::get('backups/folders', [BackupController::class, 'folders']);
+        Route::post('backups/locations', [BackupController::class, 'addLocation']);
+        Route::put('backups/locations/{id}/enabled', [BackupController::class, 'enabled'])->whereNumber('id');
 
         // Reference data: read only, Staff (grade levels are for both roles, above).
         Route::get('reference/visit-complaint-types', [ReferenceController::class, 'visitComplaintTypes']);

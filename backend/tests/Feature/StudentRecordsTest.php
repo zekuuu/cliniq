@@ -171,3 +171,19 @@ it('answers 409 duplicate_lrn when another save takes the LRN between the check 
         ->assertJsonPath('rule', 'duplicate_lrn')->assertJsonPath('message', 'This LRN is already used by another student record.');
     expect($raced)->toBeTrue(); // the injected row rolls back with the refused save's transaction
 });
+
+it('refuses an emergency contact number that is not Philippine, on students and staff patients (ADR-101)', function () {
+    signIn($this->staff);
+    $bad = ['name' => 'Maria Cruz', 'relationship' => 'Mother', 'phone' => '12345'];
+    $message = 'Enter a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567).';
+    $this->postJson('/api/students', studentInput(['emergencyContacts' => [$bad]]))->assertUnprocessable()
+        ->assertJsonPath('errors', ['emergencyContacts.0.phone' => [$message]]);
+    $id = createStudent(['emergencyContacts' => [['name' => 'Maria Cruz', 'relationship' => 'Mother', 'phone' => '+63 917 123 4567'], ['name' => 'Jo Cruz', 'relationship' => 'Father', 'phone' => '(02) 8123-4567']]]);
+    $this->putJson("/api/students/{$id}", studentInput(['emergencyContacts' => [['name' => 'Jo Cruz', 'relationship' => 'Father', 'phone' => '0917 123 4567'], $bad]]))
+        ->assertUnprocessable()->assertJsonPath('errors', ['emergencyContacts.1.phone' => [$message]]);
+    $this->postJson('/api/personnel', [
+        'firstName' => 'Ben', 'lastName' => 'Lim', 'middleName' => null, 'sex' => 'male', 'type' => 'Teacher', 'department' => null, 'contactInfo' => null,
+        'allergies' => [], 'medicalConditions' => [], 'emergencyContacts' => [$bad],
+    ])->assertUnprocessable()->assertJsonPath('errors', ['emergencyContacts.0.phone' => [$message]]);
+    expect(DB::table('personnel')->count())->toBe(0)->and(DB::table('emergency_contacts')->pluck('phone')->all())->toBe(['+63 917 123 4567', '(02) 8123-4567']);
+});

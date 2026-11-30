@@ -90,6 +90,8 @@ it('runs a backup to every enabled location without putting the password on the 
     $good = tempLocation();
     signIn($this->admin);
     $this->postJson('/api/backups/run')->assertConflict()->assertJsonPath('rule', 'no_backup_location');
+    $this->app['auth']->forgetGuards();
+    signIn($this->staff); // Staff manage the locations (ADR-101)
     $this->postJson('/api/backups/locations', ['label' => '', 'path' => ''])->assertUnprocessable();
     $this->postJson('/api/backups/locations', ['label' => 'USB drive', 'path' => $good])->assertCreated()->assertJsonPath('data.status', 'found');
     $this->postJson('/api/backups/locations', ['label' => 'Gone drive', 'path' => $good.DIRECTORY_SEPARATOR.'missing'])->assertUnprocessable()
@@ -101,6 +103,8 @@ it('runs a backup to every enabled location without putting the password on the 
     $this->postJson('/api/backups/locations', ['label' => 'Gone drive', 'path' => $gone])->assertCreated();
     rmdir($gone);
 
+    $this->app['auth']->forgetGuards();
+    signIn($this->admin); // the Admin still runs and verifies (ADR-037)
     $status = $this->postJson('/api/backups/run')->assertOk()->json('data');
     expect($status['latest']['status'])->toBe('ok')->and($status['latest']['locationNames'])->toBe(['USB drive', 'Gone drive'])->and($status['needsVerification'])->toBeTrue()
         ->and(glob($good.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00.zip'))->toHaveCount(1)
@@ -127,6 +131,26 @@ it('records a failed dump, refuses to verify it, and keeps the last enabled loca
     $this->putJson("/api/backups/locations/{$id}/enabled", ['enabled' => false])->assertUnprocessable()
         ->assertJsonPath('message', 'Enable another backup location before disabling the last one.');
     $this->getJson('/api/backups/folders?path='.urlencode($loc))->assertOk()->assertJsonStructure(['data' => ['drives', 'folders']]);
+});
+
+it('lets only Staff add and enable backup locations; the Admin reads the list', function () {
+    $loc = tempLocation();
+    signIn($this->staff);
+    $id = $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => $loc])->assertCreated()->json('data.id');
+    $this->putJson("/api/backups/locations/{$id}/enabled", ['enabled' => true])->assertOk();
+
+    $this->app['auth']->forgetGuards();
+    signIn($this->admin);
+    $this->postJson('/api/backups/locations', ['label' => 'Other', 'path' => tempLocation()])->assertForbidden()
+        ->assertJsonPath('code', 'forbidden')->assertJsonPath('message', "You don't have access to this.");
+    $this->putJson("/api/backups/locations/{$id}/enabled", ['enabled' => false])->assertForbidden();
+    $this->getJson('/api/backups/locations')->assertOk()->assertJsonCount(1, 'data');
+    expect(DB::table('backup_locations')->count())->toBe(1)->and(DB::table('backup_locations')->value('enabled'))->toBe(1);
+
+    $this->flushSession();
+    $this->app['auth']->forgetGuards();
+    $this->postJson('/api/backups/locations', ['label' => 'Other', 'path' => $loc])->assertUnauthorized();
+    $this->putJson("/api/backups/locations/{$id}/enabled", ['enabled' => false])->assertUnauthorized();
 });
 
 it('takes issue reports from both roles and serves the reference lists', function () {

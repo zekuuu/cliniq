@@ -125,9 +125,13 @@ it('backs up to the chosen locations, clears the Dashboard alert, and is verifie
     });
     $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cliniq-flow-'.bin2hex(random_bytes(4));
     mkdir($dir);
-    signInAs('principal', 'admin-pass-1');
+    // The nurse chooses the location (Staff only, ADR-101); the Principal runs and verifies (ADR-037).
+    signInAs('nurse', 'nurse-pass-1');
     asSpa()->getJson('/api/dashboard/summary?preset=today')->assertJsonPath('data.backupAlert.kind', 'never');
     asSpa()->postJson('/api/backups/locations', ['label' => 'External drive', 'path' => $dir])->assertCreated();
+    test()->flushSession();
+    app('auth')->forgetGuards();
+    signInAs('principal', 'admin-pass-1');
     asSpa()->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.status', 'ok');
     asSpa()->getJson('/api/dashboard/summary?preset=today')->assertJsonPath('data.backupAlert', null);
     asSpa()->postJson('/api/backups/verify-latest')->assertOk()->assertJsonPath('data.verifiedByName', 'Principal Oak');

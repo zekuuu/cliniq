@@ -9,7 +9,7 @@ use App\Modules\UserManagement\Controllers\AuthController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Backup Verification (API-Contract Module 10): both roles, the same abilities (ADR-037). */
+/** Backup Verification (API-Contract Module 10): both roles run and verify (ADR-037); Staff manage the locations (routes, ADR-101). */
 final class BackupController
 {
     public function __construct(private readonly BackupService $backups) {}

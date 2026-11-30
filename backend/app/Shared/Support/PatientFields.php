@@ -65,15 +65,34 @@ final class PatientFields
         return $out;
     }
 
-    /** @return list<array{name: string, relationship: string, phone: string}> */
+    /** `frontend/src/lib/phone.ts`: mobile, landline with area code, or a 7- or 8-digit local number (ADR-101). */
+    public const PHONE = '/\A(?:09\d{9}|\+?639\d{9}|0[2-8]\d{8}|\+?63[2-8]\d{8}|\d{7,8})\z/';
+
+    public const PHONE_ERROR = 'Enter a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567).';
+
+    /** Spaces, dashes, dots and parentheses are only formatting, as in the form. */
+    public static function isPhone(string $value): bool
+    {
+        return preg_match(self::PHONE, (string) preg_replace('/[\s().-]/', '', trim($value))) === 1;
+    }
+
+    /**
+     * A filled-in phone must be a Philippine number, with the form's message (ADR-101).
+     *
+     * @return list<array{name: string, relationship: string, phone: string}>
+     */
     public static function contacts(mixed $values): array
     {
         $out = [];
-        foreach (is_array($values) ? $values : [] as $c) {
+        foreach (is_array($values) ? $values : [] as $i => $c) {
             $c = is_array($c) ? $c : [];
+            $phone = trim(self::text($c, 'phone'));
+            if ($phone !== '' && ! self::isPhone($phone)) {
+                throw ValidationException::withMessages(["emergencyContacts.{$i}.phone" => self::PHONE_ERROR]);
+            }
             $out[] = [
                 'name' => PersonName::clean(self::text($c, 'name')), 'relationship' => trim(self::text($c, 'relationship')),
-                'phone' => trim(self::text($c, 'phone')),
+                'phone' => $phone,
             ];
         }
 

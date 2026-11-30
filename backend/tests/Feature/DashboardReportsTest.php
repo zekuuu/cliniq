@@ -142,7 +142,8 @@ it('syncs holidays monthly when online, keeps the last good list when offline, a
     signIn($this->staff);
     $this->getJson('/api/calendar/holidays?from=2026-11-01&to=2026-11-30')->assertOk()
         ->assertJsonPath('data.holidays', [['date' => '2026-11-30', 'name' => 'Bonifacio Day', 'kind' => 'regular', 'confirmed' => true]])
-        ->assertJsonPath('data.years', [2026])->assertJsonPath('data.source', 'Official Gazette (test)');
+        ->assertJsonPath('data.years', [2026])->assertJsonPath('data.source', 'Official Gazette (test)')
+        ->assertJsonPath('data.staleAfterDays', 45); // holiday_stale_days (ADR-020, ADR-101)
 });
 
 it('counts a student with no recorded sex as a student, never as female or as staff', function () {

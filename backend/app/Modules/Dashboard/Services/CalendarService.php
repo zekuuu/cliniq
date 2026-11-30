@@ -9,6 +9,7 @@ use App\Shared\AuditLog\AuditEvent;
 use App\Shared\AuditLog\AuditLogger;
 use App\Shared\AuditLog\AuditTarget;
 use App\Shared\AuditLog\DatabaseAuditLogger;
+use App\Shared\Settings\SettingsService;
 use App\Shared\Support\ClinicTime;
 use App\Shared\Support\Row;
 use Carbon\CarbonImmutable;
@@ -26,7 +27,7 @@ final class CalendarService
 
     private const KINDS = ['regular', 'special-non-working', 'special-working', 'islamic'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings) {}
 
     /** @return list<array{id: string, title: string, startDate: string, endDate: string|null}> events overlapping the period, earliest first */
     public function events(string $from, string $to): array
@@ -82,7 +83,11 @@ final class CalendarService
         });
     }
 
-    /** @return array{holidays: list<array{date: string, name: string, kind: string, confirmed: bool}>, years: list<int>, lastUpdated: string|null, source: string} */
+    /**
+     * `staleAfterDays` is `holiday_stale_days`: the calendar warns when the last good sync is older (ADR-020, ADR-101).
+     *
+     * @return array{holidays: list<array{date: string, name: string, kind: string, confirmed: bool}>, years: list<int>, lastUpdated: string|null, source: string, staleAfterDays: int}
+     */
     public function holidays(string $from, string $to): array
     {
         $last = DB::table('holiday_sync_runs')->where('status', 'ok')->orderByDesc('ran_at')->orderByDesc('id')->first();
@@ -93,6 +98,7 @@ final class CalendarService
             'years' => array_values(DB::table('holidays')->selectRaw('DISTINCT YEAR(holiday_date) AS y')->orderBy('y')->pluck('y')->map(fn (mixed $y): int => (int) Row::toInt($y))->all()),
             'lastUpdated' => $last === null ? null : substr((string) Row::str($last, 'ran_at'), 0, 10),
             'source' => $last === null ? '' : (string) Row::str($last, 'source'),
+            'staleAfterDays' => $this->settings->int('holiday_stale_days'),
         ];
     }
 

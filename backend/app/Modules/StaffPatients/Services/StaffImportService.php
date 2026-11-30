@@ -9,6 +9,7 @@ use App\Shared\AuditLog\AuditEvent;
 use App\Shared\AuditLog\AuditLogger;
 use App\Shared\AuditLog\AuditTarget;
 use App\Shared\Sequences\Sequences;
+use App\Shared\Support\PatientFields;
 use App\Shared\Support\PersonName;
 use App\Shared\Support\Row;
 use Carbon\CarbonImmutable;
@@ -24,9 +25,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class StaffImportService
 {
-    /** `frontend/src/lib/phone.ts`: mobile, landline with area code, or a 7- or 8-digit local number. */
-    private const PHONE = '/\A(?:09\d{9}|\+?639\d{9}|0[2-8]\d{8}|\+?63[2-8]\d{8}|\d{7,8})\z/';
-
     public function __construct(private readonly PersonnelService $personnel, private readonly AuditLogger $audit) {}
 
     /**
@@ -125,7 +123,7 @@ final class StaffImportService
                 count($byName) > 1 => 'More than one staff member has this name and type. Add the Staff No. to this row.',
                 mb_strlen($department) > 60 => 'Department or role can be at most 60 characters.',
                 $contactStarted && (trim($row['contactName']) === '' || trim($row['contactRelationship']) === '' || trim($row['contactPhone']) === '') => 'The emergency contact needs a name, relationship and phone.',
-                $contactStarted && preg_match(self::PHONE, (string) preg_replace('/[\s().-]/', '', trim($row['contactPhone']))) !== 1 => 'The emergency contact phone is not a Philippine number.',
+                $contactStarted && ! PatientFields::isPhone($row['contactPhone']) => 'The emergency contact phone is not a Philippine number.',
                 default => null,
             };
             $record = $byNumber ?? ($byName[0] ?? null);
