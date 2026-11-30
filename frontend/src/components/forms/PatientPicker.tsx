@@ -18,8 +18,8 @@ const numberOf = (result: PatientSearchResult): PatientNumberValue =>
 /** Screen-reader text of a result: the full name, Student or Staff, and the masked number. */
 export const patientOptionLabel = (result: PatientSearchResult) =>
   result.kind === 'student'
-    ? `${result.fullName}, student, LRN ending in ${result.lrn.slice(-4)}`
-    : `${result.fullName}, staff, ${result.staffNumber}`
+    ? `${result.displayName}, student, LRN ending in ${result.lrn.slice(-4)}`
+    : `${result.displayName}, staff, ${result.staffNumber}`
 
 /** One result row: masked number, full name, grade or type, and the Student or Staff label. */
 export function PatientOption({ result }: { result: PatientSearchResult }) {
@@ -28,7 +28,7 @@ export function PatientOption({ result }: { result: PatientSearchResult }) {
       <span className="text-text-secondary">
         <PatientNumber patient={numberOf(result)} chip={false} />
       </span>{' '}
-      <span className="font-semibold">{result.fullName}</span>{' '}
+      <span className="font-semibold">{result.displayName}</span>{' '}
       <span className="ml-auto flex items-baseline gap-2 pl-3 text-xs text-text-secondary">
         {result.kind === 'student' ? result.gradeLevel : result.type}{' '}
         <PatientKindBadge kind={result.kind} />
@@ -105,7 +105,7 @@ export function PatientPicker({
         <p className="text-sm font-semibold text-text-primary">{label}</p>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
           <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-primary">
-            <span className="font-semibold">{selected.fullName}</span>
+            <span className="font-semibold">{selected.displayName}</span>
             {/* Masked here, as in the results; the form's header carries the full number (ADR-040). */}
             <span className="text-text-secondary">
               {' · '}
@@ -125,7 +125,7 @@ export function PatientPicker({
           <Button
             type="button"
             size="sm"
-            aria-label={`Change student or staff member (${selected.fullName})`}
+            aria-label={`Change student or staff member (${selected.displayName})`}
             onClick={() => {
               setQuery('')
               setFocusSearch(true)

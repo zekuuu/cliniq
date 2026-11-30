@@ -116,6 +116,7 @@ import {
   cleanNamePart,
   compareByLastName,
   formatPersonName,
+  formatShortName,
   NAME_PART_MAX,
   nameKey,
   nameMatches,
@@ -1346,6 +1347,8 @@ export type StudentInput = Pick<
 export interface DuplicateMatch {
   id: string
   fullName: string
+  /** "First M. Last" for the screen (ADR-100). */
+  displayName: string
   lrn: string
   gradeLevel: string
 }
@@ -1382,6 +1385,7 @@ export function checkStudentDuplicates(
             .map((st) => ({
               id: st.id,
               fullName: formatPersonName(st),
+              displayName: formatShortName(st),
               lrn: st.lrn,
               gradeLevel: st.gradeLevel,
             }))
@@ -1470,6 +1474,7 @@ export function saveStudent(
       .map((st) => ({
         id: st.id,
         fullName: formatPersonName(st),
+        displayName: formatShortName(st),
         lrn: st.lrn,
         gradeLevel: st.gradeLevel,
       }))
@@ -5548,6 +5553,8 @@ export interface ArchivedRecordRow {
   id: string
   kind: 'student' | 'personnel'
   fullName: string
+  /** "First M. Last" for the screen (ADR-100). */
+  displayName: string
   /** Masked LRN for a student, the Staff No. for staff. */
   number: string
   /** The grade (student) or staff type at the time of archiving. */
@@ -5591,6 +5598,7 @@ export function getArchive(viewer?: SessionUser): Promise<ArchiveView> {
         id: st.id,
         kind: 'student',
         fullName: formatPersonName(st),
+        displayName: formatShortName(st),
         number: maskLrn(st.lrn),
         group: st.gradeLevel,
         archivedAt: st.archivedAt ?? null,
@@ -5606,6 +5614,7 @@ export function getArchive(viewer?: SessionUser): Promise<ArchiveView> {
               id: pe.id,
               kind: 'personnel',
               fullName: formatPersonName(pe),
+              displayName: formatShortName(pe),
               number: pe.staffNumber,
               group: pe.type,
               archivedAt: pe.archivedAt ?? null,

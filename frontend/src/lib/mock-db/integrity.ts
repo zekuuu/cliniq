@@ -187,6 +187,7 @@ const FIELDS = {
 const DERIVED_FIELDS = new Set([
   // The name is stored as parts; the full name is built on read (ADR-064).
   'fullName',
+  'displayName',
   'recordComplete',
   'missingFields',
   'incomplete',

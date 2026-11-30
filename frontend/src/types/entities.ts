@@ -30,6 +30,8 @@ export interface Student {
   middleName: string | null
   /** "First Middle Last", built by `formatPersonName` (`lib/personName.ts`) on read. Never stored. */
   fullName: string
+  /** "First M. Last" for screens; printouts, profile headings and forms use `fullName` (ADR-100). */
+  displayName: string
   gradeLevel: string
   /** Optional until the yearly import fills it (ADR-047). PROVISIONAL, pending the ERD. */
   section?: string | null
@@ -64,14 +66,17 @@ export type StudentListRef = Pick<Student, 'id' | 'lrn'>
 /** A student as a multi-student screen may hold it: no birthdate, health fields or contacts (ADR-054, API contract Q2). */
 export type StudentListRow = Pick<
   Student,
-  'id' | 'lrn' | 'fullName' | 'gradeLevel' | 'archived' | 'recordComplete'
+  'id' | 'lrn' | 'fullName' | 'displayName' | 'gradeLevel' | 'archived' | 'recordComplete'
 >
 
 /**
  * One result of a deliberate student search (a single lookup, so the name is shown): enough to
  * tell similar names apart, and nothing medical.
  */
-export type StudentSearchResult = Pick<Student, 'id' | 'lrn' | 'fullName' | 'gradeLevel'>
+export type StudentSearchResult = Pick<
+  Student,
+  'id' | 'lrn' | 'fullName' | 'displayName' | 'gradeLevel'
+>
 
 /**
  * A teacher, non-teaching staff member or utility worker seen at the clinic (ADR-043). Called
@@ -88,6 +93,8 @@ export interface Personnel {
   middleName: string | null
   /** "First Middle Last", built on read. Never stored. */
   fullName: string
+  /** "First M. Last" for screens (ADR-100). */
+  displayName: string
   /** Required on the form (ADR-063). Null only on a record saved before the field existed: "Sex not recorded". */
   sex: StudentSex | null
   /** One of `config.personnelTypes`. PROVISIONAL: the clinic and registrar give the real groups. */
@@ -112,7 +119,10 @@ export interface Personnel {
 }
 
 /** One result of a deliberate staff search: enough to tell people apart, nothing medical. */
-export type PersonnelSearchResult = Pick<Personnel, 'id' | 'staffNumber' | 'fullName' | 'type'>
+export type PersonnelSearchResult = Pick<
+  Personnel,
+  'id' | 'staffNumber' | 'fullName' | 'displayName' | 'type'
+>
 
 /** One result of the combined patient search (ADR-043 item 5), labelled by kind. */
 export type PatientSearchResult =

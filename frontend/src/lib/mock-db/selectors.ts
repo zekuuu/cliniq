@@ -3,7 +3,13 @@ import type { FollowUpDueState } from '../../components/status/followUp'
 import type { InventoryFlag } from '../../components/status/inventory'
 import { addDays, diffDays, formatDateTime, isWithin } from '../dates'
 import { fullLrnMatchesSearch, maskLrn, STUDENT_SEARCH_MIN_LENGTH } from '../lrn'
-import { compareByLastName, formatPersonName, nameMatches, type NameParts } from '../personName'
+import {
+  compareByLastName,
+  formatPersonName,
+  formatShortName,
+  nameMatches,
+  type NameParts,
+} from '../personName'
 import type {
   AuditActionType,
   AuditLogEntry,
@@ -295,6 +301,7 @@ export function toStudent(student: SeedStudent): Student {
   return {
     ...student,
     fullName: formatPersonName(student),
+    displayName: formatShortName(student),
     sex: student.sex ?? 'female',
     recordComplete: missingRequiredFields(student).length === 0,
   }
@@ -302,13 +309,22 @@ export function toStudent(student: SeedStudent): Student {
 
 /** A stored staff record with its derived `fullName` (ADR-064). */
 export function toPersonnel(person: SeedPersonnel): Personnel {
-  return { ...person, fullName: formatPersonName(person) }
+  return { ...person, fullName: formatPersonName(person), displayName: formatShortName(person) }
 }
 
 /** A student on a multi-student screen: the list's columns and the masked LRN, nothing else (API contract Q2, ADR-038, ADR-057). */
 export function toStudentRow(student: SeedStudent, fullLrn = false): StudentListRow {
-  const { id, lrn, fullName, gradeLevel, archived, recordComplete } = toStudent(student)
-  return { id, lrn: fullLrn ? lrn : maskLrn(lrn), fullName, gradeLevel, archived, recordComplete }
+  const { id, lrn, fullName, displayName, gradeLevel, archived, recordComplete } =
+    toStudent(student)
+  return {
+    id,
+    lrn: fullLrn ? lrn : maskLrn(lrn),
+    fullName,
+    displayName,
+    gradeLevel,
+    archived,
+    recordComplete,
+  }
 }
 
 export function toListRef(student: Pick<Student, 'id' | 'lrn'>): StudentListRef {
@@ -344,6 +360,7 @@ export function searchStudents(state: DbState, query: string, limit = 8): Studen
       id: s.id,
       lrn: s.lrn,
       fullName: formatPersonName(s),
+      displayName: formatShortName(s),
       gradeLevel: s.gradeLevel,
     }))
 }
@@ -405,7 +422,13 @@ export function searchPersonnel(state: DbState, query: string, limit = 8): Perso
     .filter(({ p, byNumber }) => byNumber || nameMatches(p.fullName, q))
     .sort((a, b) => Number(b.byNumber) - Number(a.byNumber) || compareByLastName(a.p, b.p))
     .slice(0, limit)
-    .map(({ p }) => ({ id: p.id, staffNumber: p.staffNumber, fullName: p.fullName, type: p.type }))
+    .map(({ p }) => ({
+      id: p.id,
+      staffNumber: p.staffNumber,
+      fullName: p.fullName,
+      displayName: p.displayName,
+      type: p.type,
+    }))
 }
 
 /** One box for students and staff (ADR-043 item 5): both searches, labelled, by last name, capped at `limit`. */

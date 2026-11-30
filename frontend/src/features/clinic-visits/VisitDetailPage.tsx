@@ -492,7 +492,7 @@ function VisitDetailEditor({
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-text-primary">Visit Details</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {visit.student.fullName} · {patientLine(visit.student)}
+              {visit.student.displayName} · {patientLine(visit.student)}
             </p>
           </div>
           <Badge tone="info" variant="soft" icon="calendarClock">
@@ -520,7 +520,7 @@ function VisitDetailEditor({
             )}
             {!locked && (
               <ActionMenu
-                label={`More actions for ${visit.student.fullName}'s visit`}
+                label={`More actions for ${visit.student.displayName}'s visit`}
                 items={[
                   {
                     key: 'error',
@@ -584,7 +584,7 @@ function VisitDetailEditor({
               <p className="text-xs font-semibold text-text-secondary">
                 {PATIENT_KIND_LABELS[visit.student.kind]}
               </p>
-              <p className="text-sm font-semibold text-text-primary">{visit.student.fullName}</p>
+              <p className="text-sm font-semibold text-text-primary">{visit.student.displayName}</p>
             </div>
             <div>
               <p className="text-xs font-semibold text-text-secondary">

@@ -133,7 +133,7 @@ export function StaffIncompleteRecordsPage({
       width: '20%',
       rowHeader: true,
       sort: sortColumn('staff', 'Staff'),
-      cell: (record) => record.person.fullName,
+      cell: (record) => record.person.displayName,
     },
     {
       key: 'number',
@@ -195,7 +195,7 @@ export function StaffIncompleteRecordsPage({
         <Link
           to={paths.staffEdit(record.person.id)}
           state={{ returnTo: paths.staffIncomplete }}
-          aria-label={`Edit Record for ${record.person.fullName}`}
+          aria-label={`Edit Record for ${record.person.displayName}`}
           className={buttonClassName({ size: 'sm' })}
         >
           <Icon name="pencil" />

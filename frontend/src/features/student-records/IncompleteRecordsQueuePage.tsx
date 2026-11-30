@@ -105,7 +105,7 @@ export function IncompleteRecordsQueuePage({
       sort: sortColumn('student', 'Student'),
       cell: (record) => (
         <div>
-          <p>{record.fullName}</p>
+          <p>{record.displayName}</p>
           <p className="text-xs font-normal text-text-secondary">
             <MaskedLrn lrn={record.lrn} />
           </p>
@@ -182,7 +182,7 @@ export function IncompleteRecordsQueuePage({
         <Link
           to={paths.studentEdit(record.studentId)}
           state={{ returnTo: paths.incompleteRecords }}
-          aria-label={`Edit Record for ${record.fullName}`}
+          aria-label={`Edit Record for ${record.displayName}`}
           className={buttonClassName({ size: 'sm' })}
         >
           <Icon name="pencil" />

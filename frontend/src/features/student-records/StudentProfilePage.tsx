@@ -200,7 +200,7 @@ function ProfileHeader({
           <PrintButton viewer={viewer} />
           {staffCanAct && !student.archived && (
             <ActionMenu
-              label={`More actions for ${student.fullName}`}
+              label={`More actions for ${student.displayName}`}
               items={[
                 { key: 'edit', label: 'Edit', icon: 'pencil', href: paths.studentEdit(student.id) },
                 {
@@ -221,8 +221,8 @@ function ProfileHeader({
         onClose={() => setConfirmingArchive(false)}
       >
         <p className="text-sm text-text-secondary">
-          {student.fullName} (LRN <Lrn lrn={student.lrn} full />) will be hidden from active lists.
-          Nothing is deleted: the record, visits, and incidents stay available under "Include
+          {student.displayName} (LRN <Lrn lrn={student.lrn} full />) will be hidden from active
+          lists. Nothing is deleted: the record, visits, and incidents stay available under "Include
           archived" and on the Archive page.
         </p>
         <div className="mt-4">

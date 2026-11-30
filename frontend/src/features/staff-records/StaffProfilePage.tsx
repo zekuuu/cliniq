@@ -162,7 +162,7 @@ function Header({
             </Link>
           ) : (
             <ActionMenu
-              label={`More actions for ${person.fullName}`}
+              label={`More actions for ${person.displayName}`}
               items={[
                 { key: 'edit', label: 'Edit', icon: 'pencil', href: paths.staffEdit(person.id) },
                 {
@@ -183,7 +183,7 @@ function Header({
         onClose={() => setConfirming(false)}
       >
         <p className="text-sm text-text-secondary">
-          {person.fullName} ({person.staffNumber}) will be hidden from the Staff List and the
+          {person.displayName} ({person.staffNumber}) will be hidden from the Staff List and the
           patient search. Nothing is deleted: the record, visits and incidents stay available under
           "Show archived" and on the Archive page.
         </p>

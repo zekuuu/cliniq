@@ -585,7 +585,7 @@ export function NewVisitEntryPage({ viewer = getMockSessionUser() }: { viewer?: 
             <h1 className="text-2xl font-bold tracking-tight text-text-primary">New Visit</h1>
             <p className="mt-1 text-sm text-text-secondary">
               {identified.student
-                ? `${identified.student.fullName} · ${patientLine(identified.student)}`
+                ? `${identified.student.displayName} · ${patientLine(identified.student)}`
                 : 'Student or staff member not identified yet.'}
             </p>
             {/* R21: the patient's allergies (warning style, ADR-062) and medical conditions, together. Staff only, like this page. */}

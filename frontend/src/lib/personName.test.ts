@@ -3,12 +3,21 @@ import {
   cleanNamePart,
   compareByLastName,
   formatPersonName,
+  formatShortName,
   nameKey,
   nameMatches,
   splitFullName,
 } from './personName'
 
 describe('person names (S4, ADR-064)', () => {
+  it('shortens the middle name to its first letter for screens (ADR-100)', () => {
+    const name = { firstName: 'Maria Angela', middleName: 'dela Cruz', lastName: 'Santos' }
+    expect(formatShortName(name)).toBe('Maria Angela D. Santos')
+    expect(formatShortName({ ...name, middleName: null })).toBe('Maria Angela Santos')
+    expect(formatShortName({ ...name, middleName: '  ' })).toBe('Maria Angela Santos')
+    expect(formatPersonName(name)).toBe('Maria Angela dela Cruz Santos')
+  })
+
   it('builds "First Middle Last" from one, two or three parts', () => {
     expect(
       formatPersonName({ firstName: 'Maria Angela', middleName: 'Santos', lastName: 'Dela Cruz' }),

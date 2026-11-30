@@ -16,7 +16,15 @@ import {
 import { addDays } from '../dates'
 import { db } from './store'
 
-const ROW_KEYS = ['archived', 'fullName', 'gradeLevel', 'id', 'lrn', 'recordComplete']
+const ROW_KEYS = [
+  'archived',
+  'displayName',
+  'fullName',
+  'gradeLevel',
+  'id',
+  'lrn',
+  'recordComplete',
+]
 const STAFF = { id: 'user-staff-01', name: 'Audit Nurse', role: 'staff' as const }
 
 beforeEach(() => resetMockDb())

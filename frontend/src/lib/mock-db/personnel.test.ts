@@ -75,9 +75,9 @@ describe('exactly one patient on every clinical record', () => {
       recordVisit({ ...visit, studentId: 'student-0001', personnelId: STAFF_MEMBER }, STAFF),
     ).rejects.toThrow(/Choose one patient/)
     await expect(recordVisit(visit, STAFF)).rejects.toThrow(/Choose one patient/)
-    await expect(
-      saveIncidentStageOne({ complaint: 'Fainting' }, STAFF),
-    ).rejects.toThrow(/Choose one patient/)
+    await expect(saveIncidentStageOne({ complaint: 'Fainting' }, STAFF)).rejects.toThrow(
+      /Choose one patient/,
+    )
     expect(db().visits.length).toBe(before)
   })
 })
@@ -226,6 +226,7 @@ describe('staff records and history', () => {
         id: STAFF_MEMBER,
         staffNumber: 'STF-0002',
         fullName: 'Dindo Arcega',
+        displayName: 'Dindo Arcega', // no middle name
         type: 'Teacher',
       },
     ])

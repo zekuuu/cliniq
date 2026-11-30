@@ -97,7 +97,7 @@ function recordColumns(
       rowHeader: true,
       width: '24%',
       sort: sortable('name', 'Full name'),
-      cell: (row) => row.fullName,
+      cell: (row) => row.displayName,
     },
     // The LRN through the shared component, masked as on every list (ADR-040, ADR-044).
     {
@@ -141,7 +141,7 @@ function recordColumns(
         <Link
           to={kind === 'student' ? paths.studentProfile(row.id) : paths.staffProfile(row.id)}
           className={buttonClassName({ size: 'sm' })}
-          aria-label={`View profile: ${row.fullName}`}
+          aria-label={`View profile: ${row.displayName}`}
         >
           View profile
         </Link>

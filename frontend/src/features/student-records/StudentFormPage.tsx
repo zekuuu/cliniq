@@ -141,7 +141,7 @@ function DuplicateDialog({
       <ul className="mt-4 flex flex-col gap-2">
         {matches.map((match) => (
           <li key={match.id} className="rounded-md border border-border bg-surface px-3 py-2">
-            <p className="text-sm font-semibold text-text-primary">{match.fullName}</p>
+            <p className="text-sm font-semibold text-text-primary">{match.displayName}</p>
             <p className="text-xs text-text-secondary">
               <MaskedLrn lrn={match.lrn} /> · {match.gradeLevel}
             </p>

@@ -23,6 +23,19 @@ export function formatPersonName({ firstName, middleName, lastName }: NameParts)
     .join(' ')
 }
 
+/**
+ * "First M. Last" for screens (ADR-100): the middle name's first letter only, so "Dela Cruz"
+ * becomes "D.". Printouts, profile headings and forms keep `formatPersonName`.
+ */
+export function formatShortName({ firstName, middleName, lastName }: NameParts): string {
+  const middle = cleanNamePart(middleName ?? '')
+  return formatPersonName({
+    firstName,
+    middleName: middle ? `${middle[0].toUpperCase()}.` : null,
+    lastName,
+  })
+}
+
 /** Comparison key: case-, accent- and space-insensitive ("José  Peña" equals "jose pena"). */
 export const nameKey = (value: string) =>
   cleanNamePart(value).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

@@ -777,7 +777,7 @@ function IncidentEntryForm({ viewer, data }: { viewer: SessionUser; data: Incide
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
               {student
-                ? `${student.fullName} · ${patientLine(student)}`
+                ? `${student.displayName} · ${patientLine(student)}`
                 : 'Student or staff member not identified yet. Search by LRN, Staff No. or name in Stage 1.'}
             </p>
             {/* ADR-051: which form to use; the nurse is to confirm the wording. */}

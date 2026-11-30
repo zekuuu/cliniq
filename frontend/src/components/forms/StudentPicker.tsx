@@ -71,7 +71,7 @@ export function StudentPicker({
         <p className="text-sm font-semibold text-text-primary">{label}</p>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
           <p className="text-sm text-text-primary">
-            <span className="font-semibold">{selected.fullName}</span>
+            <span className="font-semibold">{selected.displayName}</span>
             <span className="text-text-secondary">
               {' · '}
               <span className="tabular-nums">
@@ -84,7 +84,7 @@ export function StudentPicker({
           <Button
             type="button"
             size="sm"
-            aria-label={`Change student (${selected.fullName})`}
+            aria-label={`Change student (${selected.displayName})`}
             onClick={() => {
               setQuery('')
               setFocusSearch(true)
@@ -107,14 +107,14 @@ export function StudentPicker({
         onValueChange={setQuery}
         options={results}
         optionKey={(student) => student.id}
-        optionLabel={(student) => `${student.fullName}, LRN ending in ${student.lrn.slice(-4)}`}
+        optionLabel={(student) => `${student.displayName}, LRN ending in ${student.lrn.slice(-4)}`}
         renderOption={(student) => (
           <span className="flex w-full items-baseline gap-3">
             {/* The spaces between the parts are what a screen reader pauses on; flex hides them visually. */}
             <span className="tabular-nums text-text-secondary">
               <MaskedLrn lrn={student.lrn} />
             </span>{' '}
-            <span className="font-semibold">{student.fullName}</span>{' '}
+            <span className="font-semibold">{student.displayName}</span>{' '}
             <span className="ml-auto pl-3 text-xs text-text-secondary">{student.gradeLevel}</span>
           </span>
         )}

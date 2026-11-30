@@ -15,6 +15,8 @@ export interface IncompleteRecord {
   studentId: string
   lrn: string
   fullName: string
+  /** "First M. Last" for the screen (ADR-100). */
+  displayName: string
   gradeLevel: string
   missingFields: string[]
   importedBy: string
@@ -29,6 +31,7 @@ function toRecord(row: QueueRow): IncompleteRecord {
     studentId: row.student.id,
     lrn: row.student.lrn,
     fullName: row.student.fullName,
+    displayName: row.student.displayName,
     gradeLevel: row.student.gradeLevel,
     missingFields: row.missingFields,
     importedBy: row.review?.importedBy ?? 'Flagged in CLINIQ',

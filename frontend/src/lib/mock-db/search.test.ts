@@ -44,7 +44,13 @@ describe('student search', () => {
   it('returns active students only, with no medical fields', async () => {
     expect(await searchStudents('Hannah Umali')).toEqual([])
     const [first] = await searchStudents('000000260001')
-    expect(Object.keys(first).sort()).toEqual(['fullName', 'gradeLevel', 'id', 'lrn'])
+    expect(Object.keys(first).sort()).toEqual([
+      'displayName',
+      'fullName',
+      'gradeLevel',
+      'id',
+      'lrn',
+    ])
   })
 })
 
