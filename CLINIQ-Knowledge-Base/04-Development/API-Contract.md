@@ -854,7 +854,7 @@ Added Saturday, November 07, 2026 — 13:24 PHT. A school year is started and en
 #### `GET /api/archive/students`, `GET /api/archive/staff`
 - **New.** Roles: S, A for students; S only for staff (ADR-043; the Admin gets 403).
 - Query: `year` (required), `search?` (name, the last 4 of the LRN, or Staff No.), `reason?` (all reasons when absent), `sort?` (`name`, `number`, `group`, `date`, `reason`; `-date`, newest archived first, by default), `page`, `perPage`.
-- Response: rows of `ArchivedRecordRow` (full name, masked LRN or Staff No., grade or type at the time, `archivedAt`, `archiveReason`, `archivedSchoolYear`) and `meta: { page, perPage, total, totalInYear }`, which gives the "N of M shown" count. The reasons for the filter come from that year's rows.
+- Response: rows of `ArchivedRecordRow` (`fullName` and `displayName` (ADR-100), masked LRN or Staff No., grade or type at the time, `archivedAt`, `archiveReason`, `archivedSchoolYear`) and `meta: { page, perPage, total, totalInYear }`, which gives the "N of M shown" count. The reasons for the filter come from that year's rows.
 - Writes nothing. Lists names with no medical or visit detail, as the masterlists do.
 - Copies: `getArchive`; tests: `ArchivePage`.
 
@@ -908,7 +908,7 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 Both roles, the same abilities (ADR-037).
 
 #### `GET /api/backups/status`
-- Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next 16:00, whether no backup has run since the last one, and whether the scheduler checked within a day.
+- Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), whether no backup has run since the last one, and whether the scheduler checked within a day.
 - Copies: `getBackupStatus` (`api.ts:2418`); tests: none.
 
 #### `POST /api/backups/verify-latest`

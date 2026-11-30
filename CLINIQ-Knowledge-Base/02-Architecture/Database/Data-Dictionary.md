@@ -1,5 +1,7 @@
 # Data Dictionary
 
+**Updated Monday, November 30, 2026 — 18:26 PHT, following [ADR-099](../../06-Decisions/ADR-099-Backup-Settings-And-GFS-Retention.md):** `system_settings` gains `backup_time` (16:00) and `sign_out_backup` (true) and loses `backup_keep_last` (a data migration). No new table or column.
+
 **Updated Wednesday, November 25, 2026 — 10:33 PHT, following [ADR-088](../../06-Decisions/ADR-088-Remove-Emergency-Contact-Verification.md):** student and staff emergency-contact verification columns and the student verification-history table are removed. Backup verification is unchanged.
 
 **Status: Approved by Zean, Sunday, November 1, 2026 — 01:39 PHT (ADR-057); changes after this go through a new decision.** Generated Friday, October 09, 2026 — 02:11 PHT from the reference schema (`Reference-Schema.sql`). Purposes, mappings and notes are hand-written. If you change the schema, change this file with it.
@@ -48,7 +50,7 @@ How to read it: **Tier** is `Core` (a built screen or the mock already needs it)
 | 25 | [`treatment_item_lines`](#treatment_item_lines) | InventoryTracker | Core | "Medicines & supplies given": one row per item per visit or incident (ADR-018). |
 | 26 | [`inventory_transactions`](#inventory_transactions) | InventoryTracker | Core | Insert-only ledger of every stock movement. |
 | 27 | [`reference_settings`](#reference_settings) | Shared | Core | Settings that are text or structured, beside the plain values of `system_settings`. |
-| 28 | [`backup_logs`](#backup_logs) | BackupVerification | Core | One row per backup run, filled by ingesting the status file that the scheduled backup script writes (so a failed run is still recorded when the database itself is the problem). |
+| 28 | [`backup_logs`](#backup_logs) | BackupVerification | Core | One row per backup run, written by the backend's backup service (`BackupService`) with a run key unique to that run. |
 | 29 | [`holidays`](#holidays) | Dashboard | Core | Nationwide Philippine holidays, read-only reference data filled by the monthly sync job. |
 | 30 | [`holiday_sync_runs`](#holiday_sync_runs) | Dashboard | Core | History of holiday sync attempts. |
 | 31 | [`calendar_events`](#calendar_events) | Dashboard | Core | School events that Staff maintain on the Dashboard calendar (ADR-019). |
@@ -923,7 +925,7 @@ The students on a Sports Report. Hand-written Wednesday, October 21, 2026 — 07
 
 **Module:** BackupVerification  |  **Tier:** Core
 
-One row per backup run, filled by ingesting the status file that the scheduled backup script writes (so a failed run is still recorded when the database itself is the problem).
+One row per backup run, written by the backend's backup service (`BackupService`) with a run key unique to that run (`<stamp>-<random>`). The status-file ingest first planned here was not built.
 
 **Frontend:** `BackupLog` (lastRun, fileSizeBytes, status, verifiedByUserId).
 

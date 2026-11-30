@@ -62,6 +62,8 @@ Give the agent this full list — it maps directly to the module groups (baselin
 ### Yearly list (ADR-047, 051; School Clinician only)
 9d. **Yearly Student List Import** (`/students/import`, mock level) — adds new students, updates continuing ones (filling the birthdate when the list has one, ADR-054), and lists the students missing from the new list; the clinician reviews that list before the import archives them automatically. A returning student is restored. Waits for the school's data privacy agreement
 
+*Update (Saturday, November 28, 2026, ADR-047 and ADR-051 as built):* the import lists the students missing from the new list, and only the ones the clinician checks are archived (none are checked at first); an archived student who is on the new list stays archived, with the grade and section updated.
+
 ### Clinic Visit Monitoring
 10. **Visit Log List** — daily/date-filterable list of visits (disposition filter includes Resting; "In clinic now only" and "Include entered in error" filters; chips for In clinic now, Escalated and Entered in error); shows **masked LRN**, not full name, per the display-privacy rule (a multi-student list, not a single deliberate lookup). Header has a primary **New Visit** button (→ #11) Rows per page 10, 20, 50 or 100 (Sir Rey, October 25, 2026; 50 and 100 added by Zean, October 31, 2026).
 11. **New Visit Entry** — patient lookup (student or staff), visit date and time (default now; late-entry reason after 30 minutes), main symptom plus up to 3 "Other symptoms" tags under "What symptoms is the patient feeling? Choose all that apply." (labels only, ADR-070; data stays `complaint`; ADR-053; emergency-type symptoms hint "Escalate to an incident?"), a one-line Visit-versus-Incident hint (ADR-051), **Treatment notes**, **Medicines & supplies given** (searchable inventory picker + repeatable lines with quantity stepper, unit, optional instructions; recorded allergies shown beside the picker; ADR-018; with symptoms chosen, items tagged "Commonly used for" them come first under "Suggested for these symptoms" and the rest behind "Show all medicines", ADR-071), disposition (returned to class — "returned to work" for staff / resting in clinic / sent home / referred to hospital, with optional "Released to" (was collected-by, ADR-070), relationship (Other asks "Specify who", required) and time, and an optional "Stay home until cleared" note, ADR-049), a secondary **Escalate to incident** button (ADR-036); **this is where the first-aid checklist panel appears** once a complaint is selected. Notes or at least one line is required "Assisted by" suggests active account names and accepts free text; Parent or guardian is prefilled from the primary emergency contact when empty (Sir Rey, October 25, 2026).
@@ -75,6 +77,8 @@ Give the agent this full list — it maps directly to the module groups (baselin
 16b. **Incident Entry — Stage 2 (complete later)** — same record, opened afterward to fill in any further readings (still optional), treatment notes, hospital referral fields (destination, transport, departure time), optional body part affected; everything on Stage 2 is optional and "Complete Incident" is always available (ADR-065, which removed the "Nothing further was needed or done" tick); the form is in titled sections (Stage 1 record, Readings and care, Hospital referral, the notification log, Follow-up prompt)
 17. **Parent Notification Outcome Logging** — timestamped, tied to the incident (Reached / No answer / Left message or voicemail / Wrong number), with who was called (a saved emergency contact or "Other")
 18. **Incident Report View/Print** — generated summary for the nurse to review, sign, and print; "Approve Report" needs a completed (Stage 2) record; an empty one shows "No treatment recorded. Check this is correct before approving." (ADR-065); an older record's "nothing further" reason still prints. Admin: read only (no Approve, no visit link), Print disabled; the view is audit-logged once per session (ADR-038)
+
+*Update (Thursday, November 26, 2026, ADR-094):* Stage 1 saves the patient, the complaint, the actual time of the event (editable) and optional notes; typed readings move to Stage 2, each with its own time. The entry time is kept unchanged, and lists and reports go by the event time.
 
 ### Follow-Up Handling (feature spanning Clinic Visit Monitoring + Emergency Response)
 18b. **Follow-Up Prompt (Staff)** — appears inline at the end of saving #11 (New Visit Entry) or #16 (Incident Entry, Stage 1): "Does this student need a follow-up?" If yes, capture follow-up date, reason/instruction, and optional notes in the same flow — not a separate screen Staff has to remember to visit afterward
@@ -90,6 +94,10 @@ Give the agent this full list — it maps directly to the module groups (baselin
 21b. **Admin Reports** (ADR-077, Admin only, `/reports`): page title and one help line; a **Report month** drop-down (shared `Select`: the current school year newest first, then earlier recorded years labelled with the year; opens on the latest month with records); the four monthly reports as a list (title, description, **Open**), with "No visits recorded this month" for an empty month. **Open** shows the Staff printout component as an on-screen A4 sheet (masked LRNs, no Prepared-by name) with **Back**; no Print, Save, Download or export. Staff-only report routes redirect the Admin here.
 21a. **Sports Reports** (ADR-034, Staff only; entry from Reports): the saved-reports list, the builder (title, activity, requested by, look-back window, conditions option, students by name or LRN search or a whole grade; no per-student note since November 3, 2026), and the report view with its preview and A4 printout.
 (All of these need print/export-friendly layouts — this is a paper-replacement feature, so print CSS matters.)
+
+*Update (Thursday, November 26, 2026, ADR-091):* Settings also has the upcoming follow-up window (1 to 30 days, default 7) and the supply expiry warning (1 to 180 days, default 30); Staff edit them, the Admin reads them, and each change is audited and offers Undo.
+
+*Update (Monday, November 30, 2026, ADR-098, ADR-099):* the daily backup runs at a time either role sets on Settings (16:00 by default) and runs within a minute of start-up when that time was missed; the backup at sign-out can be turned off; each location keeps a GFS rotation (every backup of 2 days, then 30 daily, 12 weekly, 12 monthly) instead of the latest 60; the Backup page and the Staff Dashboard show the next backup and warn when backups are not running or a drive has missed them.
 
 ### (Removed) Screens #22–26
 The QR screens (#22–24, #26) were removed with the QR feature (ADR-027), and the phone Emergency screen (#25) with the phone-only screens (ADR-033). Their numbers are kept so later screens keep theirs; Staff start an incident from Report Incident (#16).
@@ -110,12 +118,16 @@ The QR screens (#22–24, #26) were removed with the QR feature (ADR-027), and t
 ### Backup Verification Assistant (enhancement)
 32. **Backup Status Screen** — last backup date/size/status, plus a plain-language guided recovery checklist, and a **Backup locations** list where the clinician adds and disables (never edits) the internal and external locations, keeping at least one enabled (review round 2, R32); the system creates a `.cliniq` folder on each (ADR-052) Since panel review part 6 (ADR-037): open to Staff and Admin/Principal, with "Back up now", the five most recent runs, and a Dashboard chip for both roles when the last good backup is older than 48 hours, failed, or missing.
 
+*Update (Monday, November 30, 2026, ADR-098, ADR-099):* the daily backup runs at a time either role sets on Settings (16:00 by default) and runs within a minute of start-up when that time was missed; the backup at sign-out can be turned off; each location keeps a GFS rotation (every backup of 2 days, then 30 daily, 12 weekly, 12 monthly) instead of the latest 60; the Backup page and the Staff Dashboard show the next backup and warn when backups are not running or a drive has missed them.
+
 ### User Management
 33. **User List** — Admin/Principal only (ADR-033); Staff and Admin/Principal accounts, with Disable/Enable and Reset Password (PE/Sports Instructors have no account, ADR-029)
 34. **Add/Edit User & Role Assignment**
 
 ### Audit Log Viewer
 35. **Audit Log** — Staff and Admin/Principal, view-only (kept 10 years, ADR-051); filterable by date range, user, action type, and target/module (`ADR-016`); masked LRN, not name, for student-related entries, per the display-privacy rule (full LRN only on its Staff printout); entries about staff records show the Staff No. only, and the Admin cannot open them (ADR-038, ADR-043)
+
+*Update (Thursday, November 26, 2026, ADR-093):* on the real API, the Staff Audit Log Print button opens a streamed A4 document with every matching entry (full LRNs only there); Ctrl+P on the screen prints only the page shown.
 
 ### Account
 37. **Change Password** (`/account/password`) — both roles, from the account menu: current password, new password, confirmation
@@ -251,6 +263,14 @@ Clearly communicate what's happening: loading, saving, success, error, warning, 
 
 *Update (Thursday, November 19 and Friday, November 20, 2026, ADR-083, ADR-084):* every action's result is its own bottom-right toast; field errors stay by the fields; a saved new-record form resets and scrolls to the top.
 *Update (Sunday, November 22, 2026, ADR-085):* a reversible action's toast carries an 8-second Undo; an archived student or staff record can be restored.
+
+*Update (Wednesday, November 25, 2026, ADR-089):* Undo also covers safe edits, newly created records, calendar deletion, stock changes (by compensating entries) and an entered-in-error visit; a stale Undo is refused with an error, and the Undo is a green text button.
+
+*Update (Thursday, November 26, 2026, ADR-090):* clicking a field label does not activate the control, checkboxes and toggles included; the label stays the accessible name, and upload zones have a Browse files button.
+
+*Update (Thursday, November 26, 2026, ADR-096):* result toasts have light semantic backgrounds with matching borders (green for success, red for errors, amber for warnings, blue for information) instead of a white card.
+
+*Update (Monday, November 30, 2026, ADR-100):* screens show a person's name as "First M. Last" (the middle name's first letter); printouts, the Student and Staff Profile headings and forms keep the full name.
 
 **Loading state, specifically — skeleton screens, on every page, not spinners and not a blank screen.** Every screen that fetches data on load shows a skeleton (gray placeholder shapes matching the final layout) while that data is in flight. This is a stated rule, not a preference: it makes a load *feel* faster on the 4GB RAM target hardware (the eye has structure to anticipate rather than nothing), and reassures non-technical staff who could otherwise read a blank screen or lone spinner as "did it freeze?" Apply to every list, table, card grid, and detail view — a form pre-filled from a search result skeletons the fields being populated, not just appears blank. A save/submit button's own in-progress spinner is a separate, narrower state and doesn't need a full-page skeleton.
 

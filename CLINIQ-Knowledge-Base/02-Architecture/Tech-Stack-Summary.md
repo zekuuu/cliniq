@@ -8,7 +8,7 @@ The user-facing part uses React and TypeScript to build the screens, with Tailwi
 
 React Router gives each screen a clear web address, such as a student or visit page, instead of relying on temporary screen switches. One central route list controls which role can open each screen, and screens load when needed rather than all at once.
 
-For information on a screen, the app uses the existing useAsyncData helper and feature-level API files. In plain terms, this gives every screen the same way to wait for information, show a problem, retry, and later switch from sample data to the real clinic service without adding a larger data-management tool before it is needed.
+For information on a screen, the app uses the existing useAsyncData helper and feature-level API files. In plain terms, this gives every screen the same way to wait for information, show a problem, retry, and switch between sample data and the real clinic service (ADR-080) without adding a larger data-management tool before it is needed.
 
 ## Where records and rules live
 

@@ -9,7 +9,7 @@
 | Tailwind | `npm install tailwindcss` + config | Styling | Done |
 | Sanctum | see "Scaffold" below | SPA authentication | Done |
 | Charts | `npm install chart.js react-chartjs-2` | Dashboard charts | Done |
-| MariaDB | Configure Laravel `.env` against XAMPP's MariaDB (`DB_CONNECTION=mariadb`) | Database connection | Not run |
+| MariaDB | Configure Laravel `.env` against XAMPP's MariaDB (`DB_CONNECTION=mariadb`) | Database connection | Done |
 | Git | `git init` at the repo root | Version control from day one | Done |
 
 Standardize all dev machines on **XAMPP**, not Laravel Herd: it matches the client's production environment. Node.js must be 22.22.2 or a later 22.x, 24.15 or a later 24.x, or 26 or later (`setup-step.md`).
@@ -23,7 +23,7 @@ Standardize all dev machines on **XAMPP**, not Laravel Herd: it matches the clie
 | Apache | 2.4.65 | `mod_rewrite` loaded, `httpd-vhosts.conf` included, listens on port 80 |
 | MariaDB | 10.11.16 | Port 3306 |
 | Composer | 2.9.8 | Run it with XAMPP's PHP, see below |
-| Laravel | framework 13.39.0, skeleton 13.11.0 | Needs PHP 8.3 or newer. Has the `mariadb` driver |
+| Laravel | framework 13.42.0 (13.39.0 at the scaffold), skeleton 13.11.0 | Needs PHP 8.3 or newer. Has the `mariadb` driver |
 | Laravel Sanctum | 4.3.3 | |
 | Pest | 5.3.4, with `pest-plugin-laravel` 5.0.1 | Needs PHP 8.4 or newer |
 | Laravel Pint | 1.32.1 | |
@@ -163,7 +163,7 @@ Rewritten Sunday, November 08, 2026 — 18:35 PHT for ADR-079, which reinforces 
 - one Staff account per person, including whoever covers for the nurse; no shared account;
 - backups kept away from the room (below).
 
-**Backups.** A backup stored only on the clinic PC's own disk is not enough: a theft, a fire or a failed disk takes the data and the backup together. At least one enabled backup location (ADR-052) must be a drive that is taken out of the room after the backup. The backup at sign-out (ADR-037) runs as its own `php.exe artisan cliniq:backup` process, so signing out does not wait for it. It uses `C:\xampp\php\php.exe` (set `CLINIQ_PHP_PATH` if PHP is elsewhere) and runs inside the sign-out request if that file is missing (Monday, November 30, 2026 — 04:43 PHT).
+**Backups.** A backup stored only on the clinic PC's own disk is not enough: a theft, a fire or a failed disk takes the data and the backup together. At least one enabled backup location (ADR-052) must be a drive that is taken out of the room after the backup. The backup at sign-out (ADR-037; on by default, a setting since ADR-099) runs as its own `php.exe artisan cliniq:backup` process, so signing out does not wait for it. It uses `C:\xampp\php\php.exe` (set `CLINIQ_PHP_PATH` if PHP is elsewhere) and runs inside the sign-out request if that file is missing (Monday, November 30, 2026 — 04:43 PHT).
 
 **If the school later joins the PC to the main school network.** That needs a new decision. What would change: a hostname for the PC; a Windows Firewall rule that allows only approved addresses; HTTPS with a local certificate; and the environment values above (`APP_URL`, the CORS origin, the Sanctum stateful domain, `SESSION_SECURE_COOKIE=true`). Apache's `Listen` and `Require` lines change with them. No code changes.
 
@@ -220,7 +220,7 @@ innodb_buffer_pool_size=256M
 
 Then restart MySQL from the XAMPP Control Panel. 256 MB holds the whole database with room to grow on a 4 GB PC. Check it with `SELECT @@innodb_buffer_pool_size/1048576;`.
 
-**5. PHP memory.** Keep `memory_limit=512M` in `php.ini`. The screens never read a whole list any more, but the Audit Log printout of every year still does (about 29 MB of answer for 100,000 entries).
+**5. PHP memory.** Keep `memory_limit=512M` in `php.ini`. The screens never read a whole list any more, and the Audit Log printout is streamed from the server in bounded chunks (ADR-093), so it no longer holds the whole list (about 29 MB for 100,000 entries) at once.
 
 ## Checklist so sign-outs and load errors do not come back
 
@@ -255,7 +255,7 @@ For example, with the clinician's Windows account named `Clinic`: `schtasks /Cre
 
 It will carry the holiday sync (ADR-020) and the backup status (ADR-039, ADR-052). The Foundation adds no scheduled job, so the task is not needed until those phases. A computer that is off misses the minute; each job must therefore catch up on its next run rather than assume it ran.
 
-*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00; since Monday, November 30, 2026 — 05:25 PHT, ADR-098, `cliniq:backup --if-due` every minute, which backs up once after 16:00 (moved from 18:00, school closes at 5 PM) and catches up a missed 16:00 within a minute of the PC starting; each check is the heartbeat behind the "Automatic backups are not running" warning) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old).
+*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00; since Monday, November 30, 2026 — 05:25 PHT, ADR-098, `cliniq:backup --if-due` every minute, which backs up once after 16:00 (moved from 18:00, school closes at 5 PM; since ADR-099 the `backup_time` setting on the Settings page) and catches up a missed 16:00 within a minute of the PC starting; each check is the heartbeat behind the "Automatic backups are not running" warning) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old).
 
 ## Authenticator recovery: the encryption key and the Administrator's break-glass
 

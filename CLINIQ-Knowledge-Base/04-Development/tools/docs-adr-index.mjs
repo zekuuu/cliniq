@@ -15,7 +15,19 @@ import { manilaNow } from './docs-facts.mjs'
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '06-Decisions')
 const summary = readFileSync(join(DIR, 'Decisions-Summary.md'), 'utf8').replace(/\r/g, '')
 
-const firstSentence = (s) => (s.match(/^(.+?[.!?])(\s|$)/) || [, s])[1].trim()
+// The first sentence ends at . ! or ? followed by a space or the end, but never inside a quotation
+// ("CLINIQ was updated. Reload…", "First M. Last"), which would leave the quote open.
+const firstSentence = (s) => {
+  let open = false
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (c === '“') open = true
+    else if (c === '”') open = false
+    else if (c === '"') open = !open
+    else if (!open && '.!?'.includes(c) && (i + 1 === s.length || /\s/.test(s[i + 1]))) return s.slice(0, i + 1).trim()
+  }
+  return s.trim()
+}
 const effectFor = (n) => {
   const num = String(n)
   const m = summary.match(new RegExp(`^#{2,3} (?:ADR-)?0*${num}(?::|\\s)[^\\n]*\\n\\n([^\\n]+)`, 'm'))

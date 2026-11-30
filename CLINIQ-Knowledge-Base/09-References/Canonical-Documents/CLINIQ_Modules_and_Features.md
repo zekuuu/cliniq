@@ -106,6 +106,8 @@ Modules 1 to 5 are the baseline (from the Software Engineering I Technical Docum
 - Re-flag the record if the number is unreachable during an emergency
 - Log verification with class adviser/Registrar's Office
 
+*Update (Saturday, November 28, 2026, ADR-047 and ADR-051 as built):* the import lists the students missing from the new list, and only the ones the clinician checks are archived (none are checked at first); an archived student who is on the new list stays archived, with the grade and section updated.
+
 ### 2a. Staff Patients (ADR-043) — *Access: Staff (School Clinician) only*
 Teachers, non-teaching staff and utility workers can be clinic patients. Built Monday, October 26, 2026.
 - **Staff List** (`/staff`): name, Staff No., type, department or role and **Record status** (Complete / Incomplete, ADR-067); search by name or Staff No., filter by type and record status, "Show archived". A masterlist, so names are shown.
@@ -212,6 +214,8 @@ Teachers, non-teaching staff and utility workers can be clinic patients. Built M
 
 **Follow-Up Handling** — same feature as Clinic Visit Monitoring's Follow-Up Handling (Module 3); an incident can originate a follow-up the same way a routine visit can (prompted inline at the end of Log Emergency)
 
+*Update (Thursday, November 26, 2026, ADR-094):* Stage 1 saves the patient, the complaint, the actual time of the event (editable) and optional notes; typed readings move to Stage 2, each with its own time. The entry time is kept unchanged, and lists and reports go by the event time.
+
 ### 5. Reports Generation — *Access: Staff (generates) + Admin/Principal (views, read-only)*
 
 **Monthly Reports**
@@ -313,6 +317,10 @@ Broadened from complaint trends alone into an overall operational snapshot, per 
 - **No print** (ADR-074, which supersedes ADR-045): the Dashboard prints nothing; the four monthly reports in Reports are the printouts
 - The Admin's totals leave staff-patient incidents out (ADR-053)
 
+*Update (Thursday, November 26, 2026, ADR-091):* Settings also has the upcoming follow-up window (1 to 30 days, default 7) and the supply expiry warning (1 to 180 days, default 30); Staff edit them, the Admin reads them, and each change is audited and offers Undo.
+
+*Update (Thursday, November 26, 2026, ADR-092):* the default development seed (`migrate:fresh --seed`) loads a small fictional Simulation on a disposable test or scratch database; it skips an already populated one and refuses production or any non-test database.
+
 ### 10. Backup Verification Assistant — *Access: Staff and Admin/Principal (ADR-037; the same abilities for both)*
 - View backup status (last backup date, file size, status)
 - Trigger a manual backup-status check
@@ -326,6 +334,8 @@ Broadened from complaint trends alone into an overall operational snapshot, per 
 - The system **creates the folders itself**: `<location>\.cliniq\` with a marker file `cliniq.json`, `backups\YYYY\MM\cliniq-YYYY-MM-DD_at_HH-mm.zip` and `logs\backup-YYYY-MM.log`. Each zip holds the database dump, uploaded files and a manifest with a checksum; the oldest backups beyond the latest 60 per location are removed (a setting)
 - **Decided (ADR-039, 052):** backups stay local on the clinic computer's internal drive and an external drive. There is no cloud copy (off-site health data needs the parents' consent and a provider agreement, and the school has no IT staff), and a second copy held by the Principal was suggested and withdrawn. Whether an extra layer is ever needed remains an open question
 
+*Update (Monday, November 30, 2026, ADR-098, ADR-099):* the daily backup runs at a time either role sets on Settings (16:00 by default) and runs within a minute of start-up when that time was missed; the backup at sign-out can be turned off; each location keeps a GFS rotation (every backup of 2 days, then 30 daily, 12 weekly, 12 monthly) instead of the latest 60; the Backup page and the Staff Dashboard show the next backup and warn when backups are not running or a drive has missed them.
+
 ---
 
 ### 11. Audit Log Viewer — *Access: Staff (view); Admin/Principal (view)*
@@ -338,6 +348,8 @@ A dedicated screen to review the Audit Trail (below), not just write to it — a
 - The audit log is kept **10 years** (ADR-037, 051; not yet confirmed by the school or its privacy officer)
 - Operational lists (Visit Log, Incident Log, Audit Log) offer 10, 20, 50 or 100 rows per page; the choice lasts for the browser session (Sir Rey, Sunday, October 25, 2026)
 - **No role can edit or delete an entry.** The log is read-only by design; that's what makes it a log.
+
+*Update (Thursday, November 26, 2026, ADR-093):* on the real API, the Staff Audit Log Print button opens a streamed A4 document with every matching entry (full LRNs only there); Ctrl+P on the screen prints only the page shown.
 
 ---
 

@@ -71,6 +71,8 @@ Clean, organized, compact, uncluttered — avoid both crowding and excessive whi
 ### Forms
 Real labels, not placeholder-only. Group related fields, mark a field as required only when saving is blocked without it (a field that can be saved empty shows no mark, ADR-051), explain confusing fields, give understandable (not technical) validation errors, preserve entered data on validation failure, and move focus to the first invalid field after a failed submit. Cancel asks "Discard unsaved changes?" only when something unsaved has been typed or chosen, with "Keep Editing" as the safe, focused choice (ADR-021). A user should always be able to answer: *What do I enter? → Why? → What happens next?*
 
+*Update (Thursday, November 26, 2026, ADR-090):* clicking a field label does not activate the control, checkboxes and toggles included; the label stays the accessible name, and upload zones have a Browse files button.
+
 ### Navigation
 Predictable, simple, familiar terminology over jargon. Current location always obvious. Organize around what the user is trying to do, not the app's internal module structure. **Back:** every screen you can get stuck on (detail pages, forms, steps, error and not-found pages) has one Back button at the top left; it returns to where the user came from, with a role-aware fallback when the page was opened directly, says plain "Back" unless the target is always one named screen ("Back to Sign In"), and on a form works exactly like Cancel; main sidebar pages have none, except a list opened by a Dashboard link (ADR-024). **Narrow windows:** the sidebar becomes an "Open navigation" button listing the same pages for that role (ADR-022). *Update (Sunday, November 22, 2026, ADR-086, ADR-087):* the app shell's header includes a Staff search field ("/" focuses it); an LRN search also matches the last four digits shown.
 
@@ -82,11 +84,19 @@ Every screen needs defined looks for: loading, saving, success, error, warning, 
 
 **Loading = skeleton screens, every page, not spinners, not blank.** Gray placeholder shapes matching the final layout, shown while data is in flight. Makes a load feel faster on the 4GB RAM target hardware, and reassures non-technical staff who'd otherwise read a blank screen as "did it freeze?" Applies to every list, table, card grid, and detail view — including a form pre-filling from a search result, which skeletons the fields being populated rather than sitting blank. A button's own save-in-progress spinner is separate and narrower — it doesn't need a full-page skeleton.
 
+*Update (Wednesday, November 25, 2026, ADR-089):* Undo also covers safe edits, newly created records, calendar deletion, stock changes (by compensating entries) and an entered-in-error visit; a stale Undo is refused with an error, and the Undo is a green text button.
+
+*Update (Thursday, November 26, 2026, ADR-096):* result toasts have light semantic backgrounds with matching borders (green for success, red for errors, amber for warnings, blue for information) instead of a white card.
+
 ### Modals & Confirmation
 Only for real value — don't interrupt for harmless, reversible actions. For destructive/irreversible actions: explain what will happen, visually distinguish the destructive option, make cancellation obvious, never let destructive and safe actions look visually identical.
 
 ### Labels, dates and printing
 Button labels are Title Case ("Save Changes", "Look Up Student"); page titles use the nurse's words ("Visit Log", "Visit Details", "Incident Log"). One date format everywhere: `Sep 27, 2026 · 9:05 AM` (short month, 12-hour clock, Philippine time); never a raw ISO string and never an internal record id. **Every printout is a purpose-built A4 document** — school letterhead, a line saying what it covers, content in reading order, no app chrome — with the page number ("Page X of Y") as its only footer; printing never fetches new data; a draft excuse letter can't be printed; the Admin/Principal never prints (ADR-026, 038, 046).
+
+*Update (Thursday, November 26, 2026, ADR-093):* on the real API, the Staff Audit Log Print button opens a streamed A4 document with every matching entry (full LRNs only there); Ctrl+P on the screen prints only the page shown.
+
+*Update (Monday, November 30, 2026, ADR-100):* screens show a person's name as "First M. Last" (the middle name's first letter); printouts, the Student and Staff Profile headings and forms keep the full name.
 
 ### Motion
 Subtle, only where it aids usability — state changes, feedback, loading. No bouncing, no decorative motion. Smooth and responsive, not flashy (this also matters for the 4GB RAM target machine — heavy animation is a performance cost here, not just a taste question).
@@ -192,6 +202,8 @@ The QR Scan/Lookup Hub reference screen was removed with the QR feature (ADR-027
 **Components this exercises:** urgency-styled primary button, stage/status badge (three states: Needs completion → In progress → Complete), multi-attempt log list, timestamped entries, hospital-referral field group.
 
 **States:** Stage 1 saved/incomplete, Stage 2 in progress, fully complete — these three states should be visually distinguishable at a glance in list views (Reference 1's alert list and any incident log list use this same badge).
+
+*Update (Thursday, November 26, 2026, ADR-094):* Stage 1 saves the patient, the complaint, the actual time of the event (editable) and optional notes; typed readings move to Stage 2, each with its own time. The entry time is kept unchanged, and lists and reports go by the event time.
 
 ---
 

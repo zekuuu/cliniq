@@ -63,6 +63,7 @@ Updated Tuesday, November 10, 2026 — 17:27 PHT for ADR-066 to ADR-079: the acc
 | Import the yearly student list and the staff list (ADR-047, ADR-069) | Student Records / Staff Patients |
 | End and start a school year; read the Archive by school year (ADR-072, ADR-075) | Student Records |
 | Edit the idle sign-out minutes for both roles (ADR-078) | User Management |
+| Set the daily backup time and the backup at sign-out (ADR-099; the Admin too) | Backup Verification Assistant |
 | Set up an authenticator app and recover a forgotten password with it (ADR-073) | User Management |
 | Edit own name and picture, change own password (ADR-066) | User Management |
 | Build and print Sports Reports (ADR-034) | Reports Generation |

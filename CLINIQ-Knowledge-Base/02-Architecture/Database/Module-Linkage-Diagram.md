@@ -80,7 +80,7 @@ If your viewer does not draw Mermaid, the same picture is exported as an image: 
 
 | From | To | What passes | Where it is written |
 |---|---|---|---|
-| Registrar's list | Student Records | The yearly import adds new students, updates continuing ones and archives those missing from the new list. Built (the screen on sample data or on the API, ADR-080; the backend import with preview); using it with the registrar's real list waits for the school's data privacy agreement | ADR-047, ADR-051 |
+| Registrar's list | Student Records | The yearly import adds new students, updates continuing ones and lists those missing from the new list; only the ones the clinician checks are archived. Built (the screen on sample data or on the API, ADR-080; the backend import with preview); using it with the registrar's real list waits for the school's data privacy agreement | ADR-047, ADR-051 |
 | Student Records | Clinic Visit, Emergency Response | The patient is picked by LRN or name (a staff patient by name or Staff No.); allergies and conditions show beside the form and the medicine picker | Modules 2, 3, 4; ADR-018, ADR-043 |
 | First-aid checklist | Clinic Visit | Suggested steps for the complaint chosen | Module 7 |
 | Clinic Visit | Emergency Response | "Escalate to incident"; an escalated visit counts once, as the incident | ADR-036 |
@@ -90,14 +90,14 @@ If your viewer does not draw Mermaid, the same picture is exported as an image: 
 | Clinic Visit, Emergency Response | Inventory | Medicines given lower the stock, earliest-expiry batch first; editing the lines returns the stock | Module 8, ADR-018, ADR-030 |
 | Inventory | Clinic Visit, Emergency Response | An "avoid if allergic to" warning at the medicine picker; it never blocks | ADR-049 |
 | Clinic Visit, Emergency Response, Excuse letter | Student Records | Visit and incident history and approved letters show on the profile | Module 2 |
-| Visits, incidents, follow-ups, Inventory, Student Records, Backup | Dashboard | Counts, complaints, frequent visitors, a clinician-only possible-cluster alert, due and overdue follow-ups, low and expiring stock, incomplete records, a stale-backup chip | Module 9, ADR-037, ADR-050, ADR-051 |
+| Visits, incidents, follow-ups, Inventory, Student Records, Backup | Dashboard | Counts, complaints, frequent visitors, a clinician-only possible-cluster alert, due and overdue follow-ups, low and expiring stock, incomplete records, a stale-backup chip, the next backup and the scheduler and missed-drive warnings (ADR-098) | Module 9, ADR-037, ADR-050, ADR-051 |
 | Visits, incidents | Activity calendar | Counts per day; school events and national holidays are added on the calendar | Module 9, ADR-019, ADR-020, ADR-050 |
 | Visits, incidents | Reports | Monthly report with a weekly breakdown, Complaint summary, Incident register | Module 5, ADR-050 |
 | Inventory | Reports | The monthly inventory sheet: New Purchase, Total Available, Ending Inventory | ADR-050 |
 | Student Records, visits, incidents | Sports Report | The students the clinician picks and their visits and incidents in the chosen window; the Admin cannot open it | ADR-034 |
 | User Management | every module | Accounts and roles decide who may see and do what; each role is signed out after its own idle minutes (Staff 60, Admin / Principal 30, both settings) | ADR-033, ADR-038, ADR-048, ADR-078 |
 | every module | Audit Log | Every save, approval, print and opened profile or incident report is recorded with who and when; Staff and the Admin read it | Audit Trail section, ADR-016 |
-| Backup | the whole database | Copies it to each backup location chosen in the system; local only, no cloud. In mock mode the frontend records a sample run; in API mode it runs the local backend backup flow | ADR-039, ADR-052, ADR-080 |
+| Backup | the whole database | Copies it to each backup location chosen in the system, daily at the `backup_time` setting (16:00 by default, caught up when the PC was off), at sign-out unless turned off, or on Back up now; a GFS rotation per location; local only, no cloud. In mock mode the frontend records a sample run; in API mode it runs the local backend backup flow | ADR-039, ADR-052, ADR-080, ADR-098, ADR-099 |
 
 ## What is not connected, on purpose
 

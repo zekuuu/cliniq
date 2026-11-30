@@ -51,7 +51,7 @@ No role can view information for a student they have not specifically looked up 
 - Repeated failed login attempts lock the account for 5 minutes.
 - Every access and change to a record is logged, with who performed it and when.
 - The system runs only on the clinic's computer; other computers and the internet cannot reach it (ADR-079).
-- Daily backups are kept and periodically verified.
+- A backup is made every day, and after each sign-out unless that is turned off, and kept on a rotation: every backup of the last 2 days, then one a day for 30 days, one a week for 12 weeks and one a month for 12 months. Backups are periodically verified.
 
 ## 7. Minors' information
 
