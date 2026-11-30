@@ -12,7 +12,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><th>ID</th><th>The system shall…</th></tr>
 <tr><td>FR-01</td><td>
 
-<b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), }}$**maintains calendar events and accounts, has full Backup Verification, and never prints. PE/Sports Instructors have no account.
+<b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), }}$**maintains calendar events and accounts, ~~$\textcolor{red}{\text{has full Backup Verification,}}$~~**$\textcolor{green}{\text{runs and verifies backups (Staff manage the backup locations),}}$** and never prints. PE/Sports Instructors have no account.
 
 </td></tr>
 <tr><td>FR-02</td><td>

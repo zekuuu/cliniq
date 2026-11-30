@@ -164,7 +164,11 @@ When a backup fails for a location, the system shall record the failure for that
 
 </td></tr>
 <tr><td><b>FR-060</b></td><td>The School Clinician and the Admin shall be able to view backup status and history, run a backup, verify the latest backup, and mark a backup as verified.</td></tr>
-<tr><td><b>FR-061</b></td><td>The School Clinician and the Admin shall be able to add backup locations and enable or disable them. The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.</td></tr>
+<tr><td><b>FR-061</b></td><td>
+
+The School Clinician ~~$\textcolor{red}{\text{and the Admin }}$~~shall be able to add backup locations and enable or disable them. **$\textcolor{green}{\text{The Admin shall see the locations read-only.}}$** The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.
+
+</td></tr>
 <tr><td><b>FR-062</b></td><td>The system shall show a guided recovery checklist.</td></tr>
 <tr><td><b>FR-063</b></td><td>The system shall record the events listed in DR-073 and DR-074, with a record open logged once per record per sign-in session.</td></tr>
 <tr><td><b>FR-064</b></td><td>
@@ -260,13 +264,13 @@ The system shall align with Republic Act No. 10173 (Data Privacy Act of 2012). A
 <tr><td><b>BR-001</b></td><td>Only the Admin creates, edits, disables, and enables user accounts, assigns roles, and resets temporary passwords. The last active Admin cannot be disabled or demoted.</td></tr>
 <tr><td><b>BR-002</b></td><td>
 
-Only the School Clinician performs clinical work, manages staff patient records, creates Sports Reports, manages inventory, approves and prints clinic documents, changes the idle sign-out ~~$\textcolor{red}{\text{minutes}}$~~**$\textcolor{green}{\text{minutes and the two warning periods}}$**, and prints the filtered Audit Log.
+Only the School Clinician performs clinical work, manages staff patient records, creates Sports Reports, manages inventory, **$\textcolor{green}{\text{manages backup locations,}}$** approves and prints clinic documents, changes the idle sign-out ~~$\textcolor{red}{\text{minutes}}$~~**$\textcolor{green}{\text{minutes and the two warning periods}}$**, and prints the filtered Audit Log.
 
 </td></tr>
 <tr><td><b>BR-003</b></td><td>The Admin reads student records and student incidents, the four monthly report views, the Archive (without the Staff tab), and the Audit Log, and cannot print clinic documents.</td></tr>
 <tr><td><b>BR-004</b></td><td>
 
-Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, **$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
+Both roles can add, edit, and delete school events, run and verify backups, ~~$\textcolor{red}{\text{manage backup locations, }}$~~**$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
 
 </td></tr>
 <tr><td><b>BR-005</b></td><td>Each person who uses CLINIQ has their own account; accounts are not shared.</td></tr>

@@ -1,6 +1,34 @@
 # What changed
 
-Last updated: Monday, November 30, 2026 — 19:06 PHT · `main` 182bb23d
+Last updated: Monday, November 30, 2026 — 21:02 PHT · `main` 8439fbcc
+
+## Monday, November 30, 2026 — 21:02 PHT · main 8439fbcc
+
+A delta check at 20:41 PHT found no change (no code change since 19:06; see [Project-Docs-Audit-2026-11-30/NOTES.md](../08-Logs/Project-Docs-Audit-2026-11-30/NOTES.md)). Then Zean settled an open item: backup locations are managed by Staff only.
+
+### Project Plan
+
+**10 · 5.1 FR-01 Accounts and roles** (p. 25). Because: ADR-052 item 1 and its dated note of Monday, November 30, 2026 (Zean: backup locations are Staff only); Role-Permission-Matrix (Admin: status, back up now); `BackupLocationsPanel.tsx` (`canManage` is Staff only).
+
+> The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), }}$**maintains calendar events and accounts, ~~$\textcolor{red}{\text{has full Backup Verification,}}$~~**$\textcolor{green}{\text{runs and verifies backups (Staff manage the backup locations),}}$** and never prints.
+
+### SRS
+
+**10 · DR-083 backup locations** (p. 69). Because: ADR-052 item 1 and its dated note of Monday, November 30, 2026 (Zean: backup locations are Staff only); Role-Permission-Matrix (Admin: status, back up now); `BackupLocationsPanel.tsx` (`canManage` is Staff only).
+
+> ~~$\textcolor{red}{\text{Either role}}$~~**$\textcolor{green}{\text{The School Clinician}}$** shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable ~~$\textcolor{red}{\text{them.}}$~~**$\textcolor{green}{\text{them; the Admin shall see the locations read-only.}}$** An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.
+
+**11 · FR-061 backup locations** (p. 76). Because: ADR-052 item 1 and its dated note of Monday, November 30, 2026 (Zean: backup locations are Staff only); Role-Permission-Matrix (Admin: status, back up now); `BackupLocationsPanel.tsx` (`canManage` is Staff only).
+
+> The School Clinician ~~$\textcolor{red}{\text{and the Admin }}$~~shall be able to add backup locations and enable or disable them. **$\textcolor{green}{\text{The Admin shall see the locations read-only.}}$** The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.
+
+**11 · BR-002 School Clinician only** (p. 79). Because: ADR-052 item 1 and its dated note of Monday, November 30, 2026 (Zean: backup locations are Staff only); Role-Permission-Matrix (Admin: status, back up now); `BackupLocationsPanel.tsx` (`canManage` is Staff only).
+
+> Only the School Clinician performs clinical work, manages staff patient records, creates Sports Reports, manages inventory, **$\textcolor{green}{\text{manages backup locations,}}$** approves and prints clinic documents, changes the idle sign-out ~~$\textcolor{red}{\text{minutes}}$~~**$\textcolor{green}{\text{minutes and the two warning periods}}$**, and prints the filtered Audit Log.
+
+**11 · BR-004 both roles** (p. 79). Because: ADR-052 item 1 and its dated note of Monday, November 30, 2026 (Zean: backup locations are Staff only); Role-Permission-Matrix (Admin: status, back up now); `BackupLocationsPanel.tsx` (`canManage` is Staff only).
+
+> Both roles can add, edit, and delete school events, run and verify backups, ~~$\textcolor{red}{\text{manage backup locations, }}$~~**$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
 
 ## Monday, November 30, 2026 — 19:06 PHT · main 182bb23d
 

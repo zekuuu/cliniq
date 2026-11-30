@@ -328,7 +328,11 @@ The system shall run an automated backup once ~~$\textcolor{red}{\text{daily, an
 
 </td></tr>
 <tr><td><b>DR-082</b></td><td>If the scheduled backup does not run, a user shall be able to start a backup manually.</td></tr>
-<tr><td><b>DR-083</b></td><td>Backup locations shall be drives chosen in the application: the clinic workstation’s drive and a second or USB drive that is kept away from the clinic room. A backup only on the clinic workstation’s own disk shall not be sufficient. Either role shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable them. An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.</td></tr>
+<tr><td><b>DR-083</b></td><td>
+
+Backup locations shall be drives chosen in the application: the clinic workstation’s drive and a second or USB drive that is kept away from the clinic room. A backup only on the clinic workstation’s own disk shall not be sufficient. ~~$\textcolor{red}{\text{Either role}}$~~**$\textcolor{green}{\text{The School Clinician}}$** shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable ~~$\textcolor{red}{\text{them.}}$~~**$\textcolor{green}{\text{them; the Admin shall see the locations read-only.}}$** An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.
+
+</td></tr>
 <tr><td><b>DR-084</b></td><td>
 
 The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, ~~$\textcolor{red}{\text{and of a successful backup older than 48 hours.}}$~~**$\textcolor{green}{\text{of a successful backup older than 48 hours, of automatic backups not running, and of an enabled location with no successful backup within 48 hours; it shall show the next automatic backup.}}$** It shall let either role run and verify a backup and mark a backup as verified.
