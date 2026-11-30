@@ -20,7 +20,8 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: the router's role list 
 | Audit Log | Read | Read |
 | Accounts | Own profile only | Manage all |
 | Backup | Status, back up now, locations | Status, back up now |
-| Settings (idle minutes) | Edit | Read |
+| Settings (idle minutes, warning periods) | Edit | Read |
+| Settings (backup time, sign-out backup; ADR-099) | Edit | Edit |
 | Authenticator, own profile, password | Own | Own |
 | Print anything | Yes | Never |
 
@@ -44,7 +45,7 @@ flowchart LR
     A -->|view| M
     A -->|manage| U
     A -->|run| B
-    A -->|read| T
+    A -->|read; backup settings edit| T
     classDef staff fill:#E8F5E9,stroke:#1B5E20,color:#1B5E20
     classDef admin fill:#E3F2FD,stroke:#0D47A1,color:#0D47A1
 ```

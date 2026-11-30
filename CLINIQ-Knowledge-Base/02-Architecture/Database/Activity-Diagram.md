@@ -171,15 +171,15 @@ flowchart TD
 
 ## 9. Backup Run
 
-Added Tuesday, November 10, 2026 — 17:27 PHT (ADR-037, ADR-039, ADR-052, ADR-079). Exports: `Diagrams/Activity-9-Backup.svg` and `.png`.
+Added Tuesday, November 10, 2026 — 17:27 PHT (ADR-037, ADR-039, ADR-052, ADR-079). Updated Monday, November 30, 2026 — 18:26 PHT: the daily run is at the `backup_time` setting (16:00 by default) or caught up after start-up (ADR-098, ADR-099), a sign-out also starts one, and each location keeps a GFS rotation instead of the latest 60 (ADR-099). Exports: `Diagrams/Activity-9-Backup.svg` and `.png`.
 
 ```mermaid
 flowchart TD
-    A([Daily schedule or Back up now]) --> B[For each enabled location]
+    A([Daily time or catch-up, sign-out, or Back up now]) --> B[For each enabled location]
     B --> C{Location found and writable?}
     C -- No --> D[Record failure for that location]
     C -- Yes --> E[Write zip to .cliniq/backups/YYYY/MM]
-    E --> F[Keep the latest 60; log the result]
+    E --> F[Keep the GFS rotation; log the result]
     D --> G
     F --> G{All locations done?}
     G -- No --> B

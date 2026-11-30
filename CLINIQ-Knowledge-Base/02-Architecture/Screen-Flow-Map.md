@@ -47,7 +47,7 @@ flowchart LR
     U --> UE["Edit User"]
     D --> BK["Backup"]
     D --> AR["Archive (read)"]
-    D --> SET["Settings (read)"]
+    D --> SET["Settings (read; backup settings edit)"]
 ```
 
 Both roles reach Change Password, Privacy Policy, Edit profile, the authenticator app, Keyboard shortcuts and Report an issue from the account menu in the header.
