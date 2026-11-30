@@ -1,6 +1,6 @@
 # Start Here for the SRS and Project Plan
 
-Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 (the out-of-date build page, the backup catch-up, settings and GFS retention, the middle initial) and the Facts sheet.
+Last checked on branch `fix/defense-readiness` (from `main` `8f5cfe12`, uncommitted) on Tuesday, December 01, 2026 — 00:38 PHT for ADR-101 (defense readiness). Before that, checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 (the out-of-date build page, the backup catch-up, settings and GFS retention, the middle initial) and the Facts sheet.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
 
@@ -281,7 +281,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 | [`03-Design`](../03-Design/) | Design system, screen inventory, [screenshots](../03-Design/assets/screens/) |
 | [`04-Development`](../04-Development/) | Phases, API contract, set-up, the build manuals |
 | [`05-Testing`](../05-Testing/) | Test strategy and where the tests are |
-| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-100 (100 records) and their indexes |
+| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-101 (101 records) and their indexes |
 | [`09-References`](../09-References/) | Canonical documents, Privacy Policy |
 | `frontend/`, `backend/` | The code: the frontend and the backend, both on `main` (see [Where things live](#where-things-live)) |
 

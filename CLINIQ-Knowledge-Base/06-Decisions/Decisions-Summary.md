@@ -391,3 +391,7 @@ Both roles set the daily backup time (any time; a time when the PC is off become
 ### ADR-100: Screens show the middle initial; printouts, profile headings and forms the full name
 
 Lists, pickers, the Archive, visit and incident screens, dialogs and button names show "First M. Last" (the first letter of the middle name, "Dela Cruz" as "D."). Printouts and document pages, the profile heading and "Full name" field, forms and search keep the full name. The API returns `displayName` beside `fullName`. Monday, November 30, 2026 — 10:06 PHT. [ADR-100](ADR-100-Middle-Initial-On-Screens.md)
+
+### ADR-101: Defense readiness: backup locations Staff only in the API, keep-alive retry and warning, ADR-020's holiday warnings, the API phone rule
+
+The Admin gets 403 on adding, enabling and browsing backup locations and still reads the list, runs and verifies. A failed keep-alive no longer blocks the next one; it is retried once after 5 seconds, then the "Still there?" warning opens. The calendar warns when the holiday list is older than `holiday_stale_days` (45) and, in December, when next year has none. The student and staff saves refuse a non-Philippine contact number with the form's message. The backup zip holds only the dump and manifest (ADR-052 note); Hashids stays cancelled. Tuesday, December 01, 2026 — 00:38 PHT. [ADR-101](ADR-101-Defense-Readiness-Decisions.md)

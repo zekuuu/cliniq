@@ -1,6 +1,6 @@
 # CLINIQ
 
-Last checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for the out-of-date build recovery (ADR-097), the backup catch-up, settings and GFS retention (ADR-098, ADR-099), the middle initial on screens (ADR-100) and the Facts sheet.
+Last checked on branch `fix/defense-readiness` (from `main` `8f5cfe12`, uncommitted) on Tuesday, December 01, 2026 — 00:38 PHT for ADR-101 (defense readiness: backup locations Staff only in the API, keep-alive retry and warning, the holiday warnings, the API phone rule). Before that, checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for the out-of-date build recovery (ADR-097), the backup catch-up, settings and GFS retention (ADR-098, ADR-099), the middle initial on screens (ADR-100) and the Facts sheet.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the start-up retry and 429 wait, the load-error lines, `cliniq_dev`, `npm run prod`, the code-split build and the Facts sheet.
 
@@ -98,7 +98,7 @@ Checked against the router (`frontend/src/routes/AppRoutes.tsx`) on Sunday, Nove
 | Archive | Archived students, staff, reports and audit entries by school year; End and Start school year (ADR-072, ADR-075) | Both (Staff act, Admin reads) |
 | Audit Log | Read-only, filterable | Both (ADR-016, ADR-037) |
 | Accounts | User List, Add / Edit User | Admin (ADR-033) |
-| Backup | Backup status with the next automatic backup and the "not running" and missed-drive warnings (ADR-098), guided recovery checklist, Back up now, backup locations (add and disable) | Both (ADR-037). On sample data the screen shows sample records; on the API (ADR-080) it shows and runs the backend's real backups. |
+| Backup | Backup status with the next automatic backup and the "not running" and missed-drive warnings (ADR-098), guided recovery checklist, Back up now, backup locations (Staff add and disable; the Admin reads the list, ADR-101) | Both (ADR-037). On sample data the screen shows sample records; on the API (ADR-080) it shows and runs the backend's real backups. |
 | Settings | Idle sign-out minutes per role, upcoming follow-up days, approaching inventory-expiry days; the daily backup time and the backup at sign-out | Both (Staff edit, Admin reads, ADR-078, ADR-091; both roles edit the two backup settings, ADR-099) |
 
 The Admin does not print (ADR-038). Every printout is a purpose-built A4 document (ADR-026). The Dashboard prints nothing (ADR-074).

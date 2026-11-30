@@ -19,7 +19,7 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: the router's role list 
 | Archive and school years | Read; end and start years | Read |
 | Audit Log | Read | Read |
 | Accounts | Own profile only | Manage all |
-| Backup | Status, back up now, locations | Status, back up now |
+| Backup | Status, back up now, verify, locations | Status, back up now, verify; locations read only (ADR-101) |
 | Settings (idle minutes, warning periods) | Edit | Read |
 | Settings (backup time, sign-out backup; ADR-099) | Edit | Edit |
 | Authenticator, own profile, password | Own | Own |

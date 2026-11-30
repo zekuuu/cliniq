@@ -247,7 +247,7 @@ The three recovery routes are unauthenticated. They sit behind the CSRF cookie o
 #### `POST /api/session/keepalive`
 - **New** (Sunday, November 08, 2026 — 18:35 PHT, ADR-078). Roles: S, A (any signed-in role). No body.
 - Response: 200 `{ "data": { "idleSecondsLeft": n } }`. The prompt asked for 204 and a returned value, which conflict: a 204 has no body. 200 with the remaining seconds is chosen, so the client shows the two-minute warning from the server's clock.
-- Counts as activity. The frontend sends it at most once a minute while the user is active, and on "Stay signed in". A call within 60 seconds of the last counted activity answers 200 with the current value and writes nothing to the session; the limit is at least 10 minutes, so the warning's button never falls inside that window. A general limit (`throttle:60,1`) answers 429 beyond that.
+- Counts as activity. The frontend sends it at most once a minute while the user is active, and on "Stay signed in". A failed one does not hold back the next; the frontend tries it again once after 5 seconds, and opens the "Still there?" warning if that fails too (Tuesday, December 01, 2026 — 00:38 PHT, ADR-101). A call within 60 seconds of the last counted activity answers 200 with the current value and writes nothing to the session; the limit is at least 10 minutes, so the warning's button never falls inside that window. A general limit (`throttle:60,1`) answers 429 beyond that.
 - Errors: 401 `session_idle`, 401 `session_expired`.
 - Audit: none.
 - Copies: none in the mock yet; the frontend timer (`main`, ADR-078). **Built on `backend` Monday, November 09, 2026 — 18:38 PHT:** `KeepAliveController` behind `auth:sanctum`, `session.fixed`, `session.idle` and `throttle:60,1`; tests in `MiddlewareTest`.
@@ -398,7 +398,7 @@ All read-only, no audit. Text-only lists, safe for both roles.
 - Roles: S.
 - Request: `StudentInput` (`firstName`, `lastName`, `middleName`, not `fullName`; ADR-064), `confirmDuplicate?`.
 - Response: 201 `{ status: "saved", student, action: "create" }`, `student.fullName` built on read, or **200** `{ status: "duplicate", matches }`, which is not an error: the mock returns it as a value and the form asks.
-- Errors: 422 "The LRN must be exactly 12 digits.", "Enter the student's first name.", "Enter the student's last name.", "The first name can be at most 50 characters." (middle 40, last 50), "Enter a real birthdate.", "The birthdate can't be in the future.", "Choose the grade level." (an unknown grade, added Saturday, November 14, 2026 — 19:09 PHT); 409 `duplicate_lrn` (never names the other student).
+- Errors: 422 "The LRN must be exactly 12 digits.", "Enter the student's first name.", "Enter the student's last name.", "The first name can be at most 50 characters." (middle 40, last 50), "Enter a real birthdate.", "The birthdate can't be in the future.", "Choose the grade level." (an unknown grade, added Saturday, November 14, 2026 — 19:09 PHT), and on `emergencyContacts.N.phone` "Enter a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567)." for a filled-in number that is not Philippine (the form's rule, `phone.ts`; Tuesday, December 01, 2026 — 00:38 PHT, ADR-101; also on `PUT`); 409 `duplicate_lrn` (never names the other student).
 - Audit: `create student`.
 - Copies: `saveStudent` (`api.ts:765`); tests: `Birthdate`, `LettersAndVisitsDecisions`, `RecordsDecisions`, `StudentFormPage` and 2 more. A name and grade match on an active record asks once.
 
@@ -462,7 +462,7 @@ The Staff role only (ADR-043 item 9). Every endpoint answers 403 to the Admin, e
 - Roles: S.
 - Request: `PersonnelInput`, with `firstName`, `lastName`, `middleName` (ADR-064) and `sex` (`female` or `male`, required, ADR-063).
 - Response: 201 `{ personnel, action: "create" }`.
-- Errors: 403 "Only the clinic staff can manage staff records."; 422 "Enter the staff member's first name.", "Enter the staff member's last name.", a name part over its limit, "Choose the sex.", "Choose the staff type.", department over 60.
+- Errors: 403 "Only the clinic staff can manage staff records."; 422 "Enter the staff member's first name.", "Enter the staff member's last name.", a name part over its limit, "Choose the sex.", "Choose the staff type.", department over 60, and the phone message of `POST /api/students` on `emergencyContacts.N.phone` (Tuesday, December 01, 2026 — 00:38 PHT, ADR-101; also on `PUT`).
 - Audit: `create staff`.
 - Review queue ([ADR-076](../06-Decisions/ADR-076-Staff-Record-Reviews-In-Their-Own-Table.md), Saturday, November 07, 2026 — 16:12 PHT): a save that leaves the record incomplete (no emergency contact, or no sex) opens a `staff_record_reviews` row if none is open; a save that completes a record with an open row resolves it with the signed-in user and the time. Never refused for missing fields (ADR-067). The `update staff` entry covers it: no separate audit entry, as in the mock.
 - Copies: `savePersonnel` (`api.ts:950`); tests: `personnel`, `staff-counts`. The Staff No. is assigned, never reused.
@@ -877,7 +877,7 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 - Copies: `getCalendarDays` (`api.ts:2561`); tests: `calendarEvents`, `countsAndSeed`, `staff-counts`.
 
 #### `GET /api/calendar/holidays`
-- Roles: S, A. Query: `from`, `to`. Response: `HolidayFeed`.
+- Roles: S, A. Query: `from`, `to`. Response: `HolidayFeed`, with `staleAfterDays` (the `holiday_stale_days` setting, 45; Tuesday, December 01, 2026 — 00:38 PHT, ADR-101): the calendar warns when `lastUpdated` is older, and in December when next year is missing from `years` (ADR-020 item 8).
 - Copies: `getHolidays` (`api.ts:2571`); tests: `holidays`.
 
 #### `GET /api/calendar/events`
@@ -905,7 +905,7 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 
 ## Backup Verification (Module 10)
 
-Both roles, the same abilities (ADR-037).
+Both roles see the status, run and verify backups and read the locations (ADR-037); only Staff add and enable locations and browse the folders (ADR-052, ADR-101, Tuesday, December 01, 2026 — 00:38 PHT).
 
 #### `GET /api/backups/status`
 - Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), whether no backup has run since the last one, and whether the scheduler checked within a day.
@@ -926,7 +926,7 @@ Both roles, the same abilities (ADR-037).
 - Copies: `recordBackupNow` (`api.ts:2448`); tests: `AccessAndBackup`, `StaffComplaintsBackupDecisions`, `auditCoverage`. The real job replaces the mock's fake result (ADR-052).
 
 #### `GET /api/backups/folders`
-- **Added Saturday, November 07, 2026 — 13:33 PHT (counter-check C-5).** Roles: S, A. Query: `path?`. Response: `{ drives, folders }`, the drives and the folders directly inside `path`, for choosing a location (ADR-052). The mock returns a fixed list; the backend reads the clinic computer's drives.
+- **Added Saturday, November 07, 2026 — 13:33 PHT (counter-check C-5).** Roles: S (the Admin gets 403 since Tuesday, December 01, 2026 — 00:38 PHT, ADR-101; only the Staff-only add dialog uses it). Query: `path?`. Response: `{ drives, folders }`, the drives and the folders directly inside `path`, for choosing a location (ADR-052). The mock returns a fixed list; the backend reads the clinic computer's drives.
 - Copies: `listBackupFolders`; tests: none.
 
 #### `GET /api/backups/locations`
@@ -934,7 +934,7 @@ Both roles, the same abilities (ADR-037).
 - Copies: `listBackupLocations` (`api.ts:2502`); tests: `StaffComplaintsBackupDecisions`.
 
 #### `POST /api/backups/locations`
-- Roles: S (ADR-052: the clinician manages the locations; the Admin reads the list only, confirmed by Zean Monday, November 30, 2026 — 21:02 PHT). The backend still accepts the Admin until its role guard is added (Backend-Issues-and-TODOs, FIX).
+- Roles: S (ADR-052: the clinician manages the locations; the Admin reads the list only, confirmed by Zean Monday, November 30, 2026 — 21:02 PHT). The Admin gets 403 "You don't have access to this." (Tuesday, December 01, 2026 — 00:38 PHT, ADR-101).
 - Request: `label`, `path`.
 - Response: 201 `BackupLocation`.
 - Errors: 422 "Enter a label for the location.", "Enter the folder or drive path."
@@ -944,7 +944,7 @@ Both roles, the same abilities (ADR-037).
 *`PUT /api/backups/locations/{id}` is removed (Saturday, November 07, 2026 — 13:24 PHT, Round 3): a location is never edited. To change one, add a new location and disable the old. A run's location names come from `backup_location_results` joined to the unchanged `backup_locations.label`, so history keeps them after a location is disabled (the frontend's `locationNames`).*
 
 #### `PUT /api/backups/locations/{id}/enabled`
-- Roles: S (as `POST /api/backups/locations`; the backend still accepts the Admin until its role guard is added). Request: `enabled`. Audit: `update backup-location`, "Enabled" or "Disabled"; nothing when unchanged.
+- Roles: S (as `POST /api/backups/locations`; the Admin gets 403, Tuesday, December 01, 2026 — 00:38 PHT, ADR-101). Request: `enabled`. Audit: `update backup-location`, "Enabled" or "Disabled"; nothing when unchanged.
 - Errors: 422 "Enable another backup location before disabling the last one." when it would leave no location enabled; nothing changes and nothing is logged. Note, Tuesday, November 03, 2026 — 20:16 PHT: frontend review round 2, R32 (Zean: "Block it"; "much better that they cannot both be disabled"; ADR-052 note).
 - Copies: `setBackupLocationEnabled` (`api.ts:2542`); tests: `StaffComplaintsBackupDecisions`. Never deleted.
 

@@ -1,3 +1,5 @@
+> **Note, Tuesday, December 01, 2026 — 00:59 PHT:** the nurse confirmed the optional clinic-arrival time, relayed by Zean: "Nurse said keep it", "yes it be able to edit". `arrived_at_clinic_at` stays, optional and editable in Stage 2 until the report is approved, as this ADR says. No removal migration. Session: [2026-12-01-defense-readiness](../08-Logs/Agent-Sessions/2026-12-01-defense-readiness.md)
+
 # ADR-094: Separate incident event, reading, arrival and entry times
 
 **Date:** Thursday, November 26, 2026 — 14:18 PHT

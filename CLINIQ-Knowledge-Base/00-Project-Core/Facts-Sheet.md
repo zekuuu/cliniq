@@ -1,7 +1,7 @@
 # Facts sheet
 
-**Last regenerated:** Monday, November 30, 2026 — 19:05 PHT
-**From commit:** `182bb23d` on `main` (documents); frontend numbers from this working tree; backend numbers from this working tree
+**Last regenerated:** Tuesday, December 01, 2026 — 01:01 PHT
+**From commit:** `8f5cfe12` on `fix/defense-readiness` (documents); frontend numbers from this working tree; backend numbers from this working tree
 **Regenerate with:** `npm run docs:facts` from the repository root (add `-- --tests` to rerun both test suites). The script is [`docs-facts.mjs`](../04-Development/tools/docs-facts.mjs).
 
 Every README, requirement document, diagram caption, and the Project Plan and SRS quote their numbers from this sheet. If a document disagrees with this sheet, the document is wrong. If this sheet disagrees with the repository, regenerate it: the script reads the repository and nothing else. Do not edit the numbers by hand.
@@ -10,7 +10,7 @@ Every README, requirement document, diagram caption, and the Project Plan and SR
 
 | Fact | Value | Source |
 |---|---|---|
-| Decision records (ADRs) | **100** (ADR-001 to ADR-100) | [`06-Decisions/`](../06-Decisions/), template not counted |
+| Decision records (ADRs) | **101** (ADR-001 to ADR-101) | [`06-Decisions/`](../06-Decisions/), template not counted |
 | Screens in the inventory | **34** numbered entries (numbers 1 to 42; removed numbers are not reused) | [Screen Inventory](../03-Design/Screen-Inventory.md) |
 | Frontend routes | **47** (45 signed-in routes plus Login and Force Password Change): 28 Staff only, 3 Admin only, 14 both | [`AppRoutes.tsx`](../../frontend/src/routes/AppRoutes.tsx) |
 | Roles | **2**: Staff (the School Clinician), Admin (the Principal) | `chk_users_role` in the schema; ADR-029, ADR-038 |
@@ -29,7 +29,7 @@ Every README, requirement document, diagram caption, and the Project Plan and SR
 | Frontend test files | **164** | `frontend/src/**/*.test.ts(x)` |
 | Backend test files | **31** | `backend/tests/**/*Test.php` |
 | Last recorded test run | Saturday, November 28, 2026 — 19:36 PHT at `960db50c` | [Test runs](#test-runs) below |
-| Lines of code (non-blank) | frontend **74151** (`src`, tests included); backend **18669** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
+| Lines of code (non-blank) | frontend **74264** (`src`, tests included); backend **18732** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
 
 ## Test runs
 
