@@ -379,7 +379,7 @@ All read-only, no audit. Text-only lists, safe for both roles.
 #### `POST /api/students/query`
 - Roles: S, A. A read, sent as `POST` because `search` can hold LRN digits.
 - Request: `search`, `gradeLevel`, `includeArchived`, `limit`.
-- Response: `StudentListRow[]`, by last, first and middle name (ADR-064); masked LRN; no birthdate, no health fields, no contacts (Q2).
+- Response: `StudentListRow[]`, by last, first and middle name (ADR-064); masked LRN; no birthdate, no health fields, no contacts (Q2). Since Monday, November 30, 2026 — 10:06 PHT (ADR-100) every student and staff name payload (`Student`, `Personnel`, `StudentListRow`, `StudentSearchResult`, `PersonnelSearchResult`, duplicate matches, Archive rows) carries `displayName` ("First M. Last") beside `fullName`.
 - Copies: `listStudents` (`api.ts:633`); tests: `AppRoutes`, `AuditLogPage`, `Birthdate`, `ClinicRulesDecisions` and 2 more. Every word of the search in the full name (ADR-064), or an all-digit search matches the LRN prefix or, up to 4 digits, the LRN's last 4 (ADR-087).
 
 #### `POST /api/students/search`
