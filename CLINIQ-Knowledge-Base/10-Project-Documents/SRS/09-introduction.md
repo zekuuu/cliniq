@@ -192,7 +192,7 @@ CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}
     <!-- p.53 -->
     - Authenticator-based account recovery and an offline administrator reset
     - Role assignment
-    - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads)}}$**
+    - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit)}}$**
 2. **Student Records**
     - Student encoding with LRN
     - Medical history
@@ -252,7 +252,7 @@ CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}
     - School-year date settings
     - Manual end and start of a school year
 12. **Backup Verification Assistant**
-    - Daily, sign-out, and manual backups to local locations
+    - ~~$\textcolor{red}{\text{Daily,}}$~~**$\textcolor{green}{\text{Daily (at a time set on Settings, caught up if missed),}}$** sign-out, and manual backups to local locations
     - Backup status and history
     - Location management
     - Backup verification by ~~$\textcolor{red}{\text{the nurse}}$~~**$\textcolor{green}{\text{either role}}$**
@@ -334,6 +334,6 @@ The following documentation and training components are committed as deliverable
 - Client sign-off from the School Clinician is depended on at the end of each development iteration, per the Iterative/Prototyping approach.
 - Completion of the frontend development phase (October 2 to November 13, 2026) and the backend development phase (November 14 to 20, 2026) in the Project Plan’s Gantt chart is a prerequisite for the System Consultation and User Acceptance Testing (UAT) phases that follow them.
 - Connection of the frontend to the completed backend is a prerequisite for ~~$\textcolor{red}{\text{UAT; until then every screen runs on a sample-data layer}}$~~**$\textcolor{green}{\text{UAT. It is built behind a mock/API switch, and the sample-data layer stays the default until API mode is switched on}}$**.
-**$\textcolor{green}{\text{- Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the nightly backup and the holiday sync.}}$**
-**$\textcolor{green}{\text{- Importing the registrar’s yearly student list depends on the school’s data privacy agreement.}}$**
+- **$\textcolor{green}{\text{Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the daily backup check (every minute) and the holiday sync.}}$**
+- **$\textcolor{green}{\text{Importing the registrar’s yearly student list depends on the school’s data privacy agreement.}}$**
 - An internet connection is depended on only for the monthly holiday-list refresh.

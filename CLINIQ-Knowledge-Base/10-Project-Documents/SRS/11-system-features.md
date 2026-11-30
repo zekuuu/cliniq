@@ -24,7 +24,7 @@ A user shall be able to set up, replace, and disable an authenticator app, and t
 <tr><td><b>FR-007</b></td><td>The system shall end the existing sessions of a disabled account, and shall sign out an idle user according to DR-056, with a warning before the sign-out.</td></tr>
 <tr><td><b>FR-008</b></td><td>
 
-The School Clinician shall be able to view and change the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$** on the Settings screen, and the Admin shall be able to view them. The system shall refuse a value outside the allowed range.
+The School Clinician shall be able to view and change the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$** on the Settings screen, and the Admin shall be able to view them. **$\textcolor{green}{\text{Both roles shall be able to change the daily backup time and whether a backup runs at sign-out on the same screen.}}$** The system shall refuse a value outside the allowed range.
 
 </td></tr>
 <tr><td><b>FR-009</b></td><td>The system shall provide an offline console command, run on the clinic workstation, that resets the password of an Admin who has lost both the password and the authenticator.</td></tr>
@@ -153,8 +153,16 @@ Runs and monitors local backups, records and displays the audit trail, and colle
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>FR-058</b></td><td>The system shall run a daily backup, a backup at sign-out, and a manual backup to every enabled location.</td></tr>
-<tr><td><b>FR-059</b></td><td>When a backup fails for a location, the system shall record the failure for that location. The system shall warn of the latest failure, of no successful backup, and of a successful backup older than 48 hours.</td></tr>
+<tr><td><b>FR-058</b></td><td>
+
+The system shall run ~~$\textcolor{red}{\text{a daily backup, a backup at sign-out,}}$~~**$\textcolor{green}{\text{a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings,}}$** and a manual backup to every enabled location.
+
+</td></tr>
+<tr><td><b>FR-059</b></td><td>
+
+When a backup fails for a location, the system shall record the failure for that location. The system shall warn of the latest failure, of no successful backup, ~~$\textcolor{red}{\text{and of a successful backup older than 48 hours.}}$~~**$\textcolor{green}{\text{of a successful backup older than 48 hours, of automatic backups not running, and of a location with no successful backup within 48 hours, and shall show when the next automatic backup is due.}}$**
+
+</td></tr>
 <tr><td><b>FR-060</b></td><td>The School Clinician and the Admin shall be able to view backup status and history, run a backup, verify the latest backup, and mark a backup as verified.</td></tr>
 <tr><td><b>FR-061</b></td><td>The School Clinician and the Admin shall be able to add backup locations and enable or disable them. The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.</td></tr>
 <tr><td><b>FR-062</b></td><td>The system shall show a guided recovery checklist.</td></tr>
@@ -256,7 +264,11 @@ Only the School Clinician performs clinical work, manages staff patient records,
 
 </td></tr>
 <tr><td><b>BR-003</b></td><td>The Admin reads student records and student incidents, the four monthly report views, the Archive (without the Staff tab), and the Audit Log, and cannot print clinic documents.</td></tr>
-<tr><td><b>BR-004</b></td><td>Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, and change their own password and authenticator settings.</td></tr>
+<tr><td><b>BR-004</b></td><td>
+
+Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, **$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
+
+</td></tr>
 <tr><td><b>BR-005</b></td><td>Each person who uses CLINIQ has their own account; accounts are not shared.</td></tr>
 <tr><td><b>BR-006</b></td><td>Parents and guardians, PE/Sports Instructors, and Canteen Staff do not sign in.</td></tr>
 </table>
@@ -323,6 +335,10 @@ Starting values are: frequent visitor at three visits in 14 days, an upcoming wi
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>BR-026</b></td><td>Monthly weeks run from Sunday to Saturday, clipped at the month boundaries, and report counts are live and exact with no Finalize action.</td></tr>
 <tr><td><b>BR-027</b></td><td>At least one backup location remains enabled, and an existing location is not edited.</td></tr>
-<tr><td><b>BR-028</b></td><td>Backups rotate to the latest 60 copies per enabled location.</td></tr>
+<tr><td><b>BR-028</b></td><td>
+
+Backups rotate ~~$\textcolor{red}{\text{to the latest 60 copies per enabled location.}}$~~**$\textcolor{green}{\text{per enabled location: every backup of 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months.}}$**
+
+</td></tr>
 <tr><td><b>BR-029</b></td><td>The Principal receives the Monthly Report as a PDF that the School Clinician sends; the Admin does not print or save clinic documents from CLINIQ.</td></tr>
 </table>

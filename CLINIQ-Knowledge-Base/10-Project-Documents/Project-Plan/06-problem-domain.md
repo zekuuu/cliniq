@@ -65,7 +65,7 @@ CLINIQ benefits the following stakeholders
 
 The project covers:
 
-- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out ~~$\textcolor{red}{\text{times}}$~~**$\textcolor{green}{\text{times and warning periods, password recovery with an authenticator app}}$**, and a Report an issue window on every screen.
+- User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out ~~$\textcolor{red}{\text{times}}$~~**$\textcolor{green}{\text{times, warning periods and the automatic backup time, password recovery with an authenticator app}}$**, and a Report an issue window on every screen.
 - Student records (encoding, medical history, allergies, ~~$\textcolor{red}{\text{contact validation}}$~~**$\textcolor{green}{\text{emergency contacts}}$**, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
 - Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, excuse letters, PE/Sports referrals, and follow-ups).
 - Emergency response (two-stage incident logging, hospital referral tracking, and parent-notification outcome logging).

@@ -35,7 +35,11 @@ The system shall archive or deactivate a student record instead of deleting it. 
 
 </td></tr>
 <tr><td><b>DR-010</b></td><td>An existing LRN shall be locked against change in the normal edit form. An authorized correction process outside the normal edit form is TBD.</td></tr>
-<tr><td><b>DR-011</b></td><td>A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. A correction to a name shall require a reason.</td></tr>
+<tr><td><b>DR-011</b></td><td>
+
+A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. **$\textcolor{green}{\text{On screens the middle name shall show as an initial (First M. Last); printouts, the Student and Staff Profile headings, forms, and search shall keep the full name.}}$** A correction to a name shall require a reason.
+
+</td></tr>
 <tr><td><b>DR-012</b></td><td>Birthdate shall be optional and shall not be in the future. The student’s age shall be calculated from the birthdate and not stored. The system shall hold no personal phone number for the student.</td></tr>
 <tr><td><b>DR-013</b></td><td>When a birthdate is entered, the system shall show a non-blocking note if the student’s age is far from the usual age for the grade. The distance is a configurable number of years; the starting value is 3.</td></tr>
 <tr><td><b>DR-014</b></td><td>Allergy and condition fields shall be free text. An empty field shall display “None recorded”, and the system shall not infer that a student has no allergies or conditions.</td></tr>
@@ -151,7 +155,7 @@ Selection lists shall be read from stored reference settings: complaint types, v
 </td></tr>
 <tr><td><b>DR-049</b></td><td>
 
-Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. School-year dates remain editable on Archive; clinical and security limits remain fixed.}}$**
+Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; clinical and security limits remain fixed.}}$**
 
 </td></tr>
 <tr><td><b>DR-050</b></td><td>
@@ -242,11 +246,11 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>Backup</b></td><td>Status, history, run, verify, and manage locations.</td><td>Status, history, run, verify, and manage locations.</td></tr>
 <tr><td><b>Settings</b></td><td>
 
-Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$**.
+Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch}}$**.
 
 </td><td>
 
-Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings}}$**.
+Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings, and changes the daily backup time and the sign-out backup switch}}$**.
 
 </td></tr>
 <tr><td><b>Accounts</b></td><td>Own display name, profile picture, password, and authenticator settings.</td><td>Same own-account functions. Also manages users, roles, disable/enable, and temporary password resets.</td></tr>
@@ -306,7 +310,11 @@ Each audit entry shall hold the actor, the role at the time, the action, the tim
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-078</b></td><td>Archived student and staff patient records shall be kept in the system for historical and audit continuity and shall not be deleted by the archive action. Archiving shall keep the record and its clinical history.</td></tr>
-<tr><td><b>DR-079</b></td><td>Backups shall be rotated to the latest 60 copies per enabled backup location; older copies shall be rotated out automatically.</td></tr>
+<tr><td><b>DR-079</b></td><td>
+
+Backups shall be rotated ~~$\textcolor{red}{\text{to the latest 60 copies per enabled backup location}}$~~**$\textcolor{green}{\text{per enabled backup location: every backup of the last 2 days shall be kept, then the newest backup of each day for 30 days, of each week for 12 weeks, and of each month for 12 months}}$**; older copies shall be rotated out automatically.
+
+</td></tr>
 <tr><td><b>DR-080</b></td><td>Student and staff patient records shall be retained for five years from the archive date, and audit records for ten years. The retention periods shall be stored as settings. A purge action is not part of the current system and is future work; the system shall not delete the audit log.</td></tr>
 </table>
 
@@ -316,12 +324,16 @@ Each audit entry shall hold the actor, the role at the time, the action, the tim
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-081</b></td><td>
 
-The system shall run an automated backup once daily, and shall also back up at sign-out and on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database ~~$\textcolor{red}{\text{dump, the uploaded files, and}}$~~**$\textcolor{green}{\text{dump and}}$** a checksum manifest, written to every enabled local location in date-organized folders.
+The system shall run an automated backup once ~~$\textcolor{red}{\text{daily, and shall also back up at sign-out and}}$~~**$\textcolor{green}{\text{daily at the backup time set on the Settings screen (16:00 at the start), running a missed backup within a minute of the workstation starting, and shall also back up at sign-out (unless switched off on Settings) and}}$** on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database ~~$\textcolor{red}{\text{dump, the uploaded files, and}}$~~**$\textcolor{green}{\text{dump and}}$** a checksum manifest, written to every enabled local location in date-organized folders.
 
 </td></tr>
 <tr><td><b>DR-082</b></td><td>If the scheduled backup does not run, a user shall be able to start a backup manually.</td></tr>
 <tr><td><b>DR-083</b></td><td>Backup locations shall be drives chosen in the application: the clinic workstation’s drive and a second or USB drive that is kept away from the clinic room. A backup only on the clinic workstation’s own disk shall not be sufficient. Either role shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable them. An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.</td></tr>
-<tr><td><b>DR-084</b></td><td>The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, and of a successful backup older than 48 hours. It shall let either role run and verify a backup and mark a backup as verified.</td></tr>
+<tr><td><b>DR-084</b></td><td>
+
+The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, ~~$\textcolor{red}{\text{and of a successful backup older than 48 hours.}}$~~**$\textcolor{green}{\text{of a successful backup older than 48 hours, of automatic backups not running, and of an enabled location with no successful backup within 48 hours; it shall show the next automatic backup.}}$** It shall let either role run and verify a backup and mark a backup as verified.
+
+</td></tr>
 <tr><td><b>DR-085</b></td><td>The School Clinician shall verify that the backup file is accessible and intact before ending the workday, and a backup log shall record each backup’s date, file size, checksum, and verification status. Marking a backup as verified is an attestation by the person who marks it.</td></tr>
 <tr><td><b>DR-086</b></td><td>The system shall provide a guided recovery checklist.</td></tr>
 </table>

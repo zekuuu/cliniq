@@ -1510,7 +1510,7 @@ CLINIQ consists of twelve functional areas and one cross-cutting audit trail. De
     <!-- p.53 -->
     - Authenticator-based account recovery and an offline administrator reset
     - Role assignment
-    - Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads)
+    - Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit)
 2. **Student Records**
     - Student encoding with LRN
     - Medical history
@@ -1569,7 +1569,7 @@ CLINIQ consists of twelve functional areas and one cross-cutting audit trail. De
     - School-year date settings
     - Manual end and start of a school year
 12. **Backup Verification Assistant**
-    - Daily, sign-out, and manual backups to local locations
+    - Daily (at a time set on Settings, caught up if missed), sign-out, and manual backups to local locations
     - Backup status and history
     - Location management
     - Backup verification by either role
@@ -1651,7 +1651,7 @@ The following documentation and training components are committed as deliverable
 - Client sign-off from the School Clinician is depended on at the end of each development iteration, per the Iterative/Prototyping approach.
 - Completion of the frontend development phase (October 2 to November 13, 2026) and the backend development phase (November 14 to 20, 2026) in the Project Plan’s Gantt chart is a prerequisite for the System Consultation and User Acceptance Testing (UAT) phases that follow them.
 - Connection of the frontend to the completed backend is a prerequisite for UAT. It is built behind a mock/API switch, and the sample-data layer stays the default until API mode is switched on.
-- Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the nightly backup and the holiday sync.
+- Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the daily backup check (every minute) and the holiday sync.
 - Importing the registrar’s yearly student list depends on the school’s data privacy agreement.
 - An internet connection is depended on only for the monthly holiday-list refresh.
 
@@ -1680,7 +1680,7 @@ The following data validation rules are established for CLINIQ, which will be ap
 <tr><td><b>DR-008</b></td><td>If a contact number proves unreachable during an emergency, the system shall record the person contacted, number dialed, time, and call outcome without creating a re-verification flag.</td></tr>
 <tr><td><b>DR-009</b></td><td>The system shall archive or deactivate a student record instead of deleting it. Archived records shall be excluded from default active-student lists, search results, and dropdowns unless the School Clinician explicitly includes them. A manual archive shall require a reason, and an archived record shall keep its archive date, reason, and school year. An archived student record may be restored.</td></tr>
 <tr><td><b>DR-010</b></td><td>An existing LRN shall be locked against change in the normal edit form. An authorized correction process outside the normal edit form is TBD.</td></tr>
-<tr><td><b>DR-011</b></td><td>A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. A correction to a name shall require a reason.</td></tr>
+<tr><td><b>DR-011</b></td><td>A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. On screens the middle name shall show as an initial (First M. Last); printouts, the Student and Staff Profile headings, forms, and search shall keep the full name. A correction to a name shall require a reason.</td></tr>
 <tr><td><b>DR-012</b></td><td>Birthdate shall be optional and shall not be in the future. The student’s age shall be calculated from the birthdate and not stored. The system shall hold no personal phone number for the student.</td></tr>
 <tr><td><b>DR-013</b></td><td>When a birthdate is entered, the system shall show a non-blocking note if the student’s age is far from the usual age for the grade. The distance is a configurable number of years; the starting value is 3.</td></tr>
 <tr><td><b>DR-014</b></td><td>Allergy and condition fields shall be free text. An empty field shall display “None recorded”, and the system shall not infer that a student has no allergies or conditions.</td></tr>
@@ -1750,7 +1750,7 @@ The following data validation rules are established for CLINIQ, which will be ap
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-048</b></td><td>Selection lists shall be read from stored reference settings: complaint types, vital-sign ranges, the number of days after which a medical-certificate warning appears, the unusual-age distance, the large write-off percent, grade levels, and staff types. Staff department suggestions shall come from the departments already recorded.</td></tr>
-<tr><td><b>DR-049</b></td><td>Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. School-year dates remain editable on Archive; clinical and security limits remain fixed.</td></tr>
+<tr><td><b>DR-049</b></td><td>Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; clinical and security limits remain fixed.</td></tr>
 <tr><td><b>DR-050</b></td><td>The holiday list shall be refreshed by a scheduled job that needs internet access; it runs hourly from 7:00 to 18:00 and fetches the list when the last good refresh is 30 or more days old. If a refresh fails, the system shall keep the last good list. The system shall warn when no holidays are loaded for the current year, or when the holiday list cannot be loaded.</td></tr>
 <tr><td><b>DR-051</b></td><td>An issue report shall record its description, the screen it was reported from, and the role of the person who reported it.</td></tr>
 <tr><td><b>DR-091</b></td><td>An emergency contact number shall be a Philippine mobile number (like 0917 123 4567) or a landline number (like 02 8123 4567), with or without +63; the student and staff forms and the staff import shall refuse any other number. Grade levels shall be Kinder and Grade 1 to Grade 12.</td></tr>
@@ -1813,7 +1813,7 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>Dashboard and calendar</b></td><td>Clinical Overview actions and alerts, Trends, calendar, and school-event management.</td><td>Overview activity summary, Trends, and calendar; can manage school events. Clinical action queues are School Clinician-only. Admin incident totals and the log omit staff incidents.</td></tr>
 <tr><td><b>Archive and audit</b></td><td>Reads the Archive including the Staff tab, and the Audit Log, with authorized audit printing.</td><td>Reads the Archive without the Staff tab, and the Audit Log. Staff-record audit entries show the Staff No. and offer no record link.</td></tr>
 <tr><td><b>Backup</b></td><td>Status, history, run, verify, and manage locations.</td><td>Status, history, run, verify, and manage locations.</td></tr>
-<tr><td><b>Settings</b></td><td>Reads and changes the idle sign-out minutes of each role, the upcoming follow-up window, and the supply expiry warning.</td><td>Reads these settings.</td></tr>
+<tr><td><b>Settings</b></td><td>Reads and changes the idle sign-out minutes of each role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch.</td><td>Reads these settings, and changes the daily backup time and the sign-out backup switch.</td></tr>
 <tr><td><b>Accounts</b></td><td>Own display name, profile picture, password, and authenticator settings.</td><td>Same own-account functions. Also manages users, roles, disable/enable, and temporary password resets.</td></tr>
 </table>
 
@@ -1859,7 +1859,7 @@ CLINIQ handles student health information and these requirements protect it in l
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-078</b></td><td>Archived student and staff patient records shall be kept in the system for historical and audit continuity and shall not be deleted by the archive action. Archiving shall keep the record and its clinical history.</td></tr>
-<tr><td><b>DR-079</b></td><td>Backups shall be rotated to the latest 60 copies per enabled backup location; older copies shall be rotated out automatically.</td></tr>
+<tr><td><b>DR-079</b></td><td>Backups shall be rotated per enabled backup location: every backup of the last 2 days shall be kept, then the newest backup of each day for 30 days, of each week for 12 weeks, and of each month for 12 months; older copies shall be rotated out automatically.</td></tr>
 <tr><td><b>DR-080</b></td><td>Student and staff patient records shall be retained for five years from the archive date, and audit records for ten years. The retention periods shall be stored as settings. A purge action is not part of the current system and is future work; the system shall not delete the audit log.</td></tr>
 </table>
 
@@ -1867,10 +1867,10 @@ CLINIQ handles student health information and these requirements protect it in l
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>DR-081</b></td><td>The system shall run an automated backup once daily, and shall also back up at sign-out and on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database dump and a checksum manifest, written to every enabled local location in date-organized folders.</td></tr>
+<tr><td><b>DR-081</b></td><td>The system shall run an automated backup once daily at the backup time set on the Settings screen (16:00 at the start), running a missed backup within a minute of the workstation starting, and shall also back up at sign-out (unless switched off on Settings) and on a manual “Back up now” action. <!-- p.69 --> Each backup shall be a zip file containing the database dump and a checksum manifest, written to every enabled local location in date-organized folders.</td></tr>
 <tr><td><b>DR-082</b></td><td>If the scheduled backup does not run, a user shall be able to start a backup manually.</td></tr>
 <tr><td><b>DR-083</b></td><td>Backup locations shall be drives chosen in the application: the clinic workstation’s drive and a second or USB drive that is kept away from the clinic room. A backup only on the clinic workstation’s own disk shall not be sufficient. Either role shall be able to choose a folder with a drive/folder picker, add locations, and enable or disable them. An existing location shall not be edited; to replace it, a new location shall be added and the old one disabled, and at least one location shall remain enabled.</td></tr>
-<tr><td><b>DR-084</b></td><td>The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, and of a successful backup older than 48 hours. It shall let either role run and verify a backup and mark a backup as verified.</td></tr>
+<tr><td><b>DR-084</b></td><td>The Backup Verification Assistant shall show the last backup date, file size, and result for each location, and the backup history. It shall warn of the latest failure, of no successful backup, of a successful backup older than 48 hours, of automatic backups not running, and of an enabled location with no successful backup within 48 hours; it shall show the next automatic backup. It shall let either role run and verify a backup and mark a backup as verified.</td></tr>
 <tr><td><b>DR-085</b></td><td>The School Clinician shall verify that the backup file is accessible and intact before ending the workday, and a backup log shall record each backup’s date, file size, checksum, and verification status. Marking a backup as verified is an attestation by the person who marks it.</td></tr>
 <tr><td><b>DR-086</b></td><td>The system shall provide a guided recovery checklist.</td></tr>
 </table>
@@ -1919,7 +1919,7 @@ Lets the School Clinician and the Admin/Principal sign in, manage accounts, and 
 <tr><td><b>FR-005</b></td><td>A user shall be able to set up, replace, and disable an authenticator app, and to save the one-time recovery codes. The system shall reject an incorrect code; failed codes during password recovery (FR-006) shall count toward the lockout in FR-001.</td></tr>
 <tr><td><b>FR-006</b></td><td>A user who forgot their password shall be able to enter the username, verify an authenticator or recovery code, and choose a new password, as described in DR-064.</td></tr>
 <tr><td><b>FR-007</b></td><td>The system shall end the existing sessions of a disabled account, and shall sign out an idle user according to DR-056, with a warning before the sign-out.</td></tr>
-<tr><td><b>FR-008</b></td><td>The School Clinician shall be able to view and change the idle sign-out minutes of each role, the upcoming follow-up window, and the supply expiry warning on the Settings screen, and the Admin shall be able to view them. The system shall refuse a value outside the allowed range.</td></tr>
+<tr><td><b>FR-008</b></td><td>The School Clinician shall be able to view and change the idle sign-out minutes of each role, the upcoming follow-up window, and the supply expiry warning on the Settings screen, and the Admin shall be able to view them. Both roles shall be able to change the daily backup time and whether a backup runs at sign-out on the same screen. The system shall refuse a value outside the allowed range.</td></tr>
 <tr><td><b>FR-009</b></td><td>The system shall provide an offline console command, run on the clinic workstation, that resets the password of an Admin who has lost both the password and the authenticator.</td></tr>
 </table>
 
@@ -2014,8 +2014,8 @@ Runs and monitors local backups, records and displays the audit trail, and colle
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
-<tr><td><b>FR-058</b></td><td>The system shall run a daily backup, a backup at sign-out, and a manual backup to every enabled location.</td></tr>
-<tr><td><b>FR-059</b></td><td>When a backup fails for a location, the system shall record the failure for that location. The system shall warn of the latest failure, of no successful backup, and of a successful backup older than 48 hours.</td></tr>
+<tr><td><b>FR-058</b></td><td>The system shall run a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings, and a manual backup to every enabled location.</td></tr>
+<tr><td><b>FR-059</b></td><td>When a backup fails for a location, the system shall record the failure for that location. The system shall warn of the latest failure, of no successful backup, of a successful backup older than 48 hours, of automatic backups not running, and of a location with no successful backup within 48 hours, and shall show when the next automatic backup is due.</td></tr>
 <tr><td><b>FR-060</b></td><td>The School Clinician and the Admin shall be able to view backup status and history, run a backup, verify the latest backup, and mark a backup as verified.</td></tr>
 <tr><td><b>FR-061</b></td><td>The School Clinician and the Admin shall be able to add backup locations and enable or disable them. The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.</td></tr>
 <tr><td><b>FR-062</b></td><td>The system shall show a guided recovery checklist.</td></tr>
@@ -2101,7 +2101,7 @@ The system shall align with Republic Act No. 10173 (Data Privacy Act of 2012). A
 <tr><td><b>BR-001</b></td><td>Only the Admin creates, edits, disables, and enables user accounts, assigns roles, and resets temporary passwords. The last active Admin cannot be disabled or demoted.</td></tr>
 <tr><td><b>BR-002</b></td><td>Only the School Clinician performs clinical work, manages staff patient records, creates Sports Reports, manages inventory, approves and prints clinic documents, changes the idle sign-out minutes and the two warning periods, and prints the filtered Audit Log.</td></tr>
 <tr><td><b>BR-003</b></td><td>The Admin reads student records and student incidents, the four monthly report views, the Archive (without the Staff tab), and the Audit Log, and cannot print clinic documents.</td></tr>
-<tr><td><b>BR-004</b></td><td>Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, and change their own password and authenticator settings.</td></tr>
+<tr><td><b>BR-004</b></td><td>Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, change the backup time and the sign-out backup switch, and change their own password and authenticator settings.</td></tr>
 <tr><td><b>BR-005</b></td><td>Each person who uses CLINIQ has their own account; accounts are not shared.</td></tr>
 <tr><td><b>BR-006</b></td><td>Parents and guardians, PE/Sports Instructors, and Canteen Staff do not sign in.</td></tr>
 </table>
@@ -2156,7 +2156,7 @@ The system shall align with Republic Act No. 10173 (Data Privacy Act of 2012). A
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>BR-026</b></td><td>Monthly weeks run from Sunday to Saturday, clipped at the month boundaries, and report counts are live and exact with no Finalize action.</td></tr>
 <tr><td><b>BR-027</b></td><td>At least one backup location remains enabled, and an existing location is not edited.</td></tr>
-<tr><td><b>BR-028</b></td><td>Backups rotate to the latest 60 copies per enabled location.</td></tr>
+<tr><td><b>BR-028</b></td><td>Backups rotate per enabled location: every backup of 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months.</td></tr>
 <tr><td><b>BR-029</b></td><td>The Principal receives the Monthly Report as a PDF that the School Clinician sends; the Admin does not print or save clinic documents from CLINIQ.</td></tr>
 </table>
 

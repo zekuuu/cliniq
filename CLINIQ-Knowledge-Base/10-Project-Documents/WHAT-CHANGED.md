@@ -1,6 +1,92 @@
 # What changed
 
-Last updated: Saturday, November 28, 2026 — 21:42 PHT · `feat/session-stability` 960db50c (plus uncommitted changes)
+Last updated: Monday, November 30, 2026 — 19:06 PHT · `main` 182bb23d
+
+## Monday, November 30, 2026 — 19:06 PHT · main 182bb23d
+
+### Project Plan
+
+**06 · 1.4 Scope, user management** (p. 11). Because: ADR-099 (the backup time is a setting on the Settings page); Screen-Inventory #42 ("Automatic backup" card); Module-Overview, Clinic settings.
+
+> - User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out ~~$\textcolor{red}{\text{times}}$~~**$\textcolor{green}{\text{times, warning periods and the automatic backup time, password recovery with an authenticator app}}$**, and a Report an issue window on every screen.
+
+**10 · 5.1 FR-01 Accounts and roles** (p. 25). Because: ADR-099 item 3 (both roles change the backup time and the sign-out backup, an exception to ADR-091); User-Roles-and-Permissions (Admin row); `routes/api.php` `settings/backup` for both roles.
+
+> The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), }}$**maintains calendar events and accounts, has full Backup Verification, and never prints.
+
+**10 · 5.1 FR-02 Student and staff records** (p. 25). Because: ADR-047 and ADR-051 dated notes of Saturday, November 28, 2026 (only checked students are archived); Functional-Requirements FR-02; Screen-Inventory #9d; `StudentImportService.php`.
+
+> Import the registrar’s yearly student list (which sets grade and section) and the staff list through a preview, keep incomplete records in a review queue, and ~~$\textcolor{red}{\text{archive students missing from the new list after a review.}}$~~**$\textcolor{green}{\text{list the students missing from the new list for review, archiving only the ones the clinician checks. A visit or incident keeps the grade and section the student had when it was saved.}}$**
+
+**10 · 5.1 FR-09 Privacy display** (p. 26). Because: ADR-100 (screens show "First M. Last"; printouts, profile headings and forms the full name); Functional-Requirements FR-10.
+
+> Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only. **$\textcolor{green}{\text{On screens the middle name shows as an initial; printouts, the profile heading and forms show the full name.}}$**
+
+**10 · 5.1 FR-11 Backup** (p. 26). Because: ADR-098 items 1 to 5 (catch-up, 16:00, next-backup line, scheduler and drive warnings); ADR-099 items 1 to 3 (time and sign-out switch are settings); Functional-Requirements FR-14; `routes/console.php` (`cliniq:backup --if-due` every minute).
+
+> Run daily automated backups **$\textcolor{green}{\text{at 16:00 by default (a time both roles can change in Settings), catching up a missed one when the PC starts,}}$** to the internal and external locations chosen by the School Clinician, and run a backup at sign-out **$\textcolor{green}{\text{unless it is turned off in Settings}}$**. Show a status indicator, offer Back up now and ~~$\textcolor{red}{\text{Verify latest backup}}$~~**$\textcolor{green}{\text{Mark as Verified (for the latest backup)}}$** actions, ~~$\textcolor{red}{\text{and warn}}$~~**$\textcolor{green}{\text{show the next automatic backup, and warn}}$** when the last good backup is older than 48 ~~$\textcolor{red}{\text{hours.}}$~~**$\textcolor{green}{\text{hours, when automatic backups are not running, or when a drive has no successful backup within 48 hours.}}$**
+
+**10 · 5.2 NFR-05 Backup and recovery** (p. 27–28). Because: ADR-099 item 4 (GFS rotation replaces the latest 60 per location; its Consequences name NFR-05); Non-Functional-Requirements NFR-10; `BackupRetention.php`.
+
+> <b>Backup and recovery.</b> Keep ~~$\textcolor{red}{\text{the latest 60 daily backups}}$~~**$\textcolor{green}{\text{backups on a rotation (every backup of the last 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months)}}$** per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least one location on a drive kept away from the clinic room.
+
+### SRS
+
+**09 · 21.5 item 1, Settings page** (p. 53). Because: ADR-099 item 3; Screen-Inventory #42; `routes/api.php` `settings/backup` (both roles).
+
+> - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit)}}$**
+
+**09 · 21.5 item 12, backups** (p. 54). Because: ADR-098 item 1 (catch-up), ADR-099 item 1 (the time is a setting).
+
+> - ~~$\textcolor{red}{\text{Daily,}}$~~**$\textcolor{green}{\text{Daily (at a time set on Settings, caught up if missed),}}$** sign-out, and manual backups to local locations
+
+**09 · 21.8 Dependencies, scheduled jobs** (p. 57). Because: Facts sheet "Scheduled jobs" (`cliniq:backup --if-due` every minute; the backup is at 16:00, not at night); ADR-098.
+
+> - **$\textcolor{green}{\text{Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the daily backup check (every minute) and the holiday sync.}}$**
+
+**10 · DR-011 student name** (p. 59). Because: ADR-100 items 1 to 3; Module-Overview (names); API-Contract (`displayName` beside `fullName`).
+
+> A student’s name shall be stored as a first name (maximum 50 characters), a last name (maximum 50 characters), and an optional middle name (maximum 40 characters); the display name shall be derived from these parts. **$\textcolor{green}{\text{On screens the middle name shall show as an initial (First M. Last); printouts, the Student and Staff Profile headings, forms, and search shall keep the full name.}}$** A correction to a name shall require a reason.
+
+**10 · DR-049 settings** (p. 63). Because: ADR-099 item 3; API-Contract `GET/PUT /api/settings/backup` (Staff and Admin).
+
+> Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; clinical and security limits remain fixed.}}$**
+
+**10 · Table 1, Settings row (both cells)** (p. 66). Because: ADR-099 item 3; User-Roles-and-Permissions (Admin row).
+
+> Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch}}$**. | Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings, and changes the daily backup time and the sign-out backup switch}}$**.
+
+**10 · DR-079 backup rotation** (p. 68). Because: ADR-099 item 4 (GFS replaces the latest 60); Non-Functional-Requirements NFR-10; API-Contract (`keepLast` removed).
+
+> Backups shall be rotated ~~$\textcolor{red}{\text{to the latest 60 copies per enabled backup location}}$~~**$\textcolor{green}{\text{per enabled backup location: every backup of the last 2 days shall be kept, then the newest backup of each day for 30 days, of each week for 12 weeks, and of each month for 12 months}}$**; older copies shall be rotated out automatically.
+
+**10 · DR-081 backup runs** (p. 68). Because: ADR-098 item 1 (catch-up), ADR-099 items 1 and 2 (time and sign-out switch); Facts sheet "Scheduled jobs".
+
+> The system shall run an automated backup once ~~$\textcolor{red}{\text{daily, and shall also back up at sign-out and}}$~~**$\textcolor{green}{\text{daily at the backup time set on the Settings screen (16:00 at the start), running a missed backup within a minute of the workstation starting, and shall also back up at sign-out (unless switched off on Settings) and}}$** on a manual “Back up now” action.
+
+**10 · DR-084 backup warnings** (p. 69). Because: ADR-098 items 2 to 4; Screen-Inventory #32.
+
+> It shall warn of the latest failure, of no successful backup, ~~$\textcolor{red}{\text{and of a successful backup older than 48 hours.}}$~~**$\textcolor{green}{\text{of a successful backup older than 48 hours, of automatic backups not running, and of an enabled location with no successful backup within 48 hours; it shall show the next automatic backup.}}$**
+
+**11 · FR-008 Settings screen** (p. 71). Because: ADR-099 item 3; Screen-Inventory #42.
+
+> The School Clinician shall be able to view and change the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, and the supply expiry warning}}$** on the Settings screen, and the Admin shall be able to view them. **$\textcolor{green}{\text{Both roles shall be able to change the daily backup time and whether a backup runs at sign-out on the same screen.}}$** The system shall refuse a value outside the allowed range.
+
+**11 · FR-058 backup runs** (p. 76). Because: ADR-098 item 1, ADR-099 items 1 and 2.
+
+> The system shall run ~~$\textcolor{red}{\text{a daily backup, a backup at sign-out,}}$~~**$\textcolor{green}{\text{a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings,}}$** and a manual backup to every enabled location.
+
+**11 · FR-059 backup warnings** (p. 76). Because: ADR-098 items 2 to 4.
+
+> The system shall warn of the latest failure, of no successful backup, ~~$\textcolor{red}{\text{and of a successful backup older than 48 hours.}}$~~**$\textcolor{green}{\text{of a successful backup older than 48 hours, of automatic backups not running, and of a location with no successful backup within 48 hours, and shall show when the next automatic backup is due.}}$**
+
+**11 · BR-004 both roles** (p. 79). Because: ADR-099 item 3.
+
+> Both roles can add, edit, and delete school events, run and verify backups, manage backup locations, **$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
+
+**11 · BR-028 backup rotation** (p. 81). Because: ADR-099 item 4.
+
+> Backups rotate ~~$\textcolor{red}{\text{to the latest 60 copies per enabled location.}}$~~**$\textcolor{green}{\text{per enabled location: every backup of 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months.}}$**
 
 ## Saturday, November 28, 2026 — 21:42 PHT · feat/session-stability 960db50c plus uncommitted changes
 
