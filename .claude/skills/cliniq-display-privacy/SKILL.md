@@ -16,6 +16,8 @@ Any screen showing more than one student at a glance: visit logs, incident logs,
 
 **The birthdate stays on one-student screens (ADR-054).** The Student Profile header shows the age; the full date appears only in the profile details, the Add/Edit Student form and the profile printout. Lists, pickers, the Dashboard, reports and other printouts never carry it: `listStudents` and the Incomplete Records queue return `StudentListRow`, which has no `birthDate`.
 
+**Which form of the name (ADR-100, Monday, November 30, 2026 — 10:06 PHT):** wherever a name shows on screen, use `displayName` ("First M. Last", the first letter of the middle name). Use `fullName` only on printouts and document pages, the profile heading and its "Full name" field, forms, and for search matching. The rules below decide whether a name shows at all.
+
 **Single deliberate lookups → full name is correct and expected.**
 The full Student Profile, search results, the masterlist/student directory. Someone has already identified and is looking at one specific student for a legitimate reason — hiding the name here would be unhelpful, not safer.
 
