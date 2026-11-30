@@ -1,7 +1,7 @@
 # Facts sheet
 
-**Last regenerated:** Monday, November 30, 2026 — 10:07 PHT
-**From commit:** `cf8dbad1` on `main` (documents); frontend numbers from this working tree; backend numbers from this working tree
+**Last regenerated:** Monday, November 30, 2026 — 19:05 PHT
+**From commit:** `182bb23d` on `main` (documents); frontend numbers from this working tree; backend numbers from this working tree
 **Regenerate with:** `npm run docs:facts` from the repository root (add `-- --tests` to rerun both test suites). The script is [`docs-facts.mjs`](../04-Development/tools/docs-facts.mjs).
 
 Every README, requirement document, diagram caption, and the Project Plan and SRS quote their numbers from this sheet. If a document disagrees with this sheet, the document is wrong. If this sheet disagrees with the repository, regenerate it: the script reads the repository and nothing else. Do not edit the numbers by hand.
@@ -22,14 +22,14 @@ Every README, requirement document, diagram caption, and the Project Plan and SR
 | Database columns | **453** | same |
 | `CHECK` / `UNIQUE` / foreign keys | **90** / **36** / **92** | same |
 | Constraint test cases | **259** | [`Checks/constraint-tests.sql`](../02-Architecture/Database/Checks/constraint-tests.sql) |
-| Laravel migrations on disk | **55**: 48 create a table, 4 alter the schema, 2 ship product data | `backend/app/**/Database/Migrations/` |
+| Laravel migrations on disk | **55**: 48 create a table, 4 alter the schema, 3 ship or change product data | `backend/app/**/Database/Migrations/` |
 | API contract entries | **136** headings naming **139** endpoints | [API Contract](../04-Development/API-Contract.md) (`####` endpoint headings) |
 | API routes live in the backend | **141**: BackupVerification 9, ClinicVisits 14, Dashboard 9, EmergencyResponse 11, InventoryTracker 11, Laravel/Sanctum 1, ReportsGeneration 9, Shared/AuditLog 4, Shared/Feedback 2, Shared/FollowUps 4, Shared/Http 2, Shared/Settings 14, StaffPatients 12, StudentRecords 19, UserManagement 20 | `php artisan route:list` |
 | Scheduled jobs | **3**: `cliniq:close-missed-follow-ups` daily at 00:15; `cliniq:backup --if-due` every minute; `cliniq:sync-holidays` hourly from 7:00 to 18:00 | [`backend/routes/console.php`](../../backend/routes/console.php); Windows Task Scheduler runs `php artisan schedule:run` every minute |
 | Frontend test files | **164** | `frontend/src/**/*.test.ts(x)` |
 | Backend test files | **31** | `backend/tests/**/*Test.php` |
 | Last recorded test run | Saturday, November 28, 2026 — 19:36 PHT at `960db50c` | [Test runs](#test-runs) below |
-| Lines of code (non-blank) | frontend **74153** (`src`, tests included); backend **18669** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
+| Lines of code (non-blank) | frontend **74151** (`src`, tests included); backend **18669** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
 
 ## Test runs
 
