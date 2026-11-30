@@ -23,7 +23,7 @@ It needs Chrome or Chromium for Mermaid (`PUPPETEER_EXECUTABLE_PATH`, never Micr
 | Sequences 1 to 4 | Sign-in, idle keep-alive, recovery, visit with stock and audit | [Sequence-Diagrams.md](../../Sequence-Diagrams.md) | `Sequence-1-Sign-In` to `Sequence-4-Visit` | SRS 3.3 |
 | States 1 to 3 | School year, incident, follow-up | [State-Diagrams.md](../../State-Diagrams.md) | `State-1-School-Year` to `State-3-Follow-Up` | SRS 3.1 |
 | Backup and recovery | Backup, warning and verification | [Backup-And-Recovery-Flow.md](../../Backup-And-Recovery-Flow.md) | `Backup-Recovery` | SRS 3.4, Plan maintenance |
-| ERD overview | The tables by module (drawn with 48; 47 since ADR-088, see the ERD) | [`ERD-Overview.dot`](ERD-Overview.dot) | `ERD-Overview.svg`, `.png` | SRS 3.5 (data) |
+| ERD overview | The tables by module (47, redrawn Monday, November 30, 2026 — 21:02 PHT after ADR-088) | [`ERD-Overview.dot`](ERD-Overview.dot) | `ERD-Overview.svg`, `.png` | SRS 3.5 (data) |
 | ERD overview, editable | Editable overview in Lucidchart (a pre-ADR-088 snapshot of 48 tables, 53 relationships; the schema now has 47); `Reference-Schema.sql` stays the source of truth | [CLINIQ ERD (APPROVED, 48 tables) — Overview](https://lucid.app/lucidchart/65191fd0-5a22-4b15-820f-f48f75dcedad/edit) | none (opens in Lucidchart) | SRS 3.5 (data) |
 | ERD by module | Students, visits, emergency, inventory, access and operations | [ERD.md](../ERD.md) sections 3.2 to 3.6 | `ERD-3.2-Students` to `ERD-3.6-Access-and-Operations` | SRS 3.5 |
 
