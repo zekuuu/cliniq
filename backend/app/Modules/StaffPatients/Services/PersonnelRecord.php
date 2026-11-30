@@ -88,6 +88,7 @@ final readonly class PersonnelRecord
             'lastName' => $this->lastName,
             'middleName' => $this->middleName,
             'fullName' => $this->fullName,
+            'displayName' => PersonName::short($this->firstName, $this->middleName, $this->lastName),
             'sex' => $this->sex,
             'type' => $this->type,
             'department' => $this->department,
@@ -102,9 +103,9 @@ final readonly class PersonnelRecord
         ];
     }
 
-    /** @return array{id: string, staffNumber: string, fullName: string, type: string} `PersonnelSearchResult` */
+    /** @return array{id: string, staffNumber: string, fullName: string, displayName: string, type: string} `PersonnelSearchResult` */
     public function match(): array
     {
-        return ['id' => (string) $this->id, 'staffNumber' => $this->staffNumber, 'fullName' => $this->fullName, 'type' => $this->type];
+        return ['id' => (string) $this->id, 'staffNumber' => $this->staffNumber, 'fullName' => $this->fullName, 'displayName' => PersonName::short($this->firstName, $this->middleName, $this->lastName), 'type' => $this->type];
     }
 }

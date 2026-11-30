@@ -15,6 +15,9 @@ final readonly class StudentRecord
 {
     public string $fullName;
 
+    /** "First M. Last" for screens (ADR-100). */
+    public string $displayName;
+
     /** @var list<string> `missingRequiredFields` in the mock's selectors; saving never blocks on these. */
     public array $missingFields;
 
@@ -41,6 +44,7 @@ final readonly class StudentRecord
         public ?string $archivedSchoolYear,
     ) {
         $this->fullName = PersonName::format($firstName, $middleName, $lastName);
+        $this->displayName = PersonName::short($firstName, $middleName, $lastName);
         $this->missingFields = self::missing($gradeLevel, $sex, $birthDate, $contacts);
     }
 
@@ -87,6 +91,7 @@ final readonly class StudentRecord
             'lastName' => $this->lastName,
             'middleName' => $this->middleName,
             'fullName' => $this->fullName,
+            'displayName' => $this->displayName,
             'gradeLevel' => $this->gradeLevel,
             'section' => $this->section,
             'sex' => $this->sex,
@@ -102,19 +107,19 @@ final readonly class StudentRecord
         ];
     }
 
-    /** @return array{id: string, lrn: string, fullName: string, gradeLevel: string, archived: bool, recordComplete: bool} `StudentListRow`, masked */
+    /** @return array{id: string, lrn: string, fullName: string, displayName: string, gradeLevel: string, archived: bool, recordComplete: bool} `StudentListRow`, masked */
     public function row(): array
     {
         return [
-            'id' => (string) $this->id, 'lrn' => Lrn::mask($this->lrn), 'fullName' => $this->fullName,
+            'id' => (string) $this->id, 'lrn' => Lrn::mask($this->lrn), 'fullName' => $this->fullName, 'displayName' => $this->displayName,
             'gradeLevel' => $this->gradeLevel, 'archived' => $this->archivedAt !== null, 'recordComplete' => $this->complete(),
         ];
     }
 
-    /** @return array{id: string, lrn: string, fullName: string, gradeLevel: string} `StudentSearchResult` and `DuplicateMatch`, masked */
+    /** @return array{id: string, lrn: string, fullName: string, displayName: string, gradeLevel: string} `StudentSearchResult` and `DuplicateMatch`, masked */
     public function match(): array
     {
-        return ['id' => (string) $this->id, 'lrn' => Lrn::mask($this->lrn), 'fullName' => $this->fullName, 'gradeLevel' => $this->gradeLevel];
+        return ['id' => (string) $this->id, 'lrn' => Lrn::mask($this->lrn), 'fullName' => $this->fullName, 'displayName' => $this->displayName, 'gradeLevel' => $this->gradeLevel];
     }
 
     /**

@@ -39,7 +39,7 @@ it('creates a student, audits it, and shows the full LRN only on the single reco
     expect($res->json('data.student'))->not->toHaveKey('missingFields');
 
     $row = $this->postJson('/api/students/query', [])->assertOk()->json('data.0');
-    expect($row)->toBe(['id' => $id, 'lrn' => '●●●●●●●●0001', 'fullName' => 'Ana Cruz', 'gradeLevel' => 'Grade 7', 'archived' => false, 'recordComplete' => true]);
+    expect($row)->toBe(['id' => $id, 'lrn' => '●●●●●●●●0001', 'fullName' => 'Ana Cruz', 'displayName' => 'Ana Cruz', 'gradeLevel' => 'Grade 7', 'archived' => false, 'recordComplete' => true]);
     expect(DB::table('audit_logs')->where('action_type', 'create')->where('target_type', 'student')->count())->toBe(1);
 });
 

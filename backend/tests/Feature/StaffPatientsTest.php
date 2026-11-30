@@ -63,7 +63,7 @@ it('archives staff with a reason, lists and searches active staff by number or n
 
     expect(collect($this->getJson('/api/personnel')->json('data'))->pluck('fullName')->all())->toBe(['Carlo Abad', 'Rosa Lim'])
         ->and($this->getJson('/api/personnel?type=Teacher')->json('data.0.fullName'))->toBe('Rosa Lim')
-        ->and($this->getJson('/api/personnel/search?q=0002')->json('data.0'))->toBe(['id' => (string) ($id + 1), 'staffNumber' => 'STF-0002', 'fullName' => 'Carlo Abad', 'type' => 'Utility worker']);
+        ->and($this->getJson('/api/personnel/search?q=0002')->json('data.0'))->toBe(['id' => (string) ($id + 1), 'staffNumber' => 'STF-0002', 'fullName' => 'Carlo Abad', 'displayName' => 'Carlo Abad', 'type' => 'Utility worker']);
 
     $this->postJson("/api/personnel/{$id}/archive", ['reason' => 'Resigned'])->assertOk()->assertJsonPath('data.archivedSchoolYear', '2026–2027');
     $this->getJson('/api/personnel')->assertJsonCount(1, 'data');

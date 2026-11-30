@@ -94,6 +94,7 @@ final class ArchiveController
                 'id' => (string) Row::int($r, 'id'),
                 'kind' => $kind,
                 'fullName' => PersonName::format((string) Row::str($r, 'first_name'), Row::str($r, 'middle_name'), (string) Row::str($r, 'last_name')),
+                'displayName' => PersonName::short((string) Row::str($r, 'first_name'), Row::str($r, 'middle_name'), (string) Row::str($r, 'last_name')),
                 'sortName' => PersonName::key(Row::str($r, 'last_name').' '.Row::str($r, 'first_name').' '.Row::str($r, 'middle_name')),
                 'rawNumber' => (string) Row::str($r, 'number'),
                 'number' => $kind === 'student' ? Lrn::mask((string) Row::str($r, 'number')) : (string) Row::str($r, 'number'),

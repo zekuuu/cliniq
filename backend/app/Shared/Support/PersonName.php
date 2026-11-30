@@ -19,6 +19,17 @@ final class PersonName
         return implode(' ', array_filter([self::clean($first), self::clean($middle), self::clean($last)], fn (string $p): bool => $p !== ''));
     }
 
+    /**
+     * "First M. Last" for screens (ADR-100): the middle name's first letter only, so "Dela Cruz"
+     * becomes "D.". Printouts, profile headings and forms keep `format()`.
+     */
+    public static function short(string $first, ?string $middle, string $last): string
+    {
+        $middle = self::clean($middle);
+
+        return self::format($first, $middle === '' ? null : mb_strtoupper(mb_substr($middle, 0, 1)).'.', $last);
+    }
+
     /** Case-, accent- and space-insensitive ("José  Peña" equals "jose pena"). */
     public static function key(string $value): string
     {
