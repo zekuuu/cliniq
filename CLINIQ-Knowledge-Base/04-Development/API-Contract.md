@@ -934,7 +934,7 @@ Both roles, the same abilities (ADR-037).
 - Copies: `listBackupLocations` (`api.ts:2502`); tests: `StaffComplaintsBackupDecisions`.
 
 #### `POST /api/backups/locations`
-- Roles: S, A.
+- Roles: S (ADR-052: the clinician manages the locations; the Admin reads the list only, confirmed by Zean Monday, November 30, 2026 — 21:02 PHT). The backend still accepts the Admin until its role guard is added (Backend-Issues-and-TODOs, FIX).
 - Request: `label`, `path`.
 - Response: 201 `BackupLocation`.
 - Errors: 422 "Enter a label for the location.", "Enter the folder or drive path."
@@ -944,7 +944,7 @@ Both roles, the same abilities (ADR-037).
 *`PUT /api/backups/locations/{id}` is removed (Saturday, November 07, 2026 — 13:24 PHT, Round 3): a location is never edited. To change one, add a new location and disable the old. A run's location names come from `backup_location_results` joined to the unchanged `backup_locations.label`, so history keeps them after a location is disabled (the frontend's `locationNames`).*
 
 #### `PUT /api/backups/locations/{id}/enabled`
-- Roles: S, A. Request: `enabled`. Audit: `update backup-location`, "Enabled" or "Disabled"; nothing when unchanged.
+- Roles: S (as `POST /api/backups/locations`; the backend still accepts the Admin until its role guard is added). Request: `enabled`. Audit: `update backup-location`, "Enabled" or "Disabled"; nothing when unchanged.
 - Errors: 422 "Enable another backup location before disabling the last one." when it would leave no location enabled; nothing changes and nothing is logged. Note, Tuesday, November 03, 2026 — 20:16 PHT: frontend review round 2, R32 (Zean: "Block it"; "much better that they cannot both be disabled"; ADR-052 note).
 - Copies: `setBackupLocationEnabled` (`api.ts:2542`); tests: `StaffComplaintsBackupDecisions`. Never deleted.
 
