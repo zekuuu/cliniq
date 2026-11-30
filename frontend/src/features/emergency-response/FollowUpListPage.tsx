@@ -285,7 +285,8 @@ export function FollowUpListPage() {
       cell: (item) =>
         item.status === 'pending' ? (
           <Select
-            className="w-44"
+            // Sized to "Update status", not a fixed 11rem (Zean, November 30, 2026; cliniq-dropdown-patterns).
+            className="w-fit"
             size="sm"
             hideLabel
             label={`Update status for ${patientNumberLabel(item.patient)}, ${item.reason}`}
