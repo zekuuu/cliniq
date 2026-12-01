@@ -88,7 +88,7 @@ The mock has no pagination: it returns whole lists and the screens page them. Li
 
 ### Admin read-only (ADR-038)
 
-The Admin writes only: accounts (ADR-033), calendar events (ADR-042), Backup (ADR-037), own password, and issue reports. Any other write answers 403. The Admin never prints (ADR-038 item 3). The detail of a staff patient's incident does not exist for the Admin: reading one answers 404, not 403, as the mock does (`visibleTo`, `api.ts:1543`). The Admin's totals leave staff incidents out (ADR-053). Calendar counts, the monthly report, the incident trail and approved-report ids may include them (ADR-057). Most of these role rules are route rules in the mock's frontend, not checks in `api.ts`; the backend enforces all of them.
+The Admin writes only: accounts (ADR-033), calendar events (ADR-042), backup runs, verification and backup settings (ADR-037, ADR-099; locations read-only under ADR-101), holiday sync from Settings (ADR-102), own password, and issue reports. Any other write answers 403. The Admin never prints (ADR-038 item 3). The detail of a staff patient's incident does not exist for the Admin: reading one answers 404, not 403, as the mock does (`visibleTo`, `api.ts:1543`). The Admin's totals leave staff incidents out (ADR-053). Calendar counts, the monthly report, the incident trail and approved-report ids may include them (ADR-057). Most of these role rules are route rules in the mock's frontend, not checks in `api.ts`; the backend enforces all of them.
 
 **Roles** in the entries: `S` Staff, `A` Admin/Principal, `—` no sign-in. They come from the Access Summary in `Module-Overview.md`, checked against `AppRoutes.tsx` and the mock's role checks.
 
@@ -167,7 +167,7 @@ Marked **Addition** where the mock has no such function.
 #### `POST /api/auth/logout`
 - Roles: S, A.
 - Request: optional `reason`, one of the summaries the frontend sends (idle sign-out).
-- Response: 204. After the response, a backup runs to every enabled location (the backup at sign-out, ADR-037, ADR-052); with no enabled location nothing runs and the sign-out is unchanged. Built Saturday, November 14, 2026 — 19:09 PHT.
+- Response: 204. After the response, when the sign-out backup switch is on, a backup runs to every enabled location (ADR-037, ADR-052, ADR-099); with the switch off or no enabled location, no sign-out backup runs and the sign-out is unchanged. Built Saturday, November 14, 2026 — 19:09 PHT.
 - Audit: `logout`, target none, optional summary.
 - Copies: `logoutMockSession` (`api.ts:249`); tests: `auditCoverage`.
 
@@ -585,7 +585,7 @@ The Staff role only (ADR-043 item 9). Every endpoint answers 403 to the Admin, e
 - Roles: S.
 - Request: `status`, `reason?`.
 - Response: `FollowUp`.
-- Errors: 404; 422 no reason on Missed or Cancelled.
+- Errors: 404; 422 when Cancelled has no reason. Missed may include a reason but does not require one.
 - Audit: `update follow-up`, "Marked <status>"; no summary when unchanged.
 - Copies: `setFollowUpStatus` (`api.ts:1819`); tests: `ExcuseLettersAndFollowUps`, `auditCoverage`. The reason stays on the record, not in the audit. Since Sunday, November 22, 2026 — 01:30 PHT (ADR-085) Pending and Completed clear the reason, so the Undo of Missed or Cancelled leaves none behind.
 
@@ -1067,9 +1067,9 @@ Each one is business logic the backend must copy exactly, with its source. Tests
 | Letter wording, recipient and id numbering; stored at approval | `lib/excuseLetter.ts`, `api.ts:1480` |
 | Approved letter is fixed; replacement supersedes and opens a draft; voided is never valid | `api.ts:1374`, `:1354` |
 | Outcome changed since approval flag | `api.ts:1466` |
-| Follow-up due state: upcoming, due today, due, overdue after 3 days | `selectors.ts` `followUpDueState` |
-| Follow-up closes as Missed 7 days past its date | `selectors.ts` `withAutoClosedFollowUps` |
-| Missed and Cancelled need a reason; reschedule rules, including a follow-up that reads as Missed (Q7) | `api.ts:1819`, `:1833` |
+| Follow-up due state: upcoming, due today, due for days 1–3 after the date, overdue from day 4 | `selectors.ts` `followUpDueState` |
+| Follow-up closes as Missed once more than 7 days have passed after its date | `selectors.ts` `withAutoClosedFollowUps` |
+| Cancelled needs a reason; Missed may include one; reschedule rules, including a follow-up that reads as Missed (Q7) | `FollowUpService.php:137-151`, `api.ts:1819`, `:1833` |
 
 **Incidents**
 
@@ -1077,7 +1077,7 @@ Each one is business logic the backend must copy exactly, with its source. Tests
 |---|---|
 | Stage 1 saves patient, complaint, event time and optional notes; typed readings are rejected (ADR-094) | `IncidentService::stageOne` |
 | Escalation: same patient, not in error, once; time from the visit; counted once as the incident | `api.ts:1578-1584`, ADR-036, `selectors.ts` `countedVisits` |
-| Completion needs one of: treatment notes, a medicine, a notification, a referral, a no-further-action reason | `lib/itemsGiven.ts` `incidentCompletionBlocker` |
+| Stage 2 completion fields are optional; a completed incident may be approved without treatment, medicine, notification, referral, or a no-further-action reason (ADR-065) | `IncidentService::stageTwo`, `lib/itemsGiven.ts` |
 | Medicines fixed after Stage 2; notes fixed after approval | `api.ts:1661-1669` |
 | Only a completed report is approved | `api.ts:1762` |
 | Admin sees no staff incidents | `api.ts:1543` |
@@ -1097,7 +1097,7 @@ Each one is business logic the backend must copy exactly, with its source. Tests
 | Lines keep name and unit snapshots | `api.ts:2212` |
 | Visit edit: `visit_edited` adjustments, returned to the original batches, latest first | `api.ts:2135`, `:2155` |
 | Restock adds a batch; expiry or explicit none; not in the past | `api.ts:1979` |
-| Adjust Stock: reason list, note for `other`, batch not below 0, disposal only from expired | `api.ts:2041` |
+| Adjust Stock: reason list, optional note for every reason, batch not below 0, disposal only from expired | `api.ts:2041` |
 | Avoid-if-allergic words: distinct, warn only | `api.ts:1909`, `lib/itemsGiven.ts` `allergyMatches` |
 | Medicine named in notes: a hint | `lib/itemsGiven.ts` `itemsNamedInNotes` |
 
@@ -1117,6 +1117,7 @@ Each one is business logic the backend must copy exactly, with its source. Tests
 | Frequent visitors, in clinic now, due follow-ups | `selectors.ts` |
 | Calendar day counts and tag de-duplication | `dashboard.ts` `buildCalendarDays` |
 | Backup alert: never, failed, stale after 48 hours | `api.ts:2479` |
+| Separate backup attention: scheduler missing or a lagging enabled location | `DashboardService.php:139-141`, `AttentionChips.tsx:125-142` |
 | Backup status and verification need | `selectors.ts` `backupStatus` |
 | Audit Log target labels and filters | `selectors.ts` `auditLogList` |
 | Starting values | `mock-db.json` `config`, ADR-051 |
@@ -1132,10 +1133,10 @@ None of these exist in the mock. Each is an addition, and none is built before i
 | Lockout stored on the account | B2 | `failed_login_count`, `locked_until` |
 | Fixed 7-day session, per-role idle sign-out and keep-alive, disabled account check | B0.5, B2. B0.5 gains the session middleware; B2 makes it per role (Sunday, November 08, 2026 — 18:35 PHT) | Q4, Q5, [Idle sign-out](#idle-sign-out) |
 | Health route | B0 | D15 |
-| Holiday sync job and the stale warning | B9 | ADR-020; fills `GET /api/calendar/holidays` |
+| Holiday sync job, Settings sync and the stale warning | B9 | ADR-020, ADR-101, ADR-102; `GET /api/calendar/holidays` and `GET`/`POST /api/calendar/holidays/sync` |
 | Follow-up auto-close job | B5 | Q7 |
-| Backup job: folders, zip, checksum, pruning to 60, drive check | B10 | ADR-052; a browser cannot do this |
-| Backup status writer | B10 | The scheduled script writes a status file, Laravel ingests it |
+| Backup job: folders, zip, checksum, GFS retention, drive check | B10 | ADR-052, ADR-099; a browser cannot do this |
+| Backup log writer | B10 | `BackupService` writes `backup_logs` and `backup_location_results` directly; no status-file ingest |
 | Audit log writer and reader | B3 | The reader is `GET /api/audit-log`; the writer is the `AuditLogger` of item B0.7 |
 | Retention purge, `db:verify` | Later | `ERD.md` sections 7 and 8 |
 | Yearly registrar import | Later | ADR-047; waits for the file format and the privacy agreement |

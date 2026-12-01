@@ -51,7 +51,7 @@ For each item, in the order it was built:
 
 1. **Countercheck against the mock API.** Go back to the mock function and its tests. Does the endpoint apply the same validation, the same order of checks, the same rejection messages and the same side effects (stock lowered, excuse letter prepared, follow-up created, counts changed)? Treat it as grading against a rubric, not "looks about right".
 2. **Audit.**
-   - **Permissions.** The access matrix in `Module-Overview.md` (Access Summary) against the route middleware, for Staff, Admin / Principal and no sign-in. An Admin never writes; a missing sign-in is 401; a wrong role is 403.
+   - **Permissions.** Check the access matrix in `Module-Overview.md` (Access Summary) against the route middleware for Staff, Admin / Principal and no sign-in. Admin writes are limited to the actions explicitly allowed there, including accounts, school events, backup settings and verification, and holiday sync; a missing sign-in is 401; a wrong role is 403.
    - **Audit trail.** Every create, update, approve, print, archive, sign-in and opened profile or incident report records who, what, which record and when. The summary names fields, never values (ADR-017); no LRN, name or birthdate ever reaches the audit log, a log file or an error message.
    - **Display privacy.** A response that lists several students carries the masked LRN and never a birthdate or age (ADR-004, ADR-040, ADR-054). A URL never carries an LRN (ADR-028).
    - **Error format.** One shape for every error: validation, business rejection, 401, 403, 404, 419, 429 and 500. A 500 never leaks a stack trace, a query or a record.
