@@ -12,6 +12,7 @@ enum AuditTarget: string
     case CalendarEvent = 'calendar-event';
     case ExcuseLetter = 'excuse-letter';
     case FollowUp = 'follow-up';
+    case HolidaySync = 'holiday-sync';
     case Incident = 'incident';
     case IncidentEscalation = 'incident-escalation';
     case IncidentReport = 'incident-report';

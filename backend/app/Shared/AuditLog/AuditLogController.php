@@ -30,7 +30,7 @@ final class AuditLogController
 {
     /** The filter buckets (mock `auditTargetTypes`). */
     public const BUCKETS = ['student', 'visit', 'incident', 'inventory', 'user', 'report', 'backup', 'follow-up',
-        'calendar-event', 'sports-report', 'staff', 'backup-location', 'school-year'];
+        'calendar-event', 'sports-report', 'staff', 'backup-location', 'school-year', 'holiday-sync'];
 
     /** Display word per recorded kind (mock `AUDIT_RECORD_KINDS`). */
     private const KINDS = [
@@ -42,7 +42,7 @@ final class AuditLogController
         'inventory-adjustment' => 'Inventory', 'user' => 'User', 'follow-up' => 'Follow-up', 'followup' => 'Follow-up',
         'report' => 'Report', 'backup' => 'Backup', 'issue-report' => 'Issue report', 'calendar-event' => 'Calendar event',
         'sports-report' => 'Sports Report', 'staff' => 'Staff', 'backup-location' => 'Backup location',
-        'school-year' => 'School year', 'print-document' => 'Printed document',
+        'school-year' => 'School year', 'print-document' => 'Printed document', 'holiday-sync' => 'Holiday sync',
     ];
 
     /** Fixed print keys and the titles the server builds (contract Q18). */
@@ -231,7 +231,7 @@ final class AuditLogController
     /** `bucket()` in SQL, for the Module filter. Keep the IN list equal to `BUCKETS`. */
     private const BUCKET_SQL = "(CASE WHEN a.target_type LIKE 'inventory%' THEN 'inventory' WHEN a.target_type = 'followup' THEN 'follow-up'"
         ." WHEN a.target_type LIKE 'incident-stage%' OR a.target_type = 'incident-report' THEN 'incident'"
-        ." WHEN a.target_type IN ('student', 'visit', 'incident', 'inventory', 'user', 'report', 'backup', 'follow-up', 'calendar-event', 'sports-report', 'staff', 'backup-location', 'school-year')"
+        ." WHEN a.target_type IN ('student', 'visit', 'incident', 'inventory', 'user', 'report', 'backup', 'follow-up', 'calendar-event', 'sports-report', 'staff', 'backup-location', 'school-year', 'holiday-sync')"
         ." THEN a.target_type ELSE 'report' END)";
 
     /** The Module column's word (`KINDS`, kept equal); no target reads "No record", as on the screen. */
@@ -244,7 +244,7 @@ final class AuditLogController
         ." WHEN 'follow-up' THEN 'Follow-up' WHEN 'followup' THEN 'Follow-up' WHEN 'report' THEN 'Report' WHEN 'backup' THEN 'Backup'"
         ." WHEN 'issue-report' THEN 'Issue report' WHEN 'calendar-event' THEN 'Calendar event' WHEN 'sports-report' THEN 'Sports Report'"
         ." WHEN 'staff' THEN 'Staff' WHEN 'backup-location' THEN 'Backup location' WHEN 'school-year' THEN 'School year'"
-        ." WHEN 'print-document' THEN 'Printed document' ELSE 'Record' END) END)";
+        ." WHEN 'print-document' THEN 'Printed document' WHEN 'holiday-sync' THEN 'Holiday sync' ELSE 'Record' END) END)";
 
     /** The Record column as shown: the masked LRN, the Staff No., or the stored label. */
     private const LABEL_SQL = "(CASE WHEN a.target_type IS NULL THEN '' WHEN s.lrn IS NOT NULL THEN CONCAT('●●●●●●●●', RIGHT(s.lrn, 4))"

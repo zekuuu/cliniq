@@ -14,6 +14,8 @@ use App\Shared\Settings\SettingsService;
 use App\Shared\Support\ClinicTime;
 use App\Shared\Support\Row;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -28,6 +30,11 @@ use Illuminate\Validation\ValidationException;
  */
 final class BackupService
 {
+    /** One backup at a time: the nightly run, Back up now and the sign-out backup (ADR-102 follow-up). */
+    public const RUN_LOCK = 'cliniq:backup-run';
+
+    public const RUNNING_MESSAGE = 'A backup is already running. Try again in a few minutes.';
+
     public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings, private readonly BackupSchedule $schedule) {}
 
     /** @return array<string, mixed> `BackupStatusView`: latest, needsVerification, recentFailure, history, verifiedByName */
@@ -92,6 +99,24 @@ final class BackupService
         if (! class_exists(\ZipArchive::class)) {
             throw new ApiError(503, 'server_error', "Backups need PHP's zip extension. Turn on extension=zip in php.ini and restart the server.");
         }
+        // 60 minutes: longer than any backup (the dump alone may take 600 s), and a power-off frees it within the hour.
+        $lock = Cache::lock(self::RUN_LOCK, 3600);
+        if (! $lock->get()) {
+            throw new BusinessRuleViolation('backup_running', self::RUNNING_MESSAGE);
+        }
+        try {
+            return $this->runLocked($locations, $userId, $role);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * @param  Collection<int, \stdClass>  $locations
+     * @return array<string, mixed>
+     */
+    private function runLocked(Collection $locations, ?int $userId, string $role): array
+    {
         $now = CarbonImmutable::now();
         $stamp = $now->format('Y-m-d_Hi');
         $file = 'cliniq-'.$now->format('Y-m-d_\a\t_H-i').'.zip'; // cliniq-2026-11-19_at_20-19.zip: the date, then the time (Zean, November 19, 2026)

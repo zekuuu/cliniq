@@ -136,7 +136,7 @@ it('syncs holidays monthly when online, keeps the last good list when offline, a
     $this->artisan('cliniq:sync-holidays')->expectsOutput('Holidays are up to date.')->assertSuccessful();
 
     $this->travel(31)->days();
-    $this->artisan('cliniq:sync-holidays')->expectsOutput('Holiday sync failed; the last good list stays. It will try again tomorrow.')->assertSuccessful();
+    $this->artisan('cliniq:sync-holidays')->expectsOutput('Holiday sync failed; the last good list stays. It tries again at the next hourly check (7:00 to 17:00).')->assertSuccessful();
     expect(DB::table('holidays')->count())->toBe(2)->and(DB::table('holiday_sync_runs')->orderBy('id')->pluck('status')->all())->toBe(['ok', 'failed']);
 
     signIn($this->staff);
@@ -156,16 +156,17 @@ it('counts a student with no recorded sex as a student, never as female or as st
         ->toBe(['female' => ['students' => 2, 'staff' => 1], 'male' => ['students' => 1, 'staff' => 0], 'noSexRecorded' => 1, 'noSexRecordedParts' => ['students' => 1, 'staff' => 0]]);
 });
 
-it('records an unreachable holiday source and an empty source URL as failed runs, never throwing', function () {
+it('records an unreachable holiday source as a failed run and an empty source URL as off, never throwing', function () {
     // The clinic PC is offline most days (ADR-029): this is the normal path, not an error for the scheduler.
     Http::fake(fn () => throw new ConnectionException('Could not resolve host'));
-    $this->artisan('cliniq:sync-holidays')->expectsOutput('Holiday sync failed; the last good list stays. It will try again tomorrow.')->assertSuccessful();
+    $this->artisan('cliniq:sync-holidays')->expectsOutput('Holiday sync failed; the last good list stays. It tries again at the next hourly check (7:00 to 17:00).')->assertSuccessful();
 
+    // ADR-102: an empty source is off; the hourly check records nothing.
     config(['cliniq.holiday_source_url' => '']);
-    $this->artisan('cliniq:sync-holidays')->expectsOutput('Holiday sync failed; the last good list stays. It will try again tomorrow.')->assertSuccessful();
+    $this->artisan('cliniq:sync-holidays')->expectsOutput('Automatic sync is off: no holiday source is set.')->assertSuccessful();
 
     expect(DB::table('holiday_sync_runs')->orderBy('id')->get(['status', 'error_message'])->map(fn ($r) => [$r->status, $r->error_message])->all())
-        ->toBe([['failed', 'Could not resolve host'], ['failed', 'No holiday source is set (CLINIQ_HOLIDAY_SOURCE_URL).']]);
+        ->toBe([['failed', 'Could not resolve host']]);
 
     signIn($this->staff);
     $this->getJson('/api/calendar/holidays?from=2026-11-01&to=2026-11-30')->assertOk()

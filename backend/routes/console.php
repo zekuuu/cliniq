@@ -21,7 +21,8 @@ Artisan::command('cliniq:close-missed-follow-ups', function (FollowUpService $fo
 
 Schedule::command('cliniq:close-missed-follow-ups')->dailyAt('00:15');
 
-// ADR-020 (Zean, November 13, 2026): once a month when online; a failed try (no internet) runs again the next day.
+// ADR-020 (Zean, November 13, 2026): once a month when online; a failed try (no internet) runs again at the
+// next hourly check (ADR-102). Settings has a "Sync holidays now" button for the same sync (ADR-102).
 Artisan::command('cliniq:sync-holidays {--force : Fetch even if the last good sync is recent} {--file= : Import a local holidays-ph.json instead}', function (CalendarService $calendar): void {
     $file = Row::text($this->option('file'));
     $result = $calendar->sync((bool) $this->option('force'), $file !== '' ? $file : null);
@@ -74,6 +75,9 @@ Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=
     try {
         $status = $backups->run(is_numeric($user) ? (int) $user : null, is_string($role) ? $role : 'system');
     } catch (BusinessRuleViolation|ApiError $e) {
+        if ($e instanceof BusinessRuleViolation && $e->rule === 'backup_running' && $this->option('if-due')) {
+            return 0; // another backup is running; the scheduled check skips quietly (ADR-102 follow-up)
+        }
         $this->error($e->getMessage());
 
         return 1;
@@ -84,7 +88,11 @@ Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=
     return 0;
 })->purpose('Back up the database to every enabled backup location');
 
-Schedule::command('cliniq:backup --if-due')->everyMinute()->withoutOverlapping();
+// A 10-minute overlap lock, so a power-off does not block backups for 24 hours; BackupService's own
+// 60-minute lock keeps a long backup from starting twice (Zean, December 1, 2026; ADR-102 follow-up).
+Schedule::command('cliniq:backup --if-due')->everyMinute()->withoutOverlapping(10);
 
-// Hourly while the clinic PC is on, so a day the PC was off at the usual time still syncs.
-Schedule::command('cliniq:sync-holidays')->hourly()->between('7:00', '18:00')->withoutOverlapping();
+// On the hour from 7:00 to 17:00, school time (Zean, December 1, 2026), while the clinic PC is on, so a day
+// the PC was off at the usual time still syncs. A cron range: between() would skip its own end hour (ADR-102).
+// The 10-minute overlap lock: a power-off leaves it for 10 minutes, not 24 hours (ADR-102).
+Schedule::command('cliniq:sync-holidays')->cron('0 7-17 * * *')->withoutOverlapping(10);

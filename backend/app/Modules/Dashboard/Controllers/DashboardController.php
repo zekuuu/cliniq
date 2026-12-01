@@ -60,6 +60,20 @@ final class DashboardController
         return response()->json(['data' => $this->calendar->events($from, $to)]);
     }
 
+    /** The Holidays section of Settings (ADR-102): both roles. */
+    public function holidaySyncStatus(): JsonResponse
+    {
+        return response()->json(['data' => $this->calendar->syncStatus()]);
+    }
+
+    /** "Sync holidays now" (ADR-102): this year and next, forced; refusals are 409 with a plain message. */
+    public function syncHolidays(Request $request): JsonResponse
+    {
+        $user = AuthController::user($request);
+
+        return response()->json(['data' => $this->calendar->syncFromSettings($user->id, $user->role)]);
+    }
+
     public function storeEvent(Request $request): JsonResponse
     {
         $user = AuthController::user($request);

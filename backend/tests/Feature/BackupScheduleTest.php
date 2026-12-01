@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\BackupService;
 use App\Modules\UserManagement\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -121,4 +124,30 @@ it('does not back up at sign-out when that is turned off (ADR-099)', function ()
     $this->withoutDefer();
     $this->postJson('/api/auth/logout')->assertNoContent();
     expect(DB::table('backup_logs')->count())->toBe(0);
+});
+
+// ADR-102 follow-up (Zean, December 1, 2026): a 10-minute overlap lock on the schedule, and the backup's own 60-minute lock.
+it('gives the backup schedule a 10-minute overlap lock', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'cliniq:backup --if-due'));
+    expect($event->withoutOverlapping)->toBeTrue()->and($event->expiresAt)->toBe(10);
+});
+
+it('starts no second backup while one is running: the check skips quietly and Back up now answers 409', function () {
+    scheduleLocation('Internal drive');
+    $lock = Cache::lock(BackupService::RUN_LOCK, 3600);
+    expect($lock->get())->toBeTrue();
+    $this->artisan('cliniq:backup --if-due')->assertExitCode(0);
+    $this->postJson('/api/backups/run')->assertStatus(409)->assertJsonPath('rule', 'backup_running')
+        ->assertJsonPath('message', 'A backup is already running. Try again in a few minutes.');
+    expect(DB::table('backup_logs')->count())->toBe(0);
+    $lock->release();
+    $this->postJson('/api/backups/run')->assertOk();
+    expect(DB::table('backup_logs')->count())->toBe(1);
+});
+
+it('releases the backup lock after a failed backup', function () {
+    scheduleLocation('Internal drive');
+    Process::fake(fn () => Process::result('', 'mysqldump: access denied', 2));
+    $this->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.status', 'failed');
+    expect(Cache::lock(BackupService::RUN_LOCK, 1)->get())->toBeTrue();
 });

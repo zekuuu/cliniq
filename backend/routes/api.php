@@ -96,6 +96,9 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::get('dashboard/cluster-alerts', [DashboardController::class, 'clusters']);
         Route::get('calendar/days', [DashboardController::class, 'days']);
         Route::get('calendar/holidays', [DashboardController::class, 'holidays']);
+        // Settings, Holidays (ADR-102): both roles, like running a backup; one click per 30 seconds per user.
+        Route::get('calendar/holidays/sync', [DashboardController::class, 'holidaySyncStatus']);
+        Route::post('calendar/holidays/sync', [DashboardController::class, 'syncHolidays'])->middleware('throttle:holiday-sync');
         Route::get('calendar/events', [DashboardController::class, 'events']);
         Route::post('calendar/events', [DashboardController::class, 'storeEvent']);
         Route::put('calendar/events/{id}', [DashboardController::class, 'updateEvent'])->whereNumber('id');

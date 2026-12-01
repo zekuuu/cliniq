@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-pest()->extend(TestCase::class)->in('Feature', 'Unit');
+// No test reaches the network: an outgoing request without an Http::fake fails (ADR-102, the holiday sync).
+pest()->extend(TestCase::class)->beforeEach(fn () => Http::preventStrayRequests())->in('Feature', 'Unit');
 
 /** Requests from the SPA's own origin, so Sanctum starts the session cookie as in the browser. */
 function asSpa(): TestCase

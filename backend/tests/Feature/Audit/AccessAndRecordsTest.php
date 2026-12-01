@@ -42,6 +42,7 @@ const ADMIN_MAY = [
     // backups: run, verify, read the locations (ADR-037); Staff manage the locations (ADR-052, ADR-101); audit log, view; issue reports (Q12)
     'GET api/backups/status', 'POST api/backups/verify-latest', 'POST api/backups/run', 'GET api/backups/locations',
     'GET api/settings/backup', 'PUT api/settings/backup', // ADR-099
+    'GET api/calendar/holidays/sync', 'POST api/calendar/holidays/sync', // ADR-102
     'GET api/audit-log', 'POST api/audit/views', 'POST api/issue-reports', 'GET api/issue-reports',
 ];
 
