@@ -1,0 +1,11 @@
+Date/Day/Time: Tuesday, December 01, 2026 — 20:02 PHT
+Agent: Codex
+Task: Standalone Project Plan and SRS Markdown audit on main 057b099d
+Status: Partial
+Prompt/Request: Zean invoked `$update-project-docs` to audit every section of the Markdown Project Plan and SRS copies against the current Knowledge Base and READMEs, mark needed edits in color, and leave review, commit and push to Zean.
+Files Modified: Project Plan sections 07 and 10, SRS section 10, both generated combined copies, Figures 1 and 5 PNGs; WHAT-CHANGED; Project Documents README; Start Here; source pages Module Overview, Roles and Permissions, Data Dictionary, ERD, and API Contract; this session, Project-Docs-Audit-2026-12-01/NOTES.md, and Frontend Changelog. Earlier uncommitted `/update-docs` edits remain in the working tree.
+Changes Made: Corrected Plan Figure 1 and Figure 5 Monthly Report PDF handoffs, FR-06 follow-up day boundaries, and Table 8 network wording; added SRS DR-044 restock expiry validation; corrected stale and ambiguous source statements about patient IDs, follow-up reasons, backup permissions, school events, archive reasons, stock limits, Stage 2, and sign-out backup behavior. Documented five new edits and unresolved claims.
+Reason: Read-only auditors found four further Plan errors, one SRS omission, and source wording that conflicted with code or ADRs.
+Testing Performed: `npm run docs:documents -- --diagrams` rendered five figures through Playwright Chromium; Figures 1 and 5 were viewed, and unrelated rerenders were restored. `docs:documents -- --check`, `docs:check`, and `git diff --check` passed. Combined copies have the corrected clean text and no markers. A sample marked table row rendered with `math-renderer` through `gh api markdown`. No database command was run.
+Known Issues: At the time of this December 1 entry, the previous aggregate Unverifiable counts could not be mapped to individual claims, and exhaustive source-to-copy mapping and the independent Fine-statement sample were incomplete. The December 2 continuation completed the current-system sample but not exhaustive clause mapping; see its separate session log.
+Next Steps: See the December 2 continuation for final review status. Zean reviews the marked copies and changed diagrams, then commits and pushes if approved. Do not change the original Word/PDF files.
