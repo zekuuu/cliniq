@@ -90,11 +90,19 @@ Provides path-based screens with one role-guarded route table. The same ~~$\text
 <tr><td>Charts</td><td>Chart.js 4 with react-chartjs-2</td><td>Is lighter than the alternative considered, which matters on a 4 GB workstation. Each chart has a table fallback.</td></tr>
 <tr><td>Backend</td><td>Laravel 13 (PHP 8.3 or newer) with Laravel Sanctum 4 in SPA cookie mode</td><td>Is a mature framework with built-in validation, scheduling, and testing. Sanctum suits a React and Laravel pairing and avoids storing tokens in the browser (Laravel, n.d.).</td></tr>
 <!-- p.24 -->
-<tr><td>Database</td><td>MariaDB 10.11 (from XAMPP)</td><td>Is free, MySQL-compatible, and enforces schema rules through CHECK, UNIQUE, and foreign-key constraints.</td></tr>
+<tr><td>Database</td><td>
+
+MariaDB ~~$\textcolor{red}{\text{10.11}}$~~**$\textcolor{green}{\text{10.4 or later}}$** (from XAMPP)
+
+</td><td>Is free, MySQL-compatible, and enforces schema rules through CHECK, UNIQUE, and foreign-key constraints.</td></tr>
 <tr><td>Local server</td><td>XAMPP (Apache 2.4 and PHP 8.5)</td><td>Gives the same environment on every development machine and on the clinic workstation, and serves the frontend and API from one origin.</td></tr>
 <tr><td>Testing and quality</td><td>Vitest, React Testing Library, Pest, Laravel Pint, and Larastan</td><td>Provide automated checks for both sides, code style, and static analysis.</td></tr>
-<tr><td>Scheduling</td><td>Laravel scheduler run by Windows Task Scheduler</td><td>Runs the daily backup without extra software.</td></tr>
+<tr><td>Scheduling</td><td>Laravel scheduler run by Windows Task Scheduler</td><td>
+
+~~$\textcolor{red}{\text{Runs the daily backup without extra software.}}$~~**$\textcolor{green}{\text{Runs the backup check, holiday sync, and missed-follow-up close job. npm run scheduler:install installs the task on the clinic PC.}}$**
+
+</td></tr>
 <tr><td>Version control</td><td>Git and GitHub</td><td>Records the change history, supports review, and provides the handover copy of the source.</td></tr>
 </table>
 
-The closest existing product in scope is Medical Tracker. Compared with it, the chosen stack lets CLINIQ run on the clinic computer without internet or subscription. It also supports features specific to the MCA clinic: a two-stage incident form for emergencies, an excuse-letter approval workflow, Sports Reports for PE instructors, batch-level stock tracking with disposal of expired items, archiving by school year with a retention rule, a display-privacy rule for shared screens, and self-checking backups. All tools are free and open source.
+The closest existing product in scope is Medical Tracker. Compared with it, the chosen stack lets CLINIQ run on the clinic computer ~~$\textcolor{red}{\text{without internet or subscription}}$~~**$\textcolor{green}{\text{without needing internet for core clinic work or a subscription}}$**. It also supports features specific to the MCA clinic: a two-stage incident form for emergencies, an excuse-letter approval workflow, Sports Reports for PE instructors, batch-level stock tracking with disposal of expired items, archiving by school year with a retention rule, a display-privacy rule for shared screens, and self-checking backups. All tools are free and open source.

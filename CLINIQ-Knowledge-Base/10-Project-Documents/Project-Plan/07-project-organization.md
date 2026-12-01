@@ -25,7 +25,8 @@ flowchart TB
   C(("<b>CLINIQ</b><br><b>(clinic workstation)</b>"))
   CEIT -. milestone review .-> C
   CLIN -- "records,<br>reports" --> C
-  PRIN -- "reads on screen, manages accounts;<br>Monthly Report (PDF)" --> C
+  PRIN -- "reads on screen,<br>manages accounts" --> C
+  CLIN -. "sends Monthly Report PDF" .-> PRIN
   REG -. CSV file .-> C
   PE -. referral .-> C
   PAR -- "phone call by<br>clinician" --> C

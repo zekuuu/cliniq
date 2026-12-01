@@ -58,8 +58,16 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 <tr><td>Automated alerts and notifications</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td></tr>
 <tr><td>Automated report generation</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Data backup</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td></tr>
-<tr><td>Cloud-based / multi-device access</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td></tr>
-<tr><td>Integration with the school information system</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td></tr>
+<tr><td>Cloud-based / multi-device access</td><td align="center">–</td><td align="center">✓</td><td align="center">
+
+~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**
+
+</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td></tr>
+<tr><td>Integration with the school information system</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">
+
+~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**
+
+</td><td align="center">–</td></tr>
 <tr><td>Medicine inventory management</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Medical supply and treatment material tracking</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
 <tr><td>Stock-level monitoring and low-stock alerts</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
@@ -87,4 +95,4 @@ CLINIQ adopts the following current best practices:
 - Aggregated dashboards and automated reports (E-Konsulta and ClinicSync).
 - Structured user acceptance evaluation, which follows the published usability testing of ClinicSync.
 
-CLINIQ differs in its deployment. It runs on the clinic’s existing workstation at http://localhost without internet access, subscription, or new hardware, because this is the constraint under which the client operates.
+CLINIQ differs in its deployment. It runs on the clinic’s existing workstation at http://localhost ~~$\textcolor{red}{\text{without internet access}}$~~**$\textcolor{green}{\text{without needing internet for core clinic work}}$**, subscription, or new hardware, because this is the constraint under which the client operates.

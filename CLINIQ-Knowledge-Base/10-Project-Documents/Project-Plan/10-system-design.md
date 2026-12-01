@@ -34,7 +34,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <!-- p.26 -->
 <tr><td>FR-06</td><td>
 
-<b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up overdue after three days and close it automatically after seven; these starting values are settings that the School Clinician ~~$\textcolor{red}{\text{confirms.}}$~~**$\textcolor{green}{\text{confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.}}$**
+<b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up ~~$\textcolor{red}{\text{overdue after three days and close it automatically after seven}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date and close it automatically once more than seven days have passed}}$**; these starting values are settings that the School Clinician ~~$\textcolor{red}{\text{confirms.}}$~~**$\textcolor{green}{\text{confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.}}$**
 
 </td></tr>
 <tr><td>FR-07</td><td>
@@ -50,7 +50,7 @@ Each requirement states one behavior that the team can verify through testing. T
 </td></tr>
 <tr><td>FR-10</td><td>
 
-<b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster ~~$\textcolor{red}{\text{alert}}$~~**$\textcolor{green}{\text{alert (Staff only)}}$**, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A ~~$\textcolor{red}{\text{monthly }}$~~holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays or the list cannot be loaded}}$**. The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.
+<b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster ~~$\textcolor{red}{\text{alert}}$~~**$\textcolor{green}{\text{alert (Staff only)}}$**, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A ~~$\textcolor{red}{\text{monthly }}$~~holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays, the last good list is stale or cannot load, or next year is missing in December}}$**. **$\textcolor{green}{\text{Both roles can sync this year and next year's holidays from Settings.}}$** The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.
 
 </td></tr>
 <tr><td>FR-11</td><td>
@@ -78,7 +78,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><td>NFR-01</td><td><b>Performance.</b> Run on the existing Intel Core i3, 4 GB RAM workstation without perceptible lag during data entry. The frontend is prebuilt into static files.</td></tr>
 <tr><td>NFR-02</td><td><b>Security and privacy.</b> Protect data with bcrypt-hashed passwords, 7-day sessions, per-role idle sign-out with a warning, authenticator-based recovery, an offline password reset for the Admin account, and data handling in line with Republic Act No. 10173. Lock an account for five minutes after five failed sign-ins and record the lockout in the audit log without recording password values.</td></tr>
 <tr><td>NFR-03</td><td><b>Audit and retention.</b> Retain the audit log for ten years; the application’s database account cannot update or delete audit log rows. Retain student and staff-patient records for five years from archive. The retention policy is defined, and the tool that purges old records is planned.</td></tr>
-<tr><td>NFR-04</td><td><b>Offline operation and deployment.</b> Function fully offline, hosted on the clinic workstation and used only there at http://localhost, with Windows Firewall blocking inbound connections. Apply physical controls because the clinic room is shared and unlocked: a Windows sign-in password, a screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro.</td></tr>
+<tr><td>NFR-04</td><td><b>Offline operation and deployment.</b> ~~$\textcolor{red}{\text{Function fully offline, hosted on the clinic workstation and used only there at http://localhost}}$~~**$\textcolor{green}{\text{Keep core clinic work available without public internet, while an optional holiday refresh uses internet when available; host CLINIQ on the clinic workstation and use it only there at http://localhost}}$**, with Windows Firewall blocking inbound connections. Apply physical controls because the clinic room is shared and unlocked: a Windows sign-in password, a screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro.</td></tr>
 <tr><td>NFR-05</td><td>
 
 <b>Backup and recovery.</b> Keep ~~$\textcolor{red}{\text{the latest 60 daily backups}}$~~**$\textcolor{green}{\text{backups on a rotation (every backup of the last 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months)}}$** per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least <!-- p.28 --> one location on a drive kept away from the clinic room. The system makes no cloud copy.
@@ -107,7 +107,11 @@ Acts as both the application server and the database server. The planned minimum
 <tr><td>Development computers of the team</td><td>Each runs the same XAMPP setup as the clinic workstation.</td></tr>
 <!-- p.29 -->
 <tr><td>Servers</td><td>Apache and MariaDB on the clinic workstation</td><td>No external server, virtual desktop, or cloud resource is used. Apache listens on 127.0.0.1 only.</td></tr>
-<tr><td>Network</td><td>School LAN and Wi-Fi (PLDT Fiber)</td><td>Exists but is not used by CLINIQ. The Internet is optional and used only for the holiday list synchronization.</td></tr>
+<tr><td>Network</td><td>School LAN and Wi-Fi (PLDT Fiber)</td><td>
+
+~~$\textcolor{red}{\text{Exists but is not used by CLINIQ. The Internet is optional and used only for the holiday list synchronization.}}$~~**$\textcolor{green}{\text{CLINIQ is accessed only on the clinic PC at localhost; school LAN devices cannot connect to it. The PC may use an internet connection for optional holiday list synchronization.}}$**
+
+</td></tr>
 <tr><td rowspan="2">Software</td><td>
 
 XAMPP (Apache, PHP, and MariaDB), Composer, and Node.js ~~$\textcolor{red}{\text{22 or later}}$~~**$\textcolor{green}{\text{22.22.2 or a later 22.x, 24.15 or a later 24.x, or 26 or later}}$** (development only)
@@ -160,14 +164,14 @@ flowchart LR
     DATA["DATA<br>MariaDB<br>47 tables<br>127.0.0.1:3306"]
     TS["Task Scheduler<br>(schedule:run each minute)"]
   end
-  PRIN["Principal<br>Monthly Report<br>(print or Save as PDF)"]
+  PRIN["Principal<br>receives Monthly Report PDF<br>from the clinician"]
   BACK["Backup drive<br>(USB or second drive,<br>kept away from<br>the clinic room)"]
   USER --> PRES
   PRES <--> FE
   PRES <--> API
   API <--> DATA
   TS --> API
-  PRES -.-> PRIN
+  PRES -. "clinician saves and sends PDF" .-> PRIN
   API -- "daily backup (zip)" --> BACK
   classDef box fill:#e8f2e8,stroke:#2f6b3a
   classDef out fill:#fdfbd3,stroke:#7a7a2a
