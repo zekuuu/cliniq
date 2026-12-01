@@ -84,7 +84,7 @@ The current implementation of CLINIQ has the following documented limitations:
 
 **Functional limitations:**
 
-- CLINIQ supports, but does not replace, clinical judgment. Steps that need human judgment — the parent phone call, contact verification with the Registrar’s Office, printing and handwritten signing of incident reports, and confirmation of treatment dispositions remain with clinic staff.
+- CLINIQ supports, but does not replace, clinical judgment. Steps that need human judgment — the parent phone call, ~~$\textcolor{red}{\text{contact verification with the Registrar’s Office, }}$~~printing and handwritten signing of incident reports, and confirmation of treatment dispositions remain with clinic staff.
 - Frequent-visitor flags and symptom-clustering alerts are warnings only, never a diagnosis or a suggested action.
 - Allergy wording and vital-sign warnings are informational, and the system makes no automated dosing or safety decisions.
 - The excuse letter is a clinic-issued document distinct from a hospital-issued medical certificate, which CLINIQ does not generate.
@@ -101,7 +101,7 @@ CLINIQ interacts with Mendez Christian Academy’s stakeholders as follows:
 - School Clinician – Primary operator; performs clinical work, inventory, reports, backups, and printing on the clinic workstation. Other designated staff who cover the clinic when the School Clinician is away each have their own account.
 - School Administration / Principal – Manages user accounts and has limited, read-oriented access to clinic data, reports, and the Clinic Overview Dashboard. Signs the printed incident report by ~~$\textcolor{red}{\text{hand.}}$~~**$\textcolor{green}{\text{hand. Uses the Admin account at the clinic workstation and receives the Monthly Report as a PDF from the School Clinician.}}$**
 - PE/Sports Instructor – Refers injured students on a physical referral slip (logged by the School Clinician); receives Sports Reports the School Clinician prepares. Has no system access.
-- Registrar’s Office – Source of authoritative student information, including the yearly student list; consulted to verify unreachable parent contact numbers.
+- Registrar’s Office – Source of authoritative student information, including the yearly student ~~$\textcolor{red}{\text{list; consulted to verify unreachable parent contact numbers}}$~~**$\textcolor{green}{\text{list}}$**.
 - Parents and Guardians – Have no system access; receive emergency notifications through a phone call placed by clinic staff using contact information retrieved from the system.
 - Outsourced IT provider – Maintains the workstation and network and supports the clinic with backup recovery.
 - Existing clinic printer – Prints reports, excuse letters, and incident reports on A4.
@@ -177,7 +177,7 @@ flowchart TB
 
 </details>
 
-The system will run on the school’s existing desktop workstation using XAMPP (Apache and MariaDB) as the local server. The compiled web application and the Laravel API are served from one origin on the clinic workstation, and the system is used at the clinic workstation only, at http://localhost. It is not reachable from the school network. It does not interface with any external government, hospital, or health-information system; hospital referrals are recorded and tracked within CLINIQ but are not electronically transmitted to hospital systems. The only use of the internet is an optional monthly refresh of the holiday list.
+The system will run on the school’s existing desktop workstation using XAMPP (Apache and MariaDB) as the local server. The compiled web application and the Laravel API are served from one origin on the clinic workstation, and the system is used at the clinic workstation only, at http://localhost. It is not reachable from the school network. It does not interface with any external government, hospital, or health-information system; hospital referrals are recorded and tracked within CLINIQ but are not electronically transmitted to hospital systems. The only use of the internet is ~~$\textcolor{red}{\text{an optional monthly refresh of the holiday list}}$~~**$\textcolor{green}{\text{an automatic refresh when the last good holiday list is 30 days old, or a manual sync from Settings}}$**.
 
 ### 21.5. Product Functions
 
@@ -192,7 +192,7 @@ CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}
     <!-- p.53 -->
     - Authenticator-based account recovery and an offline administrator reset
     - Role assignment
-    - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit)}}$**
+    - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit); holiday sync status and Sync holidays now (both roles)}}$**
 2. **Student Records**
     - Student encoding with LRN
     - Medical history
@@ -246,13 +246,13 @@ CLINIQ consists of ~~$\textcolor{red}{\text{ten modules}}$~~**$\textcolor{green}
 10. **Activity Calendar**
     - Weekly, monthly, yearly, and table views
     - School events managed by both roles
-    - Read-only Philippine holidays with a monthly refresh that needs internet
+    - Read-only Philippine holidays with ~~$\textcolor{red}{\text{a monthly refresh that needs internet}}$~~**$\textcolor{green}{\text{an automatic refresh when the last good list is 30 days old, plus a manual Settings sync for both roles}}$**
 11. **Archive and School Year**
     - Read-only year-indexed Archive
     - School-year date settings
     - Manual end and start of a school year
 12. **Backup Verification Assistant**
-    - ~~$\textcolor{red}{\text{Daily,}}$~~**$\textcolor{green}{\text{Daily (at a time set on Settings, caught up if missed),}}$** sign-out, and manual backups to local locations
+    - ~~$\textcolor{red}{\text{Daily,}}$~~**$\textcolor{green}{\text{Daily (at a time set on Settings, caught up if missed),}}$** ~~$\textcolor{red}{\text{sign-out,}}$~~**$\textcolor{green}{\text{sign-out (when enabled on Settings),}}$** and manual backups to local locations
     - Backup status and history
     - Location management
     - Backup verification by ~~$\textcolor{red}{\text{the nurse}}$~~**$\textcolor{green}{\text{either role}}$**
@@ -336,4 +336,4 @@ The following documentation and training components are committed as deliverable
 - Connection of the frontend to the completed backend is a prerequisite for ~~$\textcolor{red}{\text{UAT; until then every screen runs on a sample-data layer}}$~~**$\textcolor{green}{\text{UAT. It is built behind a mock/API switch, and the sample-data layer stays the default until API mode is switched on}}$**.
 - **$\textcolor{green}{\text{Windows Task Scheduler on the clinic workstation is depended on to run the three scheduled jobs: closing missed follow-ups, the daily backup check (every minute) and the holiday sync.}}$**
 - **$\textcolor{green}{\text{Importing the registrar’s yearly student list depends on the school’s data privacy agreement.}}$**
-- An internet connection is depended on only for the monthly holiday-list refresh.
+- An internet connection is depended on only for ~~$\textcolor{red}{\text{the monthly holiday-list refresh}}$~~**$\textcolor{green}{\text{automatic or manual holiday-list refresh}}$**.

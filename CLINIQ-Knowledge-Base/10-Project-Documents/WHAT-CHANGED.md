@@ -1,6 +1,146 @@
 # What changed
 
-Last updated: Monday, November 30, 2026 — 21:02 PHT · `main` 8439fbcc
+Last updated: Wednesday, December 02, 2026 — 06:30 PHT · main 057b099d
+
+## Wednesday, December 02, 2026 — 06:30 PHT · main 057b099d
+
+### Project Plan
+
+**08 · Table 4 SurgiCare cloud access** (p. 19). Because: the Related Systems Review master comparison, line 262, marks SurgiCare without cloud or multi-device access.
+
+> <tr><td>Cloud-based / multi-device access</td><td align="center">–</td><td align="center">✓</td><td align="center">~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td></tr>
+
+**08 · Table 4 Medical Tracker school-system integration** (p. 19). Because: the Related Systems Review master comparison, line 263, marks MedTracker without this integration.
+
+> <tr><td>Integration with the school information system</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**</td><td align="center">–</td></tr>
+
+### SRS
+
+No changes (every section audited; see the coverage table).
+
+## Tuesday, December 01, 2026 — 20:01 PHT · main 057b099d
+
+### Project Plan
+
+🔵 **07 · Figure 1 External Interface** (p. 12): the Principal-to-CLINIQ arrow now describes on-screen reading and account management; a separate clinician-to-Principal arrow shows the Monthly Report PDF handoff. Because: FR-01/FR-08 in Functional-Requirements.md:10,17 and ADR-079 put PDF creation and delivery with the clinician.
+
+**10 · FR-06 follow-up day boundaries** (p. 26). Because: FollowUpService.php:230,282–285 treats days 1–3 as Due, day 4 onward as Overdue, and closes a pending item only after more than seven days; Module-Overview.md:179,300 now says the same.
+
+> <b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up ~~$\textcolor{red}{\text{overdue after three days and close it automatically after seven}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date and close it automatically once more than seven days have passed}}$**; these starting values are settings that the School Clinician ~~$\textcolor{red}{\text{confirms.}}$~~**$\textcolor{green}{\text{confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.}}$**
+
+**10 · Table 8 Network row** (p. 29). Because: ADR-079 confines access to localhost, while ADR-102 allows outbound internet use for holiday sync.
+
+> <tr><td>Network</td><td>School LAN and Wi-Fi (PLDT Fiber)</td><td>~~$\textcolor{red}{\text{Exists but is not used by CLINIQ. The Internet is optional and used only for the holiday list synchronization.}}$~~**$\textcolor{green}{\text{CLINIQ is accessed only on the clinic PC at localhost; school LAN devices cannot connect to it. The PC may use an internet connection for optional holiday list synchronization.}}$**</td></tr>
+
+🔵 **10 · Figure 5 System Architecture** (p. 30): Principal node now says the Principal receives the Monthly Report PDF from the clinician, and the arrow says the clinician saves and sends it. Because: FR-01/FR-08 in Functional-Requirements.md:10,17 and ADR-079 reserve printing and PDF creation to the clinician.
+
+### SRS
+
+**10 · DR-044 restock expiry validation** (p. 63). Because: API-Contract.md:1099 and InventoryService.php:427–446 require either a date or explicit no-expiry confirmation and refuse a supplied date in the past; SRS DR-042 already permits no-expiry batches.
+
+> <tr><td><b>DR-044</b></td><td>Restocking shall be a separate, manually initiated action that records a positive quantity and adds a new batch with its own received date and ~~$\textcolor{red}{\text{expiration date}}$~~**$\textcolor{green}{\text{expiration date or explicit no-expiry confirmation}}$**. **$\textcolor{green}{\text{A supplied expiration date shall not be in the past.}}$** Editing an item shall not overwrite batch dates or stock.</td></tr>
+
+## Tuesday, December 01, 2026 — 16:40 PHT · main 057b099d
+
+### Project Plan
+
+**08 · 3, deployment comparison** (p. 20). Because: Overview.md:5 and NFR-05 say core clinic work runs without public internet; ADR-102 uses internet only for holiday refresh.
+
+> CLINIQ differs in its deployment. It runs on the clinic’s existing workstation at http://localhost ~~$\textcolor{red}{\text{without internet access}}$~~**$\textcolor{green}{\text{without needing internet for core clinic work}}$**, subscription, or new hardware, because this is the constraint under which the client operates.
+
+**09 · 4, database version** (p. 24). Because: Facts-Sheet.md “Stack (installed versions)” and Tech-Stack.md support MariaDB 10.4 or later; Zean chose that wording over the unverified 10.11 claim.
+
+> MariaDB ~~$\textcolor{red}{\text{10.11}}$~~**$\textcolor{green}{\text{10.4 or later}}$** (from XAMPP)
+
+**09 · 4, scheduling technology** (p. 24). Because: Environment-Setup.md, “Scheduler on Windows”; backend/routes/console.php:93-98; ADR-103.
+
+> ~~$\textcolor{red}{\text{Runs the daily backup without extra software.}}$~~**$\textcolor{green}{\text{Runs the backup check, holiday sync, and missed-follow-up close job. npm run scheduler:install installs the task on the clinic PC.}}$**
+
+**09 · 4, internet in the stack comparison** (p. 24). Because: NFR-05 and ADR-102 distinguish core offline work from optional internet holiday refresh.
+
+> The closest existing product in scope is Medical Tracker. Compared with it, the chosen stack lets CLINIQ run on the clinic computer ~~$\textcolor{red}{\text{without internet or subscription}}$~~**$\textcolor{green}{\text{without needing internet for core clinic work or a subscription}}$**.
+
+**10 · 5.1 FR-10 Dashboard and calendar** (p. 26). Because: Functional-Requirements.md:22; Screen-Inventory.md:60; ADR-101 and ADR-102; frontend/src/features/dashboard/components/VisitCalendar.tsx and frontend/src/features/settings/SettingsPage.tsx.
+
+> A ~~$\textcolor{red}{\text{monthly }}$~~holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays, the last good list is stale or cannot load, or next year is missing in December}}$**. **$\textcolor{green}{\text{Both roles can sync this year and next year's holidays from Settings.}}$**
+
+**10 · 5.2 NFR-04 offline operation** (p. 27). Because: Non-Functional-Requirements.md:14; Overview.md:5; ADR-102.
+
+> <b>Offline operation and deployment.</b> ~~$\textcolor{red}{\text{Function fully offline, hosted on the clinic workstation and used only there at http://localhost}}$~~**$\textcolor{green}{\text{Keep core clinic work available without public internet, while an optional holiday refresh uses internet when available; host CLINIQ on the clinic workstation and use it only there at http://localhost}}$**, with Windows Firewall blocking inbound connections.
+
+### SRS
+
+**09 · 21.3.4 clinical judgment** (p. 50). Because: ADR-088 removed contact verification; Scope.md:17 and Module-Overview.md:86,108.
+
+> Steps that need human judgment — the parent phone call, ~~$\textcolor{red}{\text{contact verification with the Registrar’s Office, }}$~~printing and handwritten signing of incident reports, and confirmation of treatment dispositions remain with clinic staff.
+
+**09 · 21.4 Registrar’s Office** (p. 51). Because: ADR-088 and Scope.md:17 retain the yearly list but remove verification of unreachable parent contacts.
+
+> Registrar’s Office – Source of authoritative student information, including the yearly student ~~$\textcolor{red}{\text{list; consulted to verify unreachable parent contact numbers}}$~~**$\textcolor{green}{\text{list}}$**.
+
+**09 · 21.4 internet use** (p. 52). Because: ADR-102; backend/routes/console.php:98; SettingsPage.tsx.
+
+> The only use of the internet is ~~$\textcolor{red}{\text{an optional monthly refresh of the holiday list}}$~~**$\textcolor{green}{\text{an automatic refresh when the last good holiday list is 30 days old, or a manual sync from Settings}}$**.
+
+**09 · 21.5 Settings item** (p. 53). Because: Screen-Inventory.md:60; ADR-102; SettingsPage.tsx.
+
+> - **$\textcolor{green}{\text{Settings page: idle sign-out minutes and the follow-up and expiry warning periods (Staff edit, Admin reads); the daily backup time and the sign-out backup switch (both roles edit); holiday sync status and Sync holidays now (both roles)}}$**
+
+**09 · 21.5 Activity Calendar item** (p. 54). Because: ADR-102; backend/routes/console.php:98; Screen-Inventory.md:60.
+
+> - Read-only Philippine holidays with ~~$\textcolor{red}{\text{a monthly refresh that needs internet}}$~~**$\textcolor{green}{\text{an automatic refresh when the last good list is 30 days old, plus a manual Settings sync for both roles}}$**
+
+**09 · 21.5 Backup item** (p. 54). Because: ADR-099 permits turning the sign-out backup off in Settings; SRS DR-081.
+
+> - ~~$\textcolor{red}{\text{Daily,}}$~~**$\textcolor{green}{\text{Daily (at a time set on Settings, caught up if missed),}}$** ~~$\textcolor{red}{\text{sign-out,}}$~~**$\textcolor{green}{\text{sign-out (when enabled on Settings),}}$** and manual backups to local locations
+
+**09 · 21.8 internet dependency** (p. 57). Because: ADR-102; the manual Settings sync and automatic fetch share the configured source.
+
+> - An internet connection is depended on only for ~~$\textcolor{red}{\text{the monthly holiday-list refresh}}$~~**$\textcolor{green}{\text{automatic or manual holiday-list refresh}}$**.
+
+**10 · DR-032 follow-up reason** (p. 62). Because: backend/app/Shared/FollowUps/FollowUpService.php:137-151; Module-Overview.md:183.
+
+> A manual change to ~~$\textcolor{red}{\text{Missed or Cancelled shall require a reason}}$~~**$\textcolor{green}{\text{Cancelled shall require a reason; Missed may include one}}$**. A pending follow-up shall be ~~$\textcolor{red}{\text{overdue 3 days after its date}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date}}$**, and a scheduled job shall close it automatically as Missed ~~$\textcolor{red}{\text{7 days after its date}}$~~**$\textcolor{green}{\text{more than 7 days after its date}}$**.
+
+**10 · DR-049 editable starting values** (p. 64). Because: SRS BR-020, Module-Overview.md and Screen-Inventory.md distinguish Settings controls from values an IT provider can change in the database.
+
+> **$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; other starting values are not editable on Settings.}}$**
+
+**10 · DR-050 holiday sync** (p. 64). Because: ADR-101/102; backend/routes/console.php:98; API-Contract.md:879-889; VisitCalendar.tsx.
+
+> The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 17:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, the last good refresh is older than the configured stale period (45 days at the start), next year has no holidays in December, or the holiday list cannot be loaded}}$**. **$\textcolor{green}{\text{Both roles may force a sync of this year and next from Settings, limited to one request per person per 30 seconds. A second sync is refused while one is running.}}$**
+
+**10 · DR-092 request limits** (p. 66). Because: API-Contract.md:125 and the named holiday-sync limiter in ADR-102.
+
+> **$\textcolor{green}{\text{The system shall limit request rates: sign-in to 10 a minute per address, password recovery to 5 a minute per username, and general API requests to 120 a minute per user, with lower limits for keep-alive (60 per minute), manual backup (6 per minute), and manual holiday sync (one per 30 seconds per user), answering “Too many requests” with the seconds to wait.}}$**
+
+**10 · Table 1 Backup, Admin cell** (p. 66). Because: ADR-101; Role-Permission-Matrix.md:24; backend/routes/api.php:143-145.
+
+> Status, history, run, ~~$\textcolor{red}{\text{verify, and manage locations}}$~~**$\textcolor{green}{\text{verify; locations are read-only}}$**.
+
+**10 · Table 1 Settings, Staff cell** (p. 66). Because: Screen-Inventory.md:60; ADR-102.
+
+> Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch, and may sync holidays from Settings}}$**.
+
+**10 · Table 1 Settings, Admin cell** (p. 66). Because: Screen-Inventory.md:60; ADR-102.
+
+> Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings, changes the daily backup time and the sign-out backup switch, and may sync holidays from Settings}}$**.
+
+**11 · FR-053 holiday sync** (p. 74). Because: ADR-102; API-Contract.md:879-889; Screen-Inventory.md:60.
+
+> The system shall refresh the holiday list as described in DR-050 and shall show the warnings described there to ~~$\textcolor{red}{\text{the School Clinician}}$~~**$\textcolor{green}{\text{both roles}}$**. **$\textcolor{green}{\text{Both roles shall be able to see the holiday sync status and sync this year and next from Settings, subject to one request per person per 30 seconds.}}$**
+
+**11 · FR-058 backup concurrency** (p. 75). Because: ADR-102 backup-lock follow-up; API-Contract.md:933; BackupService.php.
+
+> The system shall run ~~$\textcolor{red}{\text{a daily backup, a backup at sign-out,}}$~~**$\textcolor{green}{\text{a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings,}}$** and a manual backup to every enabled location. **$\textcolor{green}{\text{A second manual backup shall be refused while a backup is already running.}}$**
+
+**11 · NFR-016 internet availability** (p. 78). Because: Non-Functional-Requirements.md:14; ADR-102.
+
+> Availability: core work shall be available on the clinic workstation without public internet. The only function that needs internet is ~~$\textcolor{red}{\text{the monthly holiday-list refresh}}$~~**$\textcolor{green}{\text{an automatic holiday-list refresh when the last good list is 30 days old, or a manual sync from Settings}}$**.
+
+**11 · BR-004 both-role actions** (p. 79). Because: Role-Permission-Matrix.md:25; ADR-102; SettingsPage.tsx.
+
+> Both roles can add, edit, and delete school events, run and verify backups, ~~$\textcolor{red}{\text{manage backup locations, }}$~~**$\textcolor{green}{\text{change the backup time and the sign-out backup switch, sync holidays from Settings,}}$** and change their own password and authenticator settings.
 
 ## Monday, November 30, 2026 — 21:02 PHT · main 8439fbcc
 

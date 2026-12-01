@@ -111,7 +111,7 @@ A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~disposition shall be
 </td></tr>
 <tr><td><b>DR-030</b></td><td>A hospital referral shall record destination, mode of transport, and departure time.</td></tr>
 <tr><td><b>DR-031</b></td><td>Each parent/guardian notification attempt shall be timestamped, tied to its incident record, and recorded with the person called, the number dialed, the relationship, and an outcome of exactly one of: Reached, No answer, Left message or voicemail, or Wrong number. For an incident involving a staff patient, the staff patient’s emergency contact shall be called.</td></tr>
-<tr><td><b>DR-032</b></td><td>A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to Missed or Cancelled shall require a reason. A pending follow-up shall be overdue 3 days after its date, and a scheduled job shall close it automatically as Missed 7 days after its date.</td></tr>
+<tr><td><b>DR-032</b></td><td>A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to ~~$\textcolor{red}{\text{Missed or Cancelled shall require a reason}}$~~**$\textcolor{green}{\text{Cancelled shall require a reason; Missed may include one}}$**. A pending follow-up shall be ~~$\textcolor{red}{\text{overdue 3 days after its date}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date}}$**, and a scheduled job shall close it automatically as Missed ~~$\textcolor{red}{\text{7 days after its date}}$~~**$\textcolor{green}{\text{more than 7 days after its date}}$**.</td></tr>
 <tr><td><b>DR-033</b></td><td>An excuse letter shall be prepared as a draft from a student visit whose disposition is sent home or referred to hospital, with excused dates and an optional teacher note, and routed for approval by the School Clinician. On approval the system shall store the final wording and recipient as a permanent, printable document in the student’s record. A draft shall carry a draft watermark and shall not be printable. The letter shall be kept distinct from a hospital-issued medical certificate.</td></tr>
 <tr><td><b>DR-034</b></td><td>An incident report shall be approved by the School Clinician after Stage 2 is completed. Approval shall record the approver, a reference number, the time, and a snapshot of the approved text. The Principal shall sign the printed report by hand.</td></tr>
 <tr><td><b>DR-035</b></td><td>A visit or incident entry may carry a free-text event tag (e.g., “MCA Dance Program”).</td></tr>
@@ -133,7 +133,11 @@ A PE/Sports referral shall record the student, the referring instructor, the act
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-042</b></td><td>Each inventory item shall carry a name, category, unit, low-stock threshold, and the stock received in batches. Each batch shall carry its quantity, received date, and an expiration date or an explicit no-expiry confirmation. The item’s stock shall be derived from its batches.</td></tr>
 <tr><td><b>DR-043</b></td><td>Dispensing shall decrease stock by the entered quantity, using the usable batch with the earliest expiration date first, and log the item, quantity, batch allocation, linked visit or incident (if any), staff member, and timestamp. An item with only expired stock shall not be dispensable. If the usable batches cannot cover the quantity, the system shall refuse the dispense and record nothing.</td></tr>
-<tr><td><b>DR-044</b></td><td>Restocking shall be a separate, manually initiated action that records a positive quantity and adds a new batch with its own received date and expiration date. Editing an item shall not overwrite batch dates or stock.</td></tr>
+<tr><td><b>DR-044</b></td><td>
+
+Restocking shall be a separate, manually initiated action that records a positive quantity and adds a new batch with its own received date and ~~$\textcolor{red}{\text{expiration date}}$~~**$\textcolor{green}{\text{expiration date or explicit no-expiry confirmation}}$**. **$\textcolor{green}{\text{A supplied expiration date shall not be in the past.}}$** Editing an item shall not overwrite batch dates or stock.
+
+</td></tr>
 <!-- p.63 -->
 <tr><td><b>DR-045</b></td><td>The system shall show usable, expired, and total stock separately. An item shall be flagged low when its usable stock is at or below its low-stock threshold. The near-expiry and expired checks shall run independently, and the flags shall be shown as distinct badges.</td></tr>
 <tr><td><b>DR-046</b></td><td>
@@ -155,12 +159,12 @@ Selection lists shall be read from stored reference settings: complaint types, v
 </td></tr>
 <tr><td><b>DR-049</b></td><td>
 
-Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; clinical and security limits remain fixed.}}$**
+Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry window, top symptoms, vital-sign ranges, and similar) shall be stored as settings. ~~$\textcolor{red}{\text{Only the idle sign-out minutes have a Settings screen; the other values are changed in the database by the developer or the IT provider.}}$~~**$\textcolor{green}{\text{Staff may edit idle sign-out minutes, the upcoming follow-up window (1–30 days, default 7), and the approaching inventory-expiry window (1–180 days, default 30) on Settings; the Admin may view them. Both roles may edit the daily backup time and the sign-out backup switch on Settings. School-year dates remain editable on Archive; other starting values are not editable on Settings.}}$**
 
 </td></tr>
 <tr><td><b>DR-050</b></td><td>
 
-The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 18:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, or when the holiday list cannot be loaded}}$**.
+The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 17:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, the last good refresh is older than the configured stale period (45 days at the start), next year has no holidays in December, or the holiday list cannot be loaded}}$**. **$\textcolor{green}{\text{Both roles may force a sync of this year and next from Settings, limited to one request per person per 30 seconds. A second sync is refused while one is running.}}$**
 
 </td></tr>
 <tr><td><b>DR-051</b></td><td>An issue report shall record its description, the screen it was reported from, and the role of the person who reported it.</td></tr>
@@ -229,7 +233,7 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>DR-065</b></td><td>The authenticator secret shall be stored encrypted and recovery codes hashed with a slow hash, and a reused authenticator code step shall be rejected. A copy of the application key shall be kept in a password-protected file, with the password kept apart alongside the handover documents.</td></tr>
 <tr><td><b>DR-092</b></td><td>
 
-**$\textcolor{green}{\text{The system shall limit request rates: sign-in to 10 a minute per address, password recovery to 5 a minute per username, and other requests to 120 a minute per user, answering “Too many requests” with the seconds to wait.}}$**
+**$\textcolor{green}{\text{The system shall limit request rates: sign-in to 10 a minute per address, password recovery to 5 a minute per username, and general API requests to 120 a minute per user, with lower limits for keep-alive (60 per minute), manual backup (6 per minute), and manual holiday sync (one per 30 seconds per user), answering “Too many requests” with the seconds to wait.}}$**
 
 </td></tr>
 </table>
@@ -243,14 +247,18 @@ CLINIQ handles student health information and these requirements protect it in l
 <tr><td><b>Reports</b></td><td>Previews and prints permitted A4 documents, including the Monthly Report as a PDF for the Principal. Creates Sports Reports.</td><td>Reads the four Reports views. No Sports Reports, printing, or Save as PDF of clinic documents.</td></tr>
 <tr><td><b>Dashboard and calendar</b></td><td>Clinical Overview actions and alerts, Trends, calendar, and school-event management.</td><td>Overview activity summary, Trends, and calendar; can manage school events. Clinical action queues are School Clinician-only. Admin incident totals and the log omit staff incidents.</td></tr>
 <tr><td><b>Archive and audit</b></td><td>Reads the Archive including the Staff tab, and the Audit Log, with authorized audit printing.</td><td>Reads the Archive without the Staff tab, and the Audit Log. Staff-record audit entries show the Staff No. and offer no record link.</td></tr>
-<tr><td><b>Backup</b></td><td>Status, history, run, verify, and manage locations.</td><td>Status, history, run, verify, and manage locations.</td></tr>
+<tr><td><b>Backup</b></td><td>Status, history, run, verify, and manage locations.</td><td>
+
+Status, history, run, ~~$\textcolor{red}{\text{verify, and manage locations}}$~~**$\textcolor{green}{\text{verify; locations are read-only}}$**.
+
+</td></tr>
 <tr><td><b>Settings</b></td><td>
 
-Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch}}$**.
+Reads and changes the idle sign-out minutes of each ~~$\textcolor{red}{\text{role}}$~~**$\textcolor{green}{\text{role, the upcoming follow-up window, the supply expiry warning, the daily backup time, and the sign-out backup switch, and may sync holidays from Settings}}$**.
 
 </td><td>
 
-Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings, and changes the daily backup time and the sign-out backup switch}}$**.
+Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green}{\text{these settings, changes the daily backup time and the sign-out backup switch, and may sync holidays from Settings}}$**.
 
 </td></tr>
 <tr><td><b>Accounts</b></td><td>Own display name, profile picture, password, and authenticator settings.</td><td>Same own-account functions. Also manages users, roles, disable/enable, and temporary password resets.</td></tr>

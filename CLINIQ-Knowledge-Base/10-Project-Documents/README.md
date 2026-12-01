@@ -7,7 +7,7 @@ See [WHAT-CHANGED.md](WHAT-CHANGED.md) for what changed since the last version.
 Rebuild after editing a section: `npm run docs:documents` (`-- --diagrams` redraws the Mermaid figures, `-- --check` verifies).
 Keep them true to the Knowledge Base with `/update-project-docs` (added Saturday, November 28, 2026 — 19:52 PHT): it audits every section file against its sources in both directions and records a coverage table; `/update-docs` runs it as its last step.
 
-**Last audited (every section):** Monday, November 30, 2026 — 19:06 PHT, `main` at `182bb23d`; 26 section files, 20 edits (Project Plan 6, SRS 14) ([coverage table](../08-Logs/Main-Sync-2026-11-30/NOTES.md#project-documents)). Before that: Saturday, November 28, 2026 — 21:42 PHT, 77 edits ([coverage table](../08-Logs/Project-Docs-Audit-2026-11-28/NOTES.md)).
+**Last audited (every section file; full clause-by-clause source comparison still pending):** Wednesday, December 02, 2026 — 06:33 PHT, `main` at `057b099d`; 26 section files reread, 7 further edits after the main sync (31 marked edits total: Project Plan 12, SRS 19) ([coverage table](../08-Logs/Project-Docs-Audit-2026-12-01/NOTES.md#coverage)).
 
 ## Source map
 

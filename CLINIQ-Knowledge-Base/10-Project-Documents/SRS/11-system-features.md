@@ -133,7 +133,7 @@ Gives operational overviews, a calendar, and printable reports. Available to bot
 <tr><td><b>FR-052</b></td><td>The Admin and the School Clinician shall be able to add, edit, and delete dated school events. Philippine holidays shall be read-only.</td></tr>
 <tr><td><b>FR-053</b></td><td>
 
-The system shall refresh the holiday list as described in DR-050 and shall show the warnings described there to ~~$\textcolor{red}{\text{the School Clinician}}$~~**$\textcolor{green}{\text{both roles}}$**.
+The system shall refresh the holiday list as described in DR-050 and shall show the warnings described there to ~~$\textcolor{red}{\text{the School Clinician}}$~~**$\textcolor{green}{\text{both roles}}$**. **$\textcolor{green}{\text{Both roles shall be able to see the holiday sync status and sync this year and next from Settings, subject to one request per person per 30 seconds.}}$**
 
 </td></tr>
 <tr><td><b>FR-054</b></td><td>
@@ -155,7 +155,7 @@ Runs and monitors local backups, records and displays the audit trail, and colle
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>FR-058</b></td><td>
 
-The system shall run ~~$\textcolor{red}{\text{a daily backup, a backup at sign-out,}}$~~**$\textcolor{green}{\text{a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings,}}$** and a manual backup to every enabled location.
+The system shall run ~~$\textcolor{red}{\text{a daily backup, a backup at sign-out,}}$~~**$\textcolor{green}{\text{a daily backup at the time set on Settings (16:00 at the start), catching up a missed one when the workstation starts, a backup at sign-out unless it is switched off on Settings,}}$** and a manual backup to every enabled location. **$\textcolor{green}{\text{A second manual backup shall be refused while a backup is already running.}}$**
 
 </td></tr>
 <tr><td><b>FR-059</b></td><td>
@@ -246,7 +246,11 @@ The system shall align with Republic Act No. 10173 (Data Privacy Act of 2012). A
 <tr><td><b>NFR-013</b></td><td>Usability: clinic staff shall be able to learn the system in one training session.</td></tr>
 <tr><td><b>NFR-014</b></td><td>Usability: the interface shall be desktop-first with visible loading, empty, and error states with retry, keyboard focus, deliberate confirmation for destructive actions, and a warning on navigation with unsaved input.</td></tr>
 <tr><td><b>NFR-015</b></td><td>Usability: the interface shall use a minimum text size of 12 px, one consistent color for each meaning, and labels in addition to color.</td></tr>
-<tr><td><b>NFR-016</b></td><td>Availability: core work shall be available on the clinic workstation without public internet. The only function that needs internet is the monthly holiday-list refresh.</td></tr>
+<tr><td><b>NFR-016</b></td><td>
+
+Availability: core work shall be available on the clinic workstation without public internet. The only function that needs internet is ~~$\textcolor{red}{\text{the monthly holiday-list refresh}}$~~**$\textcolor{green}{\text{an automatic holiday-list refresh when the last good list is 30 days old, or a manual sync from Settings}}$**.
+
+</td></tr>
 <tr><td><b>NFR-017</b></td><td>Reliability: a write and its audit entry shall be saved together as one transaction.</td></tr>
 <!-- p.79 -->
 <tr><td><b>NFR-018</b></td><td>Maintainability: the code shall be modular, the database schema documented, and handover instructions provided for the school’s outsourced IT.</td></tr>
@@ -270,7 +274,7 @@ Only the School Clinician performs clinical work, manages staff patient records,
 <tr><td><b>BR-003</b></td><td>The Admin reads student records and student incidents, the four monthly report views, the Archive (without the Staff tab), and the Audit Log, and cannot print clinic documents.</td></tr>
 <tr><td><b>BR-004</b></td><td>
 
-Both roles can add, edit, and delete school events, run and verify backups, ~~$\textcolor{red}{\text{manage backup locations, }}$~~**$\textcolor{green}{\text{change the backup time and the sign-out backup switch,}}$** and change their own password and authenticator settings.
+Both roles can add, edit, and delete school events, run and verify backups, ~~$\textcolor{red}{\text{manage backup locations, }}$~~**$\textcolor{green}{\text{change the backup time and the sign-out backup switch, sync holidays from Settings,}}$** and change their own password and authenticator settings.
 
 </td></tr>
 <tr><td><b>BR-005</b></td><td>Each person who uses CLINIQ has their own account; accounts are not shared.</td></tr>
