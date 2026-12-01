@@ -6,6 +6,10 @@
     "scripts": {
         "dev": "cd frontend && npm run dev",
         "prod": "node scripts/prod.mjs",
+        "scheduler:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 install",
+        "scheduler:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 status",
+        "scheduler:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 remove",
+        "scheduler:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.test.ps1",
         "docs:facts": "node CLINIQ-Knowledge-Base/04-Development/tools/docs-facts.mjs",
         "docs:check": "node CLINIQ-Knowledge-Base/04-Development/tools/docs-check.mjs",
         "docs:trace": "node CLINIQ-Knowledge-Base/04-Development/tools/docs-trace.mjs",

@@ -6,7 +6,7 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 0 · LATER 19 · FIX-FRONTEND 0 | Notes: NOTE 24 · VERIFY 0 | Done: 49 (recounted Tuesday, December 01, 2026 — 10:05 PHT: the stale overlap lock FIX resolved, ADR-102 follow-up).
+Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 24 · VERIFY 0 | Done: 50 (recounted Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
 
 **Open `FIX` items:** none.
 
@@ -100,7 +100,14 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 ## Project documents audit: code differs from its ADR — Saturday, November 28, 2026 — 21:47 PHT
 
 
+## Scheduler install command (ADR-103) — Tuesday, December 01, 2026 — 09:49 PHT
+
+- [ ] **[LATER]** **Install the CLINIQ Scheduler task on the clinic PC** (logged Tuesday, December 01, 2026 — 09:49 PHT). A deployment step for Zean: run the checklist in Environment-Setup.md, "Scheduler on Windows" (install, `status`, restart, `status` again). Check that Windows accepts the no-password mode (S4U) for the clinician's account type; if `status` says Windows refused it, use the fallback in that section's troubleshooting table. Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
+- [ ] **[LATER]** **Temporary-task test on the development PC** (logged Tuesday, December 01, 2026 — 09:49 PHT). Zean approved installing "CLINIQ Scheduler Test", running it once, reading `status`, and removing it. The agent's shell was not elevated, so the test was not run. The commands, for an administrator terminal, are in the session log. Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
+
 ## Done
+
+- [x] **[DONE]** **A stale scheduler lock can stop backups for up to a day** (logged Tuesday, December 01, 2026 — 09:49 PHT). `withoutOverlapping()` on `cliniq:backup --if-due` and `cliniq:sync-holidays` (`routes/console.php`) holds a cache lock for Laravel's default 1440 minutes. If the PC is switched off during a run (about a second each minute), the lock stays. Laravel then skips that job, and its heartbeat, until the lock expires; the 16:00 backup is missed meanwhile. Workaround, documented in Environment-Setup.md, "Scheduler on Windows": `php artisan schedule:clear-cache`. A code fix (a shorter lock, such as `withoutOverlapping(10)`) needs Zean's decision; no backend change was made (ADR-103, Q11). For the holiday sync's own lock in `CalendarService::sync`, see the ADR-102 note on the holiday-sync branch. Resolved Tuesday, December 01, 2026 — 09:58 PHT: Zean had it fixed on `feat/holiday-sync-settings` (ADR-102) with `withoutOverlapping(10)` on the backup and holiday jobs, so a lock left by a power-off clears itself after 10 minutes (in effect once that branch is merged); `schedule:clear-cache` still clears it at once (Environment-Setup.md troubleshooting). Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
 
 - [x] **[DONE]** **Confirm optional clinic-arrival time with the nurse** (logged Thursday, November 26, 2026 — 14:37 PHT). ADR-094 implements `arrived_at_clinic_at` in Stage 2 while the clinic proposal awaits the nurse's confirmation. If she rejects it, decide the removal migration and corresponding API/form/document updates. Session: [2026-11-26-incident-event-timing](Agent-Sessions/2026-11-26-incident-event-timing.md). Resolved Tuesday, December 01, 2026 — 00:59 PHT: the nurse confirmed it, relayed by Zean ("Nurse said keep it"; "yes it be able to edit"). The field stays as built, optional and editable until approval; no code change. ADR-094 dated note. [session](Agent-Sessions/2026-12-01-defense-readiness.md)
 

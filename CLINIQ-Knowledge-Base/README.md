@@ -18,7 +18,7 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 
 - [Start Here for the SRS and Project Plan](00-Project-Core/Start-Here-For-SRS-And-Project-Plan.md): which file to read for each section of the paper.
 - [Facts sheet](00-Project-Core/Facts-Sheet.md): every number, computed from the repository (`npm run docs:facts`).
-- [ADR index](06-Decisions/ADR-Index.md) (all 102 decision records, one line each) and [what changed since Project Plan revision 2.8](06-Decisions/Changes-Since-Project-Plan-2.8.md).
+- [ADR index](06-Decisions/ADR-Index.md) (all 103 decision records, one line each) and [what changed since Project Plan revision 2.8](06-Decisions/Changes-Since-Project-Plan-2.8.md).
 - [Diagram index](02-Architecture/Database/Diagrams/README.md): every diagram with its source and exports.
 - [Frontend Loop Engineering](04-Development/Frontend-Loop-Engineering.md) and [Backend Loop Engineering](04-Development/Backend-Loop-Engineering.md): how each side is built.
 
@@ -33,7 +33,7 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 | [`03-Design`](03-Design/) | Design system, screen inventory, reference screens, screenshots |
 | [`04-Development`](04-Development/) | Phases, loop manuals, API contract, environment set-up, conventions, `tools/` |
 | [`05-Testing`](05-Testing/) | Test strategy and test cases |
-| [`06-Decisions`](06-Decisions/) | ADR-001 to ADR-102, their summary and index |
+| [`06-Decisions`](06-Decisions/) | ADR-001 to ADR-103, their summary and index |
 | [`07-AI-Agents`](07-AI-Agents/) | Agent workflow and source-of-truth order |
 | [`08-Logs`](08-Logs/) | Changelogs, issue logs, session logs, and the reports of the two overnight backend runs ([`Overnight-Run-Nov9`](08-Logs/Overnight-Run-Nov9/), [`Overnight-Run-Nov10`](08-Logs/Overnight-Run-Nov10/), which built B1 to B10); history, not current truth |
 | [`09-References`](09-References/) | The five canonical documents, privacy policy, external references |
