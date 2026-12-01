@@ -395,3 +395,7 @@ Lists, pickers, the Archive, visit and incident screens, dialogs and button name
 ### ADR-101: Defense readiness: backup locations Staff only in the API, keep-alive retry and warning, ADR-020's holiday warnings, the API phone rule
 
 The Admin gets 403 on adding, enabling and browsing backup locations and still reads the list, runs and verifies. A failed keep-alive no longer blocks the next one; it is retried once after 5 seconds, then the "Still there?" warning opens. The calendar warns when the holiday list is older than `holiday_stale_days` (45) and, in December, when next year has none. The student and staff saves refuse a non-Philippine contact number with the form's message. The backup zip holds only the dump and manifest (ADR-052 note); Hashids stays cancelled. Tuesday, December 01, 2026 — 00:38 PHT. [ADR-101](ADR-101-Defense-Readiness-Decisions.md)
+
+### ADR-103: One command installs the Windows scheduled task for CLINIQ's scheduler
+
+`npm run scheduler:install` (or a double-click on `scripts\scheduler.bat`) installs the "CLINIQ Scheduler" task, which runs `php artisan schedule:run` every minute as the clinician's Windows account with no stored password, hidden, on battery too, never two at once, and stops a run after an hour. `scheduler:status` reports the task, the app's heartbeat and the services, time zones and queue setting it relies on, and changes nothing. `scheduler:remove` asks first. Tuesday, December 01, 2026 — 09:49 PHT. [ADR-103](ADR-103-One-Command-Installs-The-Scheduler-Task.md)
