@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { notify } from '../../lib/notify'
+import { ApiError } from '../../lib/api/client'
+import { formatDateTime } from '../../lib/dates'
+import { errorMessage, notify } from '../../lib/notify'
 import { scrollToTop } from '../../lib/scrollToTop'
 import { Button, Card, ErrorState, Input, Skeleton } from '../../components'
 import { useAsyncData } from '../../hooks/useAsyncData'
@@ -11,7 +13,9 @@ import {
   getBackupSettings,
   saveBackupSettings,
   type BackupSettings,
+  getHolidaySyncStatus,
   getIdleSignoutSettings,
+  syncHolidaysNow,
   IDLE_SIGNOUT_MAX,
   IDLE_SIGNOUT_MIN,
   IdleSignoutSettingsError,
@@ -27,7 +31,8 @@ import {
 
 /*
  * Settings (ADR-078, ADR-091): idle sign-out and operational warning periods. Staff edit them;
- * the Admin reads them. The automatic backup (ADR-099) is set by both roles, as both run backups.
+ * the Admin reads them. The automatic backup (ADR-099) is set by both roles, as both run backups,
+ * and both sync the holidays (ADR-102).
  * The fixed 7-day session maximum is not a setting.
  */
 
@@ -45,7 +50,7 @@ export function SettingsPage({ viewer }: { viewer: SessionUser }) {
         <p className="mt-1 text-sm text-text-secondary">
           {canEdit
             ? 'Clinic-wide settings. Changes apply to everyone.'
-            : 'Clinic-wide settings, set by the clinic staff. You can change the automatic backup.'}
+            : 'Clinic-wide settings, set by the clinic staff. You can change the automatic backup and sync the holidays.'}
         </p>
       </Card>
       <Card className="p-5" aria-labelledby="idle-signout-title">
@@ -95,7 +100,116 @@ export function SettingsPage({ viewer }: { viewer: SessionUser }) {
           <BackupSettingsForm initial={backup.data} viewer={viewer} />
         )}
       </Card>
+      <HolidaySyncSection viewer={viewer} />
     </div>
+  )
+}
+
+const yearsCovered = (years: number[]) =>
+  years.length === 0
+    ? 'None loaded'
+    : years.length === 1
+      ? String(years[0])
+      : `${years[0]}–${years[years.length - 1]}`
+
+/**
+ * ADR-102: both roles sync, like running a backup. The button fetches this year and next at once;
+ * a sync is one-way (no Undo), like a backup run. Never shows a URL or a raw error.
+ */
+function HolidaySyncSection({ viewer }: { viewer: SessionUser }) {
+  const status = useAsyncData('holiday-sync-status', getHolidaySyncStatus)
+  const feedback = useSaveFeedback()
+  const data = status.data
+  async function sync() {
+    await feedback.run(() => syncHolidaysNow(viewer), {
+      saved: (result) =>
+        result.new === 0 && result.changed === 0
+          ? 'Holidays are already up to date.'
+          : `Holidays updated. ${result.new} new, ${result.changed} changed.`,
+      // The server's own words, also for the 30-second limit ("Wait 30 seconds before …").
+      failed: (cause) =>
+        cause instanceof ApiError && cause.status === 429 && cause.message
+          ? cause.message
+          : errorMessage(cause, 'Could not sync the holidays. The saved list is unchanged.'),
+    })
+    // Success or failure, read the status again: the new time, or the failed attempt.
+    status.reload()
+  }
+  return (
+    <Card className="p-5" aria-labelledby="holidays-title">
+      <h2 id="holidays-title" className="text-lg font-semibold text-text-primary">
+        Holidays
+      </h2>
+      <p className="mt-1 text-sm text-text-secondary">
+        The nationwide Philippine holidays shown on the calendar.
+      </p>
+      {status.status === 'error' ? (
+        <ErrorState title="Unable to load the holiday status." onRetry={status.reload} />
+      ) : !data ? (
+        <Skeleton className="mt-4 h-32 w-full max-w-md" />
+      ) : (
+        <div className="mt-4 flex max-w-xl flex-col gap-4">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+            <dt className="font-semibold text-text-primary">Last synced</dt>
+            <dd className="text-text-secondary">
+              {data.lastSyncedAt ? formatDateTime(data.lastSyncedAt) : 'Never'}
+            </dd>
+            <dt className="font-semibold text-text-primary">Source</dt>
+            <dd className="text-text-secondary">
+              {[data.sourceName, data.sourceLabel].filter(Boolean).join(' · ') || 'None yet'}
+            </dd>
+            <dt className="font-semibold text-text-primary">Holidays</dt>
+            <dd className="text-text-secondary">
+              {yearsCovered(data.years)} · {data.holidayCount}{' '}
+              {data.holidayCount === 1 ? 'holiday' : 'holidays'}
+            </dd>
+          </dl>
+          {data.lastFailure && (
+            <p className="text-sm font-semibold text-warning-text">
+              Last attempt {formatDateTime(data.lastFailure.at)} failed: {data.lastFailure.reason}.
+            </p>
+          )}
+          {!data.sourceSet ? (
+            <p id="holiday-sync-off" className="text-sm text-text-secondary">
+              Automatic sync is off: no holiday source is set.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-1 text-sm text-text-secondary">
+              <p>
+                Automatic sync: checks every hour from 7:00 to 17:00 and fetches when the list is 30
+                days old.
+              </p>
+              {data.schedulerRunning ? (
+                data.nextAutomaticAt && (
+                  <p>Next automatic fetch: {formatDateTime(data.nextAutomaticAt)}</p>
+                )
+              ) : (
+                <p
+                  role="status"
+                  className="rounded-md border border-warning bg-warning-fill px-3 py-2 text-text-primary"
+                >
+                  Automatic sync is not running on this computer. Ask whoever set up CLINIQ to check
+                  the scheduler.
+                </p>
+              )}
+            </div>
+          )}
+          <div>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={sync}
+              loading={feedback.saving}
+              done={feedback.result?.kind === 'saved'}
+              disabled={!data.sourceSet}
+              aria-describedby={data.sourceSet ? undefined : 'holiday-sync-off'}
+            >
+              Sync holidays now
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
   )
 }
 

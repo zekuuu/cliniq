@@ -71,6 +71,7 @@ const BUSY_VERBS: Record<string, string> = {
   set: 'Setting',
   sign: 'Signing in',
   submit: 'Submitting',
+  sync: 'Syncing',
   turn: 'Turning',
   update: 'Updating',
 }
@@ -108,6 +109,7 @@ const DONE_VERBS: Record<string, string> = {
   send: 'Sent',
   set: 'Set',
   submit: 'Submitted',
+  sync: 'Synced',
   update: 'Updated',
 }
 

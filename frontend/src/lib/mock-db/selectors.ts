@@ -55,6 +55,7 @@ export const auditTargetTypes = [
   'staff',
   'backup-location',
   'school-year',
+  'holiday-sync',
 ] as const
 
 export type AuditTargetType = (typeof auditTargetTypes)[number]
@@ -136,6 +137,7 @@ const AUDIT_RECORD_KINDS: Record<string, string> = {
   'backup-location': 'Backup location',
   'school-year': 'School year',
   'print-document': 'Printed document',
+  'holiday-sync': 'Holiday sync',
 }
 
 const REPORT_NAMES: Record<string, string> = {

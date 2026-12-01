@@ -89,6 +89,7 @@ const targetLabels: Record<AuditTargetType, string> = {
   staff: 'Staff',
   'backup-location': 'Backup location',
   'school-year': 'School year',
+  'holiday-sync': 'Holiday sync',
 }
 
 interface AuditLogFilters {

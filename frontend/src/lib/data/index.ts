@@ -359,6 +359,12 @@ export const listClusterAlerts = routed(
 )
 export const getCalendarDays = routed('DASHBOARD', mock.getCalendarDays, dashboard.getCalendarDays)
 export const getHolidays = routed('DASHBOARD', mock.getHolidays, dashboard.getHolidays)
+export const getHolidaySyncStatus = routed(
+  'DASHBOARD',
+  mock.getHolidaySyncStatus,
+  dashboard.getHolidaySyncStatus,
+)
+export const syncHolidaysNow = routed('DASHBOARD', mock.syncHolidaysNow, dashboard.syncHolidaysNow)
 export const listCalendarEvents = routed(
   'DASHBOARD',
   mock.listCalendarEvents,

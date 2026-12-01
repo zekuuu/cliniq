@@ -253,6 +253,33 @@ export interface HolidayFeed {
   staleAfterDays: number
 }
 
+/** The Holidays section of Settings (ADR-102). Never a URL, a path or a raw error. */
+export interface HolidaySyncStatus {
+  /** false: `CLINIQ_HOLIDAY_SOURCE_URL` is empty, so sync is off and the button is disabled. */
+  sourceSet: boolean
+  /** The source in plain words when it is the CLINIQ project's own list; null otherwise. */
+  sourceName: string | null
+  /** The last good sync's source label, from the file ("Official Gazette (bundled list)"). */
+  sourceLabel: string
+  lastSyncedAt: ISODateTime | null
+  years: number[]
+  holidayCount: number
+  /** The latest attempt, when it failed after the last good sync, with a plain reason. */
+  lastFailure: { at: ISODateTime; reason: string } | null
+  /** The first hourly check (7:00 to 17:00) on or after the list turns 30 days old; null when off. */
+  nextAutomaticAt: ISODateTime | null
+  /** The scheduler's heartbeat (ADR-098): false means automatic sync is not running on this PC. */
+  schedulerRunning: boolean
+}
+
+/** "Sync holidays now": this year and next, compared with the saved list (ADR-102). */
+export interface HolidaySyncResult {
+  new: number
+  /** A different kind or confirmed flag, or a holiday the source no longer lists. */
+  changed: number
+  status: HolidaySyncStatus
+}
+
 export interface CalendarDay {
   date: ISODate
   visits: number

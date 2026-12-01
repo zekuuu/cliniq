@@ -66,6 +66,8 @@ import type {
   Holiday,
   SchoolYearReminder,
   HolidayFeed,
+  HolidaySyncResult,
+  HolidaySyncStatus,
 } from '../../types/dashboard'
 import holidayData from './holidays-ph.json'
 import type { FollowUpDueState } from '../../components/status/followUp'
@@ -4929,11 +4931,61 @@ export function getHolidays(from: ISODate, to: ISODate): Promise<HolidayFeed> {
     return {
       holidays: all.filter((h) => h.date >= from && h.date <= to),
       years: [...new Set(all.map((h) => Number(h.date.slice(0, 4))))],
-      lastUpdated: holidayData.meta.lastUpdated,
+      lastUpdated: holidaysSyncedAt().slice(0, 10),
       source: holidayData.meta.source,
       // The backend's seeded `holiday_stale_days` (ADR-020, ADR-101).
       staleAfterDays: 45,
     }
+  })
+}
+
+// "Sync holidays now" (ADR-102). The mock's source is the bundled list itself, so a sync always
+// succeeds with nothing new; it only moves the last-synced time, which the calendar reads too.
+let mockHolidaySyncedAt: ISODateTime | null = null
+const holidaysSyncedAt = (): ISODateTime =>
+  mockHolidaySyncedAt ?? `${holidayData.meta.lastUpdated}T07:00:00+08:00`
+
+/** The backend's `nextCheck`: the first hourly check (7:00 to 17:00) at or after 30 days from `last`. */
+function nextHolidayCheck(last: ISODateTime, current: ISODateTime): ISODateTime {
+  const due = `${addDays(last.slice(0, 10), 30)}${last.slice(10)}`
+  const from = due > current ? due : current
+  const date = from.slice(0, 10)
+  const hour = Number(from.slice(11, 13)) + (from.slice(14, 19) === '00:00' ? 0 : 1)
+  if (hour < 7) return `${date}T07:00:00+08:00`
+  if (hour > 17) return `${addDays(date, 1)}T07:00:00+08:00`
+  return `${date}T${String(hour).padStart(2, '0')}:00:00+08:00`
+}
+
+function holidaySyncStatusOf(s: DbState): HolidaySyncStatus {
+  const all = holidayData.holidays as Holiday[]
+  return {
+    sourceSet: true,
+    sourceName: 'Holiday list from the CLINIQ project (dates from the Official Gazette)',
+    sourceLabel: holidayData.meta.source,
+    lastSyncedAt: holidaysSyncedAt(),
+    years: [...new Set(all.map((h) => Number(h.date.slice(0, 4))))],
+    holidayCount: all.length,
+    lastFailure: null,
+    nextAutomaticAt: nextHolidayCheck(holidaysSyncedAt(), now(s)),
+    schedulerRunning: true,
+  }
+}
+
+export function getHolidaySyncStatus(): Promise<HolidaySyncStatus> {
+  return read('holiday sync status', holidaySyncStatusOf)
+}
+
+export function syncHolidaysNow(actor?: SessionUser): Promise<HolidaySyncResult> {
+  return write('sync holidays', (s) => {
+    mockHolidaySyncedAt = now(s)
+    audit(
+      s,
+      actorOr(actor),
+      'update',
+      { type: 'holiday-sync', id: 'settings' },
+      'Synced holidays from Settings: 0 new, 0 changed',
+    )
+    return { new: 0, changed: 0, status: holidaySyncStatusOf(s) }
   })
 }
 

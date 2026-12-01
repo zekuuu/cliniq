@@ -18,6 +18,8 @@ import type {
   DashboardQuery,
   DashboardSummary,
   HolidayFeed,
+  HolidaySyncResult,
+  HolidaySyncStatus,
 } from '../../../types/dashboard'
 import type { ISODate } from '../../../types/entities'
 import { http } from '../client'
@@ -53,6 +55,16 @@ export function getCalendarDays(from: ISODate, to: ISODate): Promise<CalendarDay
 
 export function getHolidays(from: ISODate, to: ISODate): Promise<HolidayFeed> {
   return http.get('/calendar/holidays', { query: { from, to } })
+}
+
+/** Settings, Holidays (ADR-102). */
+export function getHolidaySyncStatus(): Promise<HolidaySyncStatus> {
+  return http.get('/calendar/holidays/sync')
+}
+
+/** A refusal (running, off, failed, too soon) is an ApiError with the server's plain message. */
+export function syncHolidaysNow(): Promise<HolidaySyncResult> {
+  return http.post('/calendar/holidays/sync', {})
 }
 
 export function listCalendarEvents(from: ISODate, to: ISODate): Promise<CalendarDayEvent[]> {
