@@ -60,6 +60,10 @@ Every script in `package.json` (root), `frontend/package.json` and `backend/comp
 |---|---|---|---|
 | `npm run dev` | root | `cd frontend && npm run dev` | The frontend dev server, from the root |
 | `npm run prod` | root | `node scripts/prod.mjs` | Build the frontend with `VITE_API_URL=/api`, clear `backend/public/assets/`, copy `frontend/dist/` into `backend/public/` |
+| `npm run scheduler:install` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 install` | Install or update the clinic PC's one-minute Windows scheduler task (ADR-103) |
+| `npm run scheduler:status` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 status` | Read the task, app heartbeat, services, time zones and queue setting without changing them |
+| `npm run scheduler:remove` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 remove` | Ask before removing only the Windows scheduler task |
+| `npm run scheduler:test` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.test.ps1` | Check the scheduler scripts without installing a task |
 | `npm run docs:facts` | root | `docs-facts.mjs` | Regenerate the Facts sheet (`-- --tests` also runs both suites and `db-checks.php`: ⚠ database) |
 | `npm run docs:check` | root | `docs-check.mjs` | Check numbers, links, Mermaid, "Last checked" dates, removed features, AGENTS = CLAUDE |
 | `npm run docs:trace` | root | `docs-trace.mjs` | Regenerate the traceability table in `Functional-Requirements.md` |

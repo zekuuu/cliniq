@@ -1,6 +1,6 @@
 # Start Here for the SRS and Project Plan
 
-Last checked on branch `fix/defense-readiness` (from `main` `8f5cfe12`, uncommitted) on Tuesday, December 01, 2026 — 00:38 PHT for ADR-101 (defense readiness). Before that, checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 (the out-of-date build page, the backup catch-up, settings and GFS retention, the middle initial) and the Facts sheet.
+Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103, the holiday sync, scheduler installer and current Facts sheet.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
 
@@ -32,7 +32,7 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 | [`backend/`](../../backend) | The Laravel API: [`app/Modules`](../../backend/app/Modules), [`routes/api.php`](../../backend/routes/api.php), the 55 migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](../../backend/README.md)) |
 | [`backend/tools/load/`](../../backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](../../backend/tools/load/README.md), [COMMANDS.md](../../COMMANDS.md) |
 | [`screenshots/`](../../screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](../../screenshots/INDEX.md) |
-| [`scripts/`](../../scripts/prod.mjs) | `prod.mjs`: builds the frontend for Apache and copies it into `backend/public` (since Saturday, November 28, 2026) | `npm run prod` ([COMMANDS.md](../../COMMANDS.md)) |
+| [`scripts/`](../../scripts/prod.mjs) | Production build copier and Windows scheduler installer (`scheduler.ps1`, ADR-103) | `npm run prod`, `npm run scheduler:install` ([COMMANDS.md](../../COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](../README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | this page, then the table [below](#srs-sections-and-what-to-read) |
 
 Inside `CLINIQ-Knowledge-Base/`:
@@ -53,6 +53,18 @@ Inside `CLINIQ-Knowledge-Base/`:
 | [`10-Project-Documents/`](../10-Project-Documents/) | Markdown Plan and SRS copies |
 
 The branches `backend`, `feat/connect-frontend` and `feat/build-backend` are kept for history only and hold nothing that `main` lacks; the old frontend-only `main`, on sample data with no backend, is the tag [`checkpoint-frontend-only-2026-11-18`](https://github.com/zekuuu/cliniq/tree/checkpoint-frontend-only-2026-11-18) (`f250ab6`).
+
+## Changes since the last sync (Monday, November 30, 2026 — 19:07 PHT)
+
+For the Project Plan and SRS: `main` at `057b099d`, 23 commits after `182bb23d`, checked Tuesday, December 01, 2026 — 15:08 PHT. The current counts are in the [Facts sheet](Facts-Sheet.md#numbers).
+
+- **Project documents, December 2 continuation (Wednesday, December 02, 2026 — 06:33 PHT):** two more Project Plan comparison cells corrected; 31 marked edits total since the main sync (Project Plan 12, SRS 19). See [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md) and [audit notes](../08-Logs/Project-Docs-Audit-2026-12-01/NOTES.md). Full clause-by-clause source mapping remains open.
+- **Decisions added in this range:** ADR-101 (Staff alone manages backup locations; session keep-alive retries once; the calendar warns on stale or missing holiday data; the API checks Philippine contact numbers), ADR-102 (both roles can sync this year and next year's holidays from Settings; the automatic check runs hourly from 7:00 to 17:00 with 10-minute overlap protection; concurrent backup runs share a lock), and ADR-103 (`npm run scheduler:install` installs the clinic PC's one-minute Windows task; `scheduler:status` checks it). All three ADR files were added after `182bb23d`.
+- **Numbers:** ADRs 100 → **103**; API routes 141 → **143** (two holiday sync routes); API contract 136 headings / 139 endpoints → **138 / 141**; mock API functions 144 → **146**; frontend test files 164 → **165**; backend test files 31 → **32**. The approved schema stays at **47** tables and **453** columns; migrations stay at **55**. The last full test run recorded in the Facts sheet remains Saturday, November 28, 2026; later focused runs are in the [backend changelog](../08-Logs/Backend-Changelog.md).
+- **Feature and wording impact:** Settings now has a Holidays card with sync status and **Sync holidays now** for both roles. The Calendar warns when its list is stale or next year is missing in December. The scheduler is installed by a command during clinic PC setup; the task itself was not installed by these commits. Backup locations remain Staff-managed and Admin-read-only. The automatic holiday check is 7:00 to 17:00, with the last good list kept when a fetch fails.
+- **Plan/SRS review:** ADR-101 and ADR-102 notes in the [frontend issues](../08-Logs/Frontend-Issues-and-TODOs.md) name the holiday warnings, Settings sync and contact-number rule for the groupmate to review. The Markdown copies are audited in [this run's notes](../08-Logs/Main-Sync-2026-12-01/NOTES.md#project-documents); the original Word and PDF files are untouched.
+- **Project documents:** every section audited; 24 edits (Project Plan 6, SRS 18), marked in the section files and listed in [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md).
+- **Project documents, standalone follow-up audit (Tuesday, December 01, 2026 — 20:02 PHT):** all 26 section files reread; 4 more Project Plan edits and 1 SRS edit, 29 marked edits total (see [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md) and [audit notes](../08-Logs/Project-Docs-Audit-2026-12-01/NOTES.md)). A complete clause-by-clause source comparison remains open.
 
 ## Changes since the last sync (Saturday, November 28, 2026 — 19:14 PHT)
 

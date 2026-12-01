@@ -1,6 +1,6 @@
 # CLINIQ Knowledge Base
 
-Last checked on branch `fix/defense-readiness` (from `main` `8f5cfe12`, uncommitted) on Tuesday, December 01, 2026 — 00:38 PHT for ADR-101. Before that, checked against `main` at `182bb23d` on Monday, November 30, 2026 — 18:26 PHT for ADR-097 to ADR-100 and the Facts sheet.
+Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103 and the current Facts sheet.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes, `cliniq_dev` and the Facts sheet.
 
