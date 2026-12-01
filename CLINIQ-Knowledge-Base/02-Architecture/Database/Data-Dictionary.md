@@ -51,9 +51,9 @@ How to read it: **Tier** is `Core` (a built screen or the mock already needs it)
 | 26 | [`inventory_transactions`](#inventory_transactions) | InventoryTracker | Core | Insert-only ledger of every stock movement. |
 | 27 | [`reference_settings`](#reference_settings) | Shared | Core | Settings that are text or structured, beside the plain values of `system_settings`. |
 | 28 | [`backup_logs`](#backup_logs) | BackupVerification | Core | One row per backup run, written by the backend's backup service (`BackupService`) with a run key unique to that run. |
-| 29 | [`holidays`](#holidays) | Dashboard | Core | Nationwide Philippine holidays, read-only reference data filled by the monthly sync job. |
+| 29 | [`holidays`](#holidays) | Dashboard | Core | Nationwide Philippine holidays, read-only reference data filled by the scheduled or manual sync (ADR-102). |
 | 30 | [`holiday_sync_runs`](#holiday_sync_runs) | Dashboard | Core | History of holiday sync attempts. |
-| 31 | [`calendar_events`](#calendar_events) | Dashboard | Core | School events that Staff maintain on the Dashboard calendar (ADR-019). |
+| 31 | [`calendar_events`](#calendar_events) | Dashboard | Core | School events that Staff or Admin manage on the Activity Calendar (ADR-019, ADR-042). |
 | 32 | [`issue_reports`](#issue_reports) | Shared (Feedback) | Core | "Report an issue" feedback from any signed-in role. |
 | 33 | [`audit_logs`](#audit_logs) | Shared (AuditLog) | Core | Append-only record of who did what and when (RA 10173 accountability). |
 | 34 | [`sports_reports`](#sports_reports) | ReportsGeneration | Core | A saved Sports Report for a PE or sports instructor (ADR-034). |
@@ -468,7 +468,7 @@ A routine clinic visit, about a student or a staff patient, exactly one (ADR-043
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `id` **PK** | `bigint unsigned` | no |  |  |
-| `student_id` | `bigint unsigned` | no |  |  |
+| `student_id` | `bigint unsigned` | yes | NULL |  |
 | `personnel_id` | `bigint unsigned` | yes | NULL | A staff patient (ADR-043). Exactly one of `student_id` and `personnel_id`. |
 | `grade_level_at_time` | `varchar(40)` | yes | NULL | The grade when saved (ADR-047). Null for a staff patient. |
 | `section_at_time` | `varchar(60)` | yes | NULL | The section when saved, when the student had one (ADR-047). |
@@ -591,7 +591,7 @@ An emergency incident, captured in two stages. Stage 1 is the fast save; Stage 2
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `id` **PK** | `bigint unsigned` | no |  |  |
-| `student_id` | `bigint unsigned` | no |  |  |
+| `student_id` | `bigint unsigned` | yes | NULL |  |
 | `personnel_id` | `bigint unsigned` | yes | NULL | A staff patient (ADR-043). Exactly one of `student_id` and `personnel_id`. |
 | `grade_level_at_time` | `varchar(40)` | yes | NULL | The grade when Stage 1 was saved (ADR-047). |
 | `section_at_time` | `varchar(60)` | yes | NULL | The section at the same moment (ADR-047). |
@@ -741,7 +741,7 @@ A return-for-monitoring instruction attached to a visit or an incident. One feat
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `id` **PK** | `bigint unsigned` | no |  |  |
-| `student_id` | `bigint unsigned` | no |  |  |
+| `student_id` | `bigint unsigned` | yes | NULL |  |
 | `personnel_id` | `bigint unsigned` | yes | NULL | A staff patient (ADR-043). Exactly one of `student_id` and `personnel_id`. |
 | `visit_id` | `bigint unsigned` | yes | NULL | Composite FK (visit_id, student_id): the DB itself refuses a follow-up whose visit belongs to another student. |
 | `incident_id` | `bigint unsigned` | yes | NULL |  |
@@ -751,7 +751,7 @@ A return-for-monitoring instruction attached to a visit or an incident. One feat
 | `status` | `varchar(10)` | no | pending | `pending` -> `completed` / `missed` / `cancelled`. "Overdue" and "due today" are derived from date + status, never stored. |
 | `status_updated_at` | `datetime` | yes | NULL | When the status last changed, and by whom. |
 | `status_updated_by_user_id` | `bigint unsigned` | yes | NULL |  |
-| `status_reason` | `varchar(340)` | yes | NULL | PROVISIONAL (panel review part 3). Required when the status becomes `missed` or `cancelled`. |
+| `status_reason` | `varchar(340)` | yes | NULL | Required when the status becomes `cancelled`; optional for `missed`. |
 | `stay_home_until_cleared` | `tinyint(1)` | no | 0 | ADR-049. |
 | `stay_home_note` | `varchar(255)` | yes | NULL | ADR-049. |
 | `created_by_user_id` | `bigint unsigned` | no |  |  |
@@ -876,7 +876,7 @@ Insert-only ledger of every stock movement. History is never rewritten: a correc
 
 **Module:** ReportsGeneration  |  **Tier:** Core
 
-A saved Sports Report (ADR-034): a list of students the clinician prints for a PE or sports instructor. Holds the list's details only; the visits and incidents are read when it is printed. Hand-written Wednesday, October 21, 2026 — 07:19 from `Reference-Schema.sql`; not yet loaded into MariaDB, so regenerate this section when the schema is next tested.
+A saved Sports Report (ADR-034): a list of students the clinician prints for a PE or sports instructor. Holds the list's details only; the visits and incidents are read when it is printed. Hand-written Wednesday, October 21, 2026 — 07:19 from `Reference-Schema.sql`; the table is now defined in a backend migration. This document does not verify the clinic PC's database state.
 
 **Frontend:** `SportsReport` (title, activity, requestedBy, window, includeConditions, archived).
 
@@ -907,7 +907,7 @@ A saved Sports Report (ADR-034): a list of students the clinician prints for a P
 
 **Module:** ReportsGeneration  |  **Tier:** Core
 
-The students on a Sports Report. Hand-written Wednesday, October 21, 2026 — 07:19; the note column removed Tuesday, November 03, 2026 — 20:16 PHT (ADR-034 note); not yet loaded into MariaDB.
+The students on a Sports Report. Hand-written Wednesday, October 21, 2026 — 07:19; the note column removed Tuesday, November 03, 2026 — 20:16 PHT (ADR-034 note); the table is now defined in a backend migration. This document does not verify the clinic PC's database state.
 
 **Frontend:** `SportsReport.students` (studentId).
 
@@ -932,7 +932,7 @@ One row per backup run, written by the backend's backup service (`BackupService`
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `id` **PK** | `bigint unsigned` | no |  |  |
-| `run_key` | `varchar(100)` | no |  | Unique id from the backup script, so ingesting the same status file twice is harmless. |
+| `run_key` | `varchar(100)` | no |  | Unique id generated for each backup run by `BackupService`; no status-file ingest is used. |
 | `ran_at` | `datetime` | no |  |  |
 | `file_name` | `varchar(255)` | yes | NULL |  |
 | `file_size_bytes` | `bigint unsigned` | yes | NULL |  |
@@ -957,7 +957,7 @@ One row per backup run, written by the backend's backup service (`BackupService`
 
 **Module:** Dashboard  |  **Tier:** Core
 
-Nationwide Philippine holidays, read-only reference data filled by the monthly sync job.
+Nationwide Philippine holidays, read-only reference data filled by the scheduled or manual sync (ADR-102). The scheduled job checks hourly from 7:00 to 17:00 and fetches after 30 days since the last good sync; both roles can sync this year and next from Settings.
 
 **Frontend:** `Holiday` (date, name, kind, confirmed) in `holidays-ph.json`.
 
@@ -982,7 +982,7 @@ Nationwide Philippine holidays, read-only reference data filled by the monthly s
 
 **Module:** Dashboard  |  **Tier:** Core
 
-History of holiday sync attempts. "Holidays updated <date>" and the stale warning (about 45 days) read the latest successful run.
+History of holiday sync attempts. "Holidays updated <date>" and the stale warning (after the `holiday_stale_days` setting, 45 days by default) read the latest successful run (ADR-101).
 
 **Frontend:** `HolidayFeed.lastUpdated` / `source`.
 
@@ -1006,7 +1006,7 @@ History of holiday sync attempts. "Holidays updated <date>" and the stale warnin
 
 **Module:** Dashboard  |  **Tier:** Core
 
-School events that Staff maintain on the Dashboard calendar (ADR-019).
+School events that Staff or Admin manage on the Activity Calendar (ADR-019, ADR-042).
 
 **Frontend:** `CalendarEvent`.
 
@@ -1069,7 +1069,7 @@ Append-only record of who did what and when (RA 10173 accountability). **Kept 10
 |---|---|---|---|---|
 | `id` **PK** | `bigint unsigned` | no |  |  |
 | `occurred_at` | `datetime` | no |  |  |
-| `actor_user_id` | `bigint unsigned` | yes | NULL | Null for system actions (backup ingest, holiday sync, retention purge). |
+| `actor_user_id` | `bigint unsigned` | yes | NULL | Null for an audited system action with no signed-in user. |
 | `actor_role` | `varchar(12)` | yes | NULL | Snapshot of the actor's role when the action happened. ADR-057 item 12 amends ADR-017, which derived it at read time and would show the wrong role after a role change (D-01). |
 | `action_type` | `varchar(8)` | no |  |  |
 | `target_type` | `varchar(40)` | yes | NULL | Controlled vocabulary kept in code (e.g. `student`, `visit`, `incident`, `excuse_letter`, `inventory_item`, `inventory_transaction`, `calendar_event`, `backup_log`). Not a CHECK, so adding a target needs no ALTER on the biggest table. |

@@ -460,7 +460,6 @@ erDiagram
         varchar category "medicine, supply"
         varchar unit
         int low_stock_threshold
-        varchar brand "PROVISIONAL: generic, branded, or null (not specified)"
         varchar brand "generic, branded, null"
         datetime archived_at
     }
@@ -775,11 +774,11 @@ An approved letter can be replaced: the old row becomes `superseded`, and a visi
 
 **Incident.** Stage 1 row (patient, complaint, actual event time, optional notes; only an escalated visit can carry a temperature) → Stage 2 completes the same row (`stage = 2`, `completed_at/by`, optional timestamped readings, optional clinic arrival, hospital referral, notification attempts, medicine lines) → optional report sign-off in `incident_report_approvals`. `created_at` remains the immutable entry time (ADR-094).
 
-**Follow-up.** `pending` → `completed` / `missed` / `cancelled`; changes are stamped with who and when. "Due today" and "overdue" are derived from the date and status. Overdue starts 3 days after the date, and 7 days after it a pending follow-up closes as Missed (ADR-051).
+**Follow-up.** `pending` → `completed` / `missed` / `cancelled`; changes are stamped with who and when. "Due today" and "overdue" are derived from the date and status. Overdue starts on the fourth day after the date, and a pending follow-up closes as Missed once more than 7 days have passed (ADR-051).
 
 **Inventory stock.** Item created with its first batch (an `opening` ledger row records the starting count) → every change is a ledger row written in the same transaction as the batch update, under a row lock, with the batches it moved in `inventory_transaction_batches` → archived when retired. Dispensing takes the earliest-expiring usable batch first; Restock adds a batch and needs an expiration date or an explicit "no expiration date" (ADR-030, ADR-035). Stock totals are derived from the batches.
 
-**Backup.** A run writes to every enabled `backup_locations` row (ADR-052). The scheduled script writes a status file; Laravel ingests it into `backup_logs` and one `backup_location_results` row per location (idempotent by `run_key`) → the nurse verifies (a failed run cannot be verified).
+**Backup.** A run writes to every enabled `backup_locations` row (ADR-052). `BackupService` writes `backup_logs` and one `backup_location_results` row per location directly (idempotent by `run_key`) → Staff or Admin may mark a successful run verified (a failed run cannot be verified).
 
 **User.** Created with `must_change_password = 1` → active → locked after 5 failures for 5 minutes → deactivated when they leave. Never deleted. Optionally sets up an authenticator (ADR-073): the confirmed, encrypted `totp_secret` and 8 `recovery_codes`; replacing the authenticator replaces both, turning it off clears both.
 
@@ -787,11 +786,11 @@ An approved letter can be replaced: the old row becomes `superseded`, and a visi
 
 ---
 
-## 7. Retention and the purge procedure
+## 7. Planned retention and purge procedure
 
 Policy (`Data-Retention-Policy.md`): archived students and staff patients are kept 5 years from the archive date, then deleted (ADR-051, ADR-057). The audit trail is kept **10 years** (ADR-037, ADR-057). "Records are never deleted" means no route, no user and no ordinary job deletes a record. This one documented procedure is the only exception.
 
-A `retention:purge` command (off until the team turns it on, and run only after a verified backup) works through patients whose `archived_at` is older than `retention_years_after_archive`, one transaction per patient. It runs under its own database account. In this order:
+No `retention:purge` command is built yet. The planned command would run only after a verified backup and would work through patients whose `archived_at` is older than `retention_years_after_archive`, one transaction per patient, under its own database account. Its planned order is:
 
 1. Delete the student's `emergency_contacts`.
 2. Clear the two-way link: set `visits.escalated_incident_id` and `incidents.source_visit_id` to NULL for the patient (ADR-036).
@@ -802,9 +801,9 @@ A `retention:purge` command (off until the team turns it on, and run only after 
 7. Delete the `students` or `personnel` row. Health entries, contacts, reviews (`student_record_reviews` or `staff_record_reviews`) and the student's `sports_report_students` row go with it.
 8. Write one `audit_logs` row: `actor_user_id` NULL, the internal id only, action `delete`.
 
-Shared references stay RESTRICT, so a step run out of order fails instead of losing data. `Checks/constraint-tests.sql` runs these steps on a student and a staff patient with every kind of child row.
+Shared references stay RESTRICT, so a step run out of order fails instead of losing data. `Checks/constraint-tests.sql` exercises the planned steps on a student and a staff patient with every kind of child row; it is not the application purge command.
 
-Separately, the same command deletes `audit_logs` rows older than `audit_retention_years`. Nothing else deletes audit rows, and the application's own account cannot.
+Separately, the planned command would delete `audit_logs` rows older than `audit_retention_years`. Nothing in the application currently deletes audit rows, and its own account cannot.
 
 What survives: the inventory ledger (anonymized), the audit trail (internal id only, never the LRN), generated paper copies, and `number_sequences`, so a reference number is never reused. What changes: historical report numbers computed from live data will drop (D-13).
 
@@ -835,7 +834,7 @@ Each row is a real situation and where the design handles it. "DB" = enforced by
 |---|---|
 | Two students share a name and grade (namesakes, twins) | Warning only, never a unique constraint: `idx_students_name` supports the check; the masked LRN and grade level tell them apart (App). |
 | A returning student was archived earlier | The mock's duplicate check ignores archived students, so the nurse could create a second record and split the history. Make the check include archived matches and offer **Restore** (D-11). Restoring keeps the same number (App). |
-| Student transfers or graduates | Archived by the yearly import or the clinician, no reason asked (ADR-047); kept 5 years; purge afterwards (DB + App). |
+| Student transfers or graduates | Archived after clinician review of the yearly import, or manually by the clinician with a reason (ADR-047); the five-year purge is planned, not built (DB + App). |
 | Name has an accent or different capitalization ("Nuñez") | Collation matches accent- and case-insensitively (DB, tested). |
 | Two staff save the same LRN at the same instant | The UNIQUE key on `lrn` rejects the second save (DB). |
 | An LRN is mistyped on a student record | Refused after creation: Edit Student shows it read-only and the service rejects a change (App, ADR-028 note). The CHECK guarantees 12 digits (DB). |
@@ -887,10 +886,10 @@ Each row is a real situation and where the design handles it. "DB" = enforced by
 
 | Situation | How it's handled |
 |---|---|
-| Dispense more than the stock on hand | Allowed with a warning (Module 8): `inventory_batches.quantity` is signed; the ledger shows the negative `stock_after`; the flag is derived (DB + App). |
+| Dispense more than the usable stock on hand | Refused by the service; no stock or ledger row is written (ADR-084, DB + App). |
 | Expired item dispensed | Rejected by the service because "expired" depends on today's date (App); a DB CHECK cannot do that. |
 | Two staff dispense the same item together | The service locks the item row (`SELECT ... FOR UPDATE`), writes the ledger row and updates the stock in one transaction, locking items in id order to avoid deadlocks (App). |
-| Stock drifts from the ledger | `stock_after` and the nightly `db:verify` expose it (section 8). |
+| Stock drifts from the ledger | The ledger and `stock_after` allow a consistency check; the planned nightly `db:verify` would automate it (section 8). |
 | Starting stock for a new item | An `opening` ledger row, so the ledger always sums to the stock (DB). |
 | Adjustment without a reason | CHECK rejects it (DB, tested). Reason "other" with no note is accepted: the note is optional for every reason (ADR-068; the CHECK was removed Saturday, November 07, 2026 — 13:33 PHT). |
 | Dispense for no student ("general use") | `student_id` NULL (DB). |
@@ -910,9 +909,9 @@ Each row is a real situation and where the design handles it. "DB" = enforced by
 | A user's role changes later | Audit rows snapshot `actor_role`, so old actions show the role held at the time (D-01). |
 | Head Nurse absent | `is_head_nurse` marks the actions reserved to her; the client has not answered who covers (D-04). |
 | Audit entry for a record that was purged | No FK; the student or staff-patient id snapshot remains (DB). |
-| System actions (backup ingest, holiday sync, purge) | `actor_user_id` NULL (DB). |
+| Future audited system actions without a signed-in user | `actor_user_id` may be NULL (DB). The planned purge is not built; scheduled holiday sync does not currently write an audit row. |
 | Someone edits or deletes an audit row | There is no API path; in production the app's DB account also lacks UPDATE/DELETE on the table (App + hardening). Hash-chaining is a later option (section 12). |
-| Audit table growth | Measured 390 MB for 1.5 million rows; retention purge by date keeps it bounded (section 10). |
+| Audit table growth | Measured 390 MB for 1.5 million rows; a planned date-based retention purge would keep it bounded (section 10). |
 | Admin must not see student detail | An API-layer rule on every endpoint, with a permission test per role (App). |
 
 ### Calendar and operations
@@ -922,7 +921,7 @@ Each row is a real situation and where the design handles it. "DB" = enforced by
 | Holiday source is down | Previous rows stay; a failed `holiday_sync_runs` row is added; the stale warning reads the last successful run (App). |
 | An estimated Islamic holiday is later confirmed on another date | Unique key includes the date, so the sync must delete unconfirmed rows for that name and year before inserting (App, noted in the dictionary). |
 | Event spans two months | Generated `last_date` makes the overlap query an index range scan (DB, tested). |
-| Backup fails or the DB itself is the problem | The script writes a status file; Laravel ingests it later; a failed run is recorded and cannot be verified (DB). |
+| Backup fails or the DB itself is the problem | `BackupService` writes the run and per-location results directly; a failed run is recorded and cannot be verified (DB). |
 | Restoring an older backup | Reference numbers issued after that backup may be reissued. After any restore, run a command that bumps every `number_sequences` row ahead (for example +200) before opening the app (D-14). |
 | Threshold needs tuning (frequent-visitor count, expiry window) | Edit `system_settings`; no deployment (DB). |
 | Dev, staging and production differ in engine | Only portable features are used (section 1). |
