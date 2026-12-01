@@ -237,25 +237,47 @@ Added Saturday, November 28, 2026 — 17:23 PHT, after the defense on Friday, No
 
 ## Scheduler on Windows
 
-Laravel's scheduler needs one task that runs every minute. Create it once the backend exists, as an account that can read the backup drives, with its password stored by Task Scheduler:
+Rewritten Tuesday, December 01, 2026 — 09:49 PHT for [ADR-103](../06-Decisions/ADR-103-One-Command-Installs-The-Scheduler-Task.md). It replaces the hand-typed `schtasks` command and its stored-password recommendation of Monday, November 30, 2026.
 
-```bat
-schtasks /Create /TN "CLINIQ Scheduler" /SC MINUTE /MO 1 /RU <clinic account> /RP * /TR "\"C:\xampp\php\php.exe\" \"C:\CLINIQ\backend\artisan\" schedule:run"
-```
+Laravel's scheduler needs one Windows task, "CLINIQ Scheduler", that runs `php artisan schedule:run` every minute. One command installs it: `npm run scheduler:install` from the repository root, or a double-click on `scripts\scheduler.bat` (all commands: COMMANDS.md, "Scheduler"). Without the task, automatic backups and the daily jobs do not run, and the Backup page and Dashboard say "Automatic backups are not running" (ADR-098). On a development machine, `php artisan schedule:work` in `backend/` does the same while its window stays open. Do not install the task on a development machine: it would back up whatever database `backend/.env` names, every day.
 
-**`<clinic account>`** (defined Monday, November 30, 2026 — 06:21 PHT) is the Windows user account the task runs as, not a CLINIQ login. It must be able to write to every backup location (including the external drive), write to `C:\CLINIQ\backend\storage` (logs, cache, the scheduler heartbeat of ADR-098), and run `C:\xampp\php\php.exe`. It needs a password: `/RP *` asks for it once and Task Scheduler stores it, so the task runs while nobody is signed in to Windows. Windows will not store a blank password for this. The choices:
+**Checklist on the clinic PC.** Do it after "Clinic PC only" and the speed settings above, once `composer install` has run in `backend` and the CLINIQ folder is where it will stay.
+
+1. Sign in to Windows as the clinician: by default the task runs as the person signed in at the screen.
+2. Open Terminal with **Run as administrator** in the CLINIQ folder, or double-click `scripts\scheduler.bat` and choose 1. If IT's administrator account answers the Windows prompt, the task still runs as the person signed in at the screen. To choose another account, add `-- -User <PC>\<name>`.
+3. Run `npm run scheduler:install -- -WhatIf`. Check the account, the program (`php.exe`) and the `artisan` path it prints. Nothing is changed.
+4. Run `npm run scheduler:install`. If XAMPP is not in `C:\xampp`, it asks for the path to `php.exe` (or pass `-- -PhpPath "<path>"`).
+5. Wait two minutes, then run `npm run scheduler:status`. It must show "Installed, Ready", a last run with "OK", and an app heartbeat that is "running". Fix every line marked **Check**: Apache and MariaDB as Windows services that start automatically (XAMPP Control Panel as administrator, tick **Svc**), the Windows time zone (UTC+08:00), `date.timezone=Asia/Manila` in `php.ini`, and `QUEUE_CONNECTION=sync`.
+6. Restart the PC and leave it at the sign-in screen for two minutes. Sign in and run `npm run scheduler:status` again: the last run must be earlier than the sign-in, which shows the task runs with nobody signed in.
+7. Open the Backup page: "Automatic backups are not running" must not show.
+8. After moving the CLINIQ folder or XAMPP, run `npm run scheduler:install` again. `status` reports the stale path until then.
+
+**The account.** The task runs as the clinician's Windows account in Windows' "do not store password" mode (S4U). It runs whether or not anyone is signed in, keeps working after a password change, shows no window, and reaches only drives on the PC or plugged into it. That is enough, because every backup location is such a drive (ADR-039, ADR-052). The account must be able to write to every backup location, to `backend\storage` (logs, cache, the heartbeat of ADR-098), and to run `php.exe`. The clinician's own account already can. The choices:
 
 | Account | Good | Watch out |
 |---|---|---|
-| The Windows account the clinician signs in with (recommended) | Already reaches the drives and folders; nothing to set up | When its password changes, re-enter it in the task (Task Scheduler → CLINIQ Scheduler → Properties) or the task stops running |
-| A dedicated local account such as `cliniq`, not an administrator | Separate from any person | Give it write access to the CLINIQ folder and each backup folder |
-| `SYSTEM` (`/RU SYSTEM`, without `/RP`) | No password to keep | Full rights on the computer, more than a backup needs; cannot reach network drives |
+| The clinician's Windows account, no stored password (what install does; ADR-103) | Nothing to keep in step; no password stored; no window | Local drives only, no network share. Not yet tried with a Microsoft-account sign-in: if Windows refuses it, `status` says so (see below) |
+| The same account with a stored password (the recommendation before ADR-103) | Works where Windows refuses the no-password mode | Set by hand (below). It stops silently whenever the password changes until the new one is entered in the task |
+| A dedicated local account such as `cliniq`, not an administrator | Separate from any person | Install with `-- -User <PC>\cliniq`; give it write access to the CLINIQ folder and each backup folder |
+| `SYSTEM` | No password | Not offered by the script: full rights on the computer, more than a backup needs, and the files it writes in `backend\storage` belong to SYSTEM |
 
-For example, with the clinician's Windows account named `Clinic`: `schtasks /Create /TN "CLINIQ Scheduler" /SC MINUTE /MO 1 /RU Clinic /RP * /TR "\"C:\xampp\php\php.exe\" \"C:\CLINIQ\backend\artisan\" schedule:run"`. Without the task, automatic backups and the daily jobs do not run, and the Backup page and Dashboard say "Automatic backups are not running" (ADR-098). On a development machine, `php artisan schedule:work` in `backend/` does the same while its window stays open.
+**Troubleshooting.**
+
+| What you see | Why | Fix |
+|---|---|---|
+| `status`: "Not installed", or the Backup page says "Automatic backups are not running" | The task is missing, or `status` ran without administrator rights and cannot see a task installed by an administrator | Run `status` from an administrator terminal; if it is still missing, run install |
+| `status`, Paths: "Check: … no longer exists" or "another copy of CLINIQ" | The CLINIQ or XAMPP folder moved, or install ran from another copy | Run install again from the folder the clinic uses (with `-PhpPath` if XAMPP moved) |
+| `status`, Last run: "Windows refused to start it as this account without a stored password" | Windows refuses the no-password mode for this account (for example a Microsoft-account sign-in, or an account that may not run background tasks) | Install for a dedicated local account (`-- -User <PC>\cliniq`), or in Task Scheduler open CLINIQ Scheduler → Properties, untick "Do not store password" and enter the password (then re-enter it after every password change) |
+| `status`, Last run: "PHP stopped with an error (code N)" | A job failed, or Laravel could not start (`vendor` missing, MariaDB stopped) | Read `backend\storage\logs\laravel.log`; run `C:\xampp\php\php.exe artisan schedule:run` in `backend` by hand to see the error |
+| Last run "OK", but the heartbeat says "not running" and no backup is made | A stale overlap lock: the PC was switched off while a job ran, and Laravel skips that job until the lock expires. Since ADR-102 (holiday-sync branch) the backup and holiday locks expire after 10 minutes; before that, 24 hours | Wait 10 minutes, or clear it at once: in `backend`, run `C:\xampp\php\php.exe artisan schedule:clear-cache` |
+| Double-clicking `scheduler.bat` fails at the administrator prompt | The CLINIQ folder's path contains an apostrophe (`'`), which the `.bat` cannot pass to Windows | Run the npm commands from a terminal opened with Run as administrator instead |
+| A black window flashes every minute | The task was changed by hand to "Run only when user is logged on" | Run install again: it restores the background mode |
+| `status`, "Runs as" names the wrong account | Install ran while another person was signed in, or with the wrong `-User` | Run install again with `-- -User <PC>\<name>` |
+| Install or remove says "needs an administrator terminal" | The terminal is not elevated | Open Terminal with Run as administrator, or double-click `scripts\scheduler.bat` |
 
 It will carry the holiday sync (ADR-020) and the backup status (ADR-039, ADR-052). The Foundation adds no scheduled job, so the task is not needed until those phases. A computer that is off misses the minute; each job must therefore catch up on its next run rather than assume it ran.
 
-*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00; since Monday, November 30, 2026 — 05:25 PHT, ADR-098, `cliniq:backup --if-due` every minute, which backs up once after 16:00 (moved from 18:00, school closes at 5 PM; since ADR-099 the `backup_time` setting on the Settings page) and catches up a missed 16:00 within a minute of the PC starting; each check is the heartbeat behind the "Automatic backups are not running" warning) and `cliniq:sync-holidays` (hourly from 7:00 to 18:00; it fetches only when the last good sync is 30 or more days old).
+*Update (Sunday, November 15, 2026 — 08:38 PHT, code at `397e000`):* the backend now schedules three jobs in `backend/routes/console.php`, so the task is needed on the clinic PC: `cliniq:close-missed-follow-ups` (daily, 00:15), `cliniq:backup` (daily, 18:00; since Monday, November 30, 2026 — 05:25 PHT, ADR-098, `cliniq:backup --if-due` every minute, which backs up once after 16:00 (moved from 18:00, school closes at 5 PM; since ADR-099 the `backup_time` setting on the Settings page) and catches up a missed 16:00 within a minute of the PC starting; each check is the heartbeat behind the "Automatic backups are not running" warning) and `cliniq:sync-holidays` (hourly from 7:00 to 17:00 (ADR-102, on the holiday-sync branch); it fetches only when the last good sync is 30 or more days old).
 
 ## Authenticator recovery: the encryption key and the Administrator's break-glass
 

@@ -181,7 +181,17 @@ Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-
 Marks overdue pending follow-ups **Missed** (ADR-051). The scheduler runs it daily at 00:15.
 
 ### Scheduler
-On the clinic PC, Windows Task Scheduler calls `php artisan schedule:run` every minute. In development use `php artisan schedule:work` instead.
+On the clinic PC, Windows Task Scheduler calls `php artisan schedule:run` every minute. In development use `php artisan schedule:work` instead. Three commands from the repository root set up the clinic PC's task, "CLINIQ Scheduler" (ADR-103). Run them in a terminal opened with **Run as administrator**, or double-click `scripts\scheduler.bat`, which shows a menu (1 install, 2 status, 3 remove) and asks Windows for administrator rights.
+
+```powershell
+npm run scheduler:install              # create or update the task (running it twice never makes a second one)
+npm run scheduler:install -- -WhatIf   # dry run: print the exact task, change nothing
+npm run scheduler:install -- -PhpPath "D:\xampp\php\php.exe"   # when XAMPP is not in C:\xampp
+npm run scheduler:status               # read-only report; works without an administrator terminal
+npm run scheduler:remove               # asks first, deletes only the task, no files
+```
+
+The task runs as the clinician's Windows account, whether or not anyone is signed in, with no stored password and no window. It runs every minute, on battery too, never two at once, and stops a run after an hour. If `C:\xampp\php\php.exe` is missing, install asks for the path. `status` shows the task's last run in plain words, the app's last scheduler check (the heartbeat behind "Automatic backups are not running", ADR-098), and, each as OK or Check, the Apache and MariaDB services, the time zones and `QUEUE_CONNECTION`. `npm run scheduler:test` checks the script without creating a task. Troubleshooting: [Environment Setup](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md#scheduler-on-windows), "Scheduler on Windows".
 
 ---
 
