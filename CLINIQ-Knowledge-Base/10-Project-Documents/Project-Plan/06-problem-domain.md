@@ -41,7 +41,7 @@ Specific Objectives:
 2. Reduce documentation errors through system validation (duplicate detection, mandatory fields, and standardized first-aid checklists) across all visit and incident records.
 3. Automate the monthly health summaries and incident reports that the School Clinician now compiles manually in Excel.
 <!-- p.10 -->
-4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, ~~$\textcolor{red}{\text{a possible-cluster alert, }}$~~frequent-visitor warnings, and an activity calendar.
+4. Provide the school administration with a self-service clinic overview that shows visit and incident counts, pending records, recurring complaints, ~~$\textcolor{red}{\text{a possible-cluster alert, }}$~~ frequent-visitor warnings, and an activity calendar.
 5. Establish an automated, verifiable daily backup to the internal and external drives chosen by the School Clinician, with a visible status indicator and a warning when the last good backup is older than 48 hours.
 6. Deliver the working system, staff training, and complete documentation within the first semester of AY 2026–2027 at a total implementation cost of about PHP 10,000 or less.
 

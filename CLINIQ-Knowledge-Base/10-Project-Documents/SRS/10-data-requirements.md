@@ -106,12 +106,16 @@ For an emergency incident, Stage 1 shall require only the patient and the main s
 </td></tr>
 <tr><td><b>DR-029</b></td><td>
 
-A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~disposition shall be one of: returned to class, resting in clinic, sent home, or referred to ~~$\textcolor{red}{\text{hospital}}$~~**$\textcolor{green}{\text{hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital}}$**. For a staff patient, the first shall read “Returned to work”.
+A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~ disposition shall be one of: returned to class, resting in clinic, sent home, or referred to ~~$\textcolor{red}{\text{hospital}}$~~**$\textcolor{green}{\text{hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital}}$**. For a staff patient, the first shall read “Returned to work”.
 
 </td></tr>
 <tr><td><b>DR-030</b></td><td>A hospital referral shall record destination, mode of transport, and departure time.</td></tr>
 <tr><td><b>DR-031</b></td><td>Each parent/guardian notification attempt shall be timestamped, tied to its incident record, and recorded with the person called, the number dialed, the relationship, and an outcome of exactly one of: Reached, No answer, Left message or voicemail, or Wrong number. For an incident involving a staff patient, the staff patient’s emergency contact shall be called.</td></tr>
-<tr><td><b>DR-032</b></td><td>A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to ~~$\textcolor{red}{\text{Missed or Cancelled shall require a reason}}$~~**$\textcolor{green}{\text{Cancelled shall require a reason; Missed may include one}}$**. A pending follow-up shall be ~~$\textcolor{red}{\text{overdue 3 days after its date}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date}}$**, and a scheduled job shall close it automatically as Missed ~~$\textcolor{red}{\text{7 days after its date}}$~~**$\textcolor{green}{\text{more than 7 days after its date}}$**.</td></tr>
+<tr><td><b>DR-032</b></td><td>
+
+A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to ~~$\textcolor{red}{\text{Missed or Cancelled shall require a reason}}$~~**$\textcolor{green}{\text{Cancelled shall require a reason; Missed may include one}}$**. A pending follow-up shall be ~~$\textcolor{red}{\text{overdue 3 days after its date}}$~~**$\textcolor{green}{\text{overdue from the fourth day after its date}}$**, and a scheduled job shall close it automatically as Missed ~~$\textcolor{red}{\text{7 days after its date}}$~~**$\textcolor{green}{\text{more than 7 days after its date}}$**.
+
+</td></tr>
 <tr><td><b>DR-033</b></td><td>An excuse letter shall be prepared as a draft from a student visit whose disposition is sent home or referred to hospital, with excused dates and an optional teacher note, and routed for approval by the School Clinician. On approval the system shall store the final wording and recipient as a permanent, printable document in the student’s record. A draft shall carry a draft watermark and shall not be printable. The letter shall be kept distinct from a hospital-issued medical certificate.</td></tr>
 <tr><td><b>DR-034</b></td><td>An incident report shall be approved by the School Clinician after Stage 2 is completed. Approval shall record the approver, a reference number, the time, and a snapshot of the approved text. The Principal shall sign the printed report by hand.</td></tr>
 <tr><td><b>DR-035</b></td><td>A visit or incident entry may carry a free-text event tag (e.g., “MCA Dance Program”).</td></tr>
@@ -122,7 +126,7 @@ A visit ~~$\textcolor{red}{\text{or PE/Sports referral }}$~~disposition shall be
 <tr><td><b>DR-040</b></td><td>A missed follow-up may be rescheduled into a new pending follow-up that keeps any “Stay home until cleared” instruction. A cancelled follow-up shall not be rescheduled.</td></tr>
 <tr><td><b>DR-041</b></td><td>
 
-A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, **$\textcolor{green}{\text{the treatment, }}$**and the disposition. A PE/Sports referral applies to students only.
+A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, **$\textcolor{green}{\text{the treatment,}}$** and the disposition. A PE/Sports referral applies to students only.
 
 </td></tr>
 </table>
@@ -164,7 +168,7 @@ Starting values (frequent visitor, cluster alert, follow-up windows, near-expiry
 </td></tr>
 <tr><td><b>DR-050</b></td><td>
 
-The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 17:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, the last good refresh is older than the configured stale period (45 days at the start), next year has no holidays in December, or the holiday list cannot be loaded}}$**. **$\textcolor{green}{\text{Both roles may force a sync of this year and next from Settings, limited to one request per person per 30 seconds. A second sync is refused while one is running.}}$**
+The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~ by a scheduled job that needs internet ~~$\textcolor{red}{\text{access}}$~~**$\textcolor{green}{\text{access; it runs hourly from 7:00 to 17:00 and fetches the list when the last good refresh is 30 or more days old}}$**. If a refresh fails, the system shall keep the last good list. The system shall warn when ~~$\textcolor{red}{\text{the last good refresh is older than 45 days, or when next year’s list is missing in December}}$~~**$\textcolor{green}{\text{no holidays are loaded for the current year, the last good refresh is older than the configured stale period (45 days at the start), next year has no holidays in December, or the holiday list cannot be loaded}}$**. **$\textcolor{green}{\text{Both roles may force a sync of this year and next from Settings, limited to one request per person per 30 seconds. A second sync is refused while one is running.}}$**
 
 </td></tr>
 <tr><td><b>DR-051</b></td><td>An issue report shall record its description, the screen it was reported from, and the role of the person who reported it.</td></tr>
@@ -191,7 +195,7 @@ The holiday list shall be refreshed ~~$\textcolor{red}{\text{monthly }}$~~by a s
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>(TBD)</b></td><td>
 
-(Information needed: ~~$\textcolor{red}{\text{field-level formats — contact-number format, grade-level and }}$~~section ~~$\textcolor{red}{\text{values, date/time formats}}$~~**$\textcolor{green}{\text{values}}$**)
+(Information needed: ~~$\textcolor{red}{\text{field-level formats — contact-number format, grade-level and }}$~~ section ~~$\textcolor{red}{\text{values, date/time formats}}$~~**$\textcolor{green}{\text{values}}$**)
 
 </td></tr>
 <tr><td><b>(TBD)</b></td><td>
@@ -271,7 +275,7 @@ Reads ~~$\textcolor{red}{\text{the idle sign-out minutes}}$~~**$\textcolor{green
 <tr><td><b>DR-066</b></td><td>The system shall operate on the clinic workstation only, at http://localhost. It shall not be reachable from the school network and shall not be exposed to the public internet. Windows Firewall shall block inbound connections, and Apache and MariaDB shall accept connections from the workstation itself only (127.0.0.1). The only use of the network is the optional internet call that refreshes the holiday list.</td></tr>
 <tr><td><b>DR-067</b></td><td>
 
-Rolling multi-patient screens (such as the Visit Log, Incident Log, and the Dashboard’s frequent-visitor section) shall identify a <!-- p.67 --> student by a masked LRN showing only the last four digits, and a staff patient by Staff No. Search results and rosters may show names for ~~$\textcolor{red}{\text{selection.}}$~~**$\textcolor{green}{\text{selection. A list of several people shall never show a birthdate or an age.}}$**
+Rolling multi-patient screens (such as the Visit Log, Incident Log, and the Dashboard’s frequent-visitor section) shall identify a <!-- p.67 --> student by a masked LRN showing only the last four digits, and a staff patient by Staff No. Search results and rosters may show names for ~~$\textcolor{red}{\text{sel}\text{ection.}}$~~**$\textcolor{green}{\text{sel}\text{ection. A list of several people shall never show a birthdate or an age.}}$**
 
 </td></tr>
 <tr><td><b>DR-068</b></td><td>

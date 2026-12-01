@@ -55,7 +55,7 @@ The system will provide centralized management of student health and clinic info
 - **Clinic Overview Dashboard** and a separate **Activity Calendar** with school events and Philippine holidays.
 - **Archive and School Year** – a read-only year-indexed Archive and manual school-year management.
 - A cross-cutting **audit trail** of sign-ins, record opens, form submissions, approvals, with a read-only Audit Log Viewer, and a cross-cutting issue reporting window on every screen.
-- Deployment on the school’s existing single workstation via ~~$\textcolor{red}{\text{XAMPP over the school’s internal network}}$~~**$\textcolor{green}{\text{XAMPP (Apache, PHP and MariaDB), used only on that computer at http://localhost}}$**.
+- Deployment on the school’s existing single workstation via ~~$\textcolor{red}{\text{XAMPP over the school’s internal network}}$~~**$\textcolor{green}{\text{XAMPP (Apache, PHP and MariaDB), used only on that computer at http&#58;//localhost}}$**.
 - RA 10173 (Data Privacy Act of 2012) – aligned data handling, audit logging, and local backups.
 - Staff training and a User Acceptance Testing (UAT) phase at the client site.
 
@@ -84,7 +84,7 @@ The current implementation of CLINIQ has the following documented limitations:
 
 **Functional limitations:**
 
-- CLINIQ supports, but does not replace, clinical judgment. Steps that need human judgment — the parent phone call, ~~$\textcolor{red}{\text{contact verification with the Registrar’s Office, }}$~~printing and handwritten signing of incident reports, and confirmation of treatment dispositions remain with clinic staff.
+- CLINIQ supports, but does not replace, clinical judgment. Steps that need human judgment — the parent phone call, ~~$\textcolor{red}{\text{contact verification with the Registrar’s Office, }}$~~ printing and handwritten signing of incident reports, and confirmation of treatment dispositions remain with clinic staff.
 - Frequent-visitor flags and symptom-clustering alerts are warnings only, never a diagnosis or a suggested action.
 - Allergy wording and vital-sign warnings are informational, and the system makes no automated dosing or safety decisions.
 - The excuse letter is a clinic-issued document distinct from a hospital-issued medical certificate, which CLINIQ does not generate.

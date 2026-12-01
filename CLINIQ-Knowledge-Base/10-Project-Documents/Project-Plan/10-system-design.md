@@ -12,7 +12,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><th>ID</th><th>The system shall…</th></tr>
 <tr><td>FR-01</td><td>
 
-<b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), }}$**maintains calendar events and accounts, ~~$\textcolor{red}{\text{has full Backup Verification,}}$~~**$\textcolor{green}{\text{runs and verifies backups (Staff manage the backup locations),}}$** and never prints. PE/Sports Instructors have no account.
+<b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, ~~$\textcolor{red}{\text{and }}$~~ the audit log, **$\textcolor{green}{\text{the Archive, and Settings (where both roles change the backup time and the sign-out backup switch),}}$** maintains calendar events and accounts, ~~$\textcolor{red}{\text{has full Backup Verification,}}$~~**$\textcolor{green}{\text{runs and verifies backups (Staff manage the backup locations),}}$** and never prints. PE/Sports Instructors have no account.
 
 </td></tr>
 <tr><td>FR-02</td><td>
@@ -45,28 +45,28 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><td>FR-08</td><td><b>Reports.</b> Generate monthly reports with a weekly breakdown, incident reports, symptom summaries, a monthly inventory sheet, and Sports Reports, each as an A4 printout. The School Clinician prints a report or saves it as a PDF from the print window and sends the Monthly Report to the Principal. The Admin/Principal sees a view-only month list of reports, without printing.</td></tr>
 <tr><td>FR-09</td><td>
 
-<b>Privacy display.</b> Show only the masked LRN (last four digits), never a name, on multi-student **$\textcolor{green}{\text{activity }}$**lists and ~~$\textcolor{red}{\text{dashboards}}$~~**$\textcolor{green}{\text{dashboards (visit and incident logs, frequent-visitor flags); the student masterlist shows names}}$**. Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only. **$\textcolor{green}{\text{On screens the middle name shows as an initial; printouts, the profile heading and forms show the full name.}}$**
+<b>Privacy display.</b> Show only the masked LRN (last four digits), never a name, on multi-student **$\textcolor{green}{\text{activity}}$** lists and ~~$\textcolor{red}{\text{dashboards}}$~~**$\textcolor{green}{\text{dashboards (visit and incident logs, frequent-visitor flags); the student masterlist shows names}}$**. Show full identifiers on single-student screens and printouts, and allow full-LRN printouts for Staff only. **$\textcolor{green}{\text{On screens the middle name shows as an initial; printouts, the profile heading and forms show the full name.}}$**
 
 </td></tr>
 <tr><td>FR-10</td><td>
 
-<b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster ~~$\textcolor{red}{\text{alert}}$~~**$\textcolor{green}{\text{alert (Staff only)}}$**, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A ~~$\textcolor{red}{\text{monthly }}$~~holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays, the last good list is stale or cannot load, or next year is missing in December}}$**. **$\textcolor{green}{\text{Both roles can sync this year and next year's holidays from Settings.}}$** The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.
+<b>Dashboard and calendar.</b> Provide a clinic dashboard with Overview and Trends views (counts, pending records, health trends, a possible-cluster ~~$\textcolor{red}{\text{alert}}$~~**$\textcolor{green}{\text{alert (Staff only)}}$**, frequent-visitor warnings, and due follow-ups) and a separate activity calendar with school events added by Staff and Admin and national holidays. A ~~$\textcolor{red}{\text{monthly }}$~~ holiday sync keeps the holidays ~~$\textcolor{red}{\text{current}}$~~**$\textcolor{green}{\text{current (it fetches the list when the last good sync is 30 or more days old)}}$**~~$\textcolor{red}{\text{ and warns when it is stale}}$~~**$\textcolor{green}{\text{, and the calendar warns when the current year has no holidays, the last good list is stale or cannot load, or next year is missing in December}}$**. **$\textcolor{green}{\text{Both roles can sync this year and next year's holidays from Settings.}}$** The starting alert values are a frequent visitor at three visits in 14 days and a possible cluster of three students with the same complaint and grade within three days; the School Clinician confirms these values.
 
 </td></tr>
 <tr><td>FR-11</td><td>
 
-<b>Backup.</b> Run daily automated backups **$\textcolor{green}{\text{at 16:00 by default (a time both roles can change in Settings), catching up a missed one when the PC starts,}}$** to the internal and external locations chosen by the School Clinician, and run a backup at sign-out **$\textcolor{green}{\text{unless it is turned off in Settings}}$**. Show a status indicator, offer Back up now and ~~$\textcolor{red}{\text{Verify latest backup}}$~~**$\textcolor{green}{\text{Mark as Verified (for the latest backup)}}$** actions, ~~$\textcolor{red}{\text{and warn}}$~~**$\textcolor{green}{\text{show the next automatic backup, and warn}}$** when the last good backup is older than 48 ~~$\textcolor{red}{\text{hours.}}$~~**$\textcolor{green}{\text{hours, when automatic backups are not running, or when a drive has no successful backup within 48 hours.}}$** The School Clinician can add and disable backup locations but never **$\textcolor{green}{\text{edit or }}$**delete them, and the system creates the backup folders in each location automatically.
+<b>Backup.</b> Run daily automated backups **$\textcolor{green}{\text{at 16:00 by default (a time both roles can change in Settings), catching up a missed one when the PC starts,}}$** to the internal and external locations chosen by the School Clinician, and run a backup at sign-out **$\textcolor{green}{\text{unless it is turned off in Settings}}$**. Show a status indicator, offer Back up now and ~~$\textcolor{red}{\text{Verify latest backup}}$~~**$\textcolor{green}{\text{Mark as Verified (for the latest backup)}}$** actions, ~~$\textcolor{red}{\text{and warn}}$~~**$\textcolor{green}{\text{show the next automatic backup, and warn}}$** when the last good backup is older than 48 ~~$\textcolor{red}{\text{hours.}}$~~**$\textcolor{green}{\text{hours, when automatic backups are not running, or when a drive has no successful backup within 48 hours.}}$** The School Clinician can add and disable backup locations but never **$\textcolor{green}{\text{edit or}}$** delete them, and the system creates the backup folders in each location automatically.
 
 </td></tr>
 <!-- p.27 -->
 <tr><td>FR-12</td><td>
 
-<b>Audit log.</b> Record every sign-in, submission, approval, print, **$\textcolor{green}{\text{record change, }}$**and opened ~~$\textcolor{red}{\text{profile}}$~~**$\textcolor{green}{\text{profile or incident report}}$** in an append-only audit log that both roles can view read-only. Log summaries name the fields and never the values.
+<b>Audit log.</b> Record every sign-in, submission, approval, print, **$\textcolor{green}{\text{record change,}}$** and opened ~~$\textcolor{red}{\text{profile}}$~~**$\textcolor{green}{\text{profile or incident report}}$** in an append-only audit log that both roles can view read-only. Log summaries name the fields and never the values.
 
 </td></tr>
 <tr><td>FR-13</td><td>
 
-<b>Sign-in security and recovery.</b> Apply sign-in lockout and 7-day ~~$\textcolor{red}{\text{sessions}}$~~**$\textcolor{green}{\text{sessions, and make a new or reset account change its password first}}$**. Support authenticator-based password recovery, with authenticator setup, disabling, and recovery codes in the account menu. Sign out idle users per role after a **$\textcolor{green}{\text{two-minute }}$**warning; the idle times are settings that Staff change (default 60 minutes for Staff and 30 minutes for Admin, each between 10 and 240 minutes).
+<b>Sign-in security and recovery.</b> Apply sign-in lockout and 7-day ~~$\textcolor{red}{\text{sessions}}$~~**$\textcolor{green}{\text{sessions, and make a new or reset account change its password first}}$**. Support authenticator-based password recovery, with authenticator setup, disabling, and recovery codes in the account menu. Sign out idle users per role after a **$\textcolor{green}{\text{two-minute}}$** warning; the idle times are settings that Staff change (default 60 minutes for Staff and 30 minutes for Admin, each between 10 and 240 minutes).
 
 </td></tr>
 </table>
@@ -78,7 +78,11 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><td>NFR-01</td><td><b>Performance.</b> Run on the existing Intel Core i3, 4 GB RAM workstation without perceptible lag during data entry. The frontend is prebuilt into static files.</td></tr>
 <tr><td>NFR-02</td><td><b>Security and privacy.</b> Protect data with bcrypt-hashed passwords, 7-day sessions, per-role idle sign-out with a warning, authenticator-based recovery, an offline password reset for the Admin account, and data handling in line with Republic Act No. 10173. Lock an account for five minutes after five failed sign-ins and record the lockout in the audit log without recording password values.</td></tr>
 <tr><td>NFR-03</td><td><b>Audit and retention.</b> Retain the audit log for ten years; the application’s database account cannot update or delete audit log rows. Retain student and staff-patient records for five years from archive. The retention policy is defined, and the tool that purges old records is planned.</td></tr>
-<tr><td>NFR-04</td><td><b>Offline operation and deployment.</b> ~~$\textcolor{red}{\text{Function fully offline, hosted on the clinic workstation and used only there at http://localhost}}$~~**$\textcolor{green}{\text{Keep core clinic work available without public internet, while an optional holiday refresh uses internet when available; host CLINIQ on the clinic workstation and use it only there at http://localhost}}$**, with Windows Firewall blocking inbound connections. Apply physical controls because the clinic room is shared and unlocked: a Windows sign-in password, a screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro.</td></tr>
+<tr><td>NFR-04</td><td>
+
+<b>Offline operation and deployment.</b> ~~$\textcolor{red}{\text{Function fully offline, hosted on the clinic workstation and used only there at http&#58;//localhost}}$~~**$\textcolor{green}{\text{Keep core clinic work available without public internet, while an optional holiday refresh uses internet when available; host CLINIQ on the clinic workstation and use it only there at http&#58;//localhost}}$**, with Windows Firewall blocking inbound connections. Apply physical controls because the clinic room is shared and unlocked: a Windows sign-in password, a screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro.
+
+</td></tr>
 <tr><td>NFR-05</td><td>
 
 <b>Backup and recovery.</b> Keep ~~$\textcolor{red}{\text{the latest 60 daily backups}}$~~**$\textcolor{green}{\text{backups on a rotation (every backup of the last 2 days, then daily for 30 days, weekly for 12 weeks, and monthly for 12 months)}}$** per location, warn after 48 hours without a good backup, provide a guided recovery checklist, and require at least <!-- p.28 --> one location on a drive kept away from the clinic room. The system makes no cloud copy.
@@ -119,14 +123,14 @@ XAMPP (Apache, PHP, and MariaDB), Composer, and Node.js ~~$\textcolor{red}{\text
 </td><td>Versions are pinned from the development machine and matched to the clinic workstation at deployment.</td></tr>
 <tr><td>
 
-Laravel, Sanctum, React, TypeScript, Vite, **$\textcolor{green}{\text{React Router, TanStack Query, }}$**Tailwind CSS, Chart.js, **$\textcolor{green}{\text{Sonner, }}$**Vitest, Pest, and Git
+Laravel, Sanctum, React, TypeScript, Vite, **$\textcolor{green}{\text{React Router, TanStack Query,}}$** Tailwind CSS, Chart.js, **$\textcolor{green}{\text{Sonner,}}$** Vitest, Pest, and Git
 
 </td><td>All are free and open source, so no license fees apply. Windows 11 is already licensed on the clinic workstation.</td></tr>
 <tr><td>People</td><td>The three proponents, Ms. Jennesse Baas, the school’s ICT Head, and the outsourced IT provider</td><td>The School Clinician reviews each prototype and takes part in UAT. The IT provider handles recovery testing and major hardware issues.</td></tr>
 <tr><td>Room security</td><td>Windows sign-in password, screen lock after 5 to 10 minutes, and BitLocker if the workstation runs Windows Pro</td><td>Required because the clinic room is shared and unlocked.</td></tr>
 <tr><td>Data</td><td>Sample data now and real seed data later</td><td>
 
-Still to be collected: ~~$\textcolor{red}{\text{grade levels, }}$~~complaint types (approved by the School Clinician), the medicine and supply list with starting stock and expiry dates, initial accounts, and the registrar’s file format.
+Still to be collected: ~~$\textcolor{red}{\text{grade levels, }}$~~ complaint types (approved by the School Clinician), the medicine and supply list with starting stock and expiry dates, initial accounts, and the registrar’s file format.
 
 </td></tr>
 </table>
@@ -186,7 +190,7 @@ flowchart LR
 
 </details>
 
-- Business rules (~~$\textcolor{red}{\text{allergy checks, }}$~~stock deduction, **$\textcolor{green}{\text{the stock limit, }}$**and approvals) live on the server, so they cannot be bypassed from the browser. Sign-in uses Laravel Sanctum in SPA cookie mode, so the browser stores no API token.
+- Business rules (~~$\textcolor{red}{\text{allergy checks, }}$~~ stock deduction, **$\textcolor{green}{\text{the stock limit,}}$** and approvals) live on the server, so they cannot be bypassed from the browser. Sign-in uses Laravel Sanctum in SPA cookie mode, so the browser stores no API token.
 - Windows Task Scheduler runs the Laravel scheduler every minute, and the daily backup writes a zip file to the locations chosen in the system. MariaDB uses a limited application account that can only insert and read the audit log.
 - The backend has eleven modules, shared services, and three scheduled jobs (backup, holiday sync, and follow-up closing). It is built and ~~$\textcolor{red}{\text{tested but not yet connected to the frontend}}$~~**$\textcolor{green}{\text{tested, and the frontend connects to it through a mock/API switch (ADR-080); everything is on main (ADR-081)}}$**.
 - If the clinic workstation ever joins the school network, a new decision on hostname, firewall rule, and HTTPS is required; no code change is expected.

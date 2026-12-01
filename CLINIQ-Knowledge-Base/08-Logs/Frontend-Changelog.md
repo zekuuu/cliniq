@@ -1,5 +1,7 @@
 # Changelog
 
+| Wednesday, December 02, 2026 — 07:15 PHT | Fixed raw Markdown color markers in the Project Plan and SRS section files and `WHAT-CHANGED.md`; GitHub renders all 647 markers, while the combined copies keep the same clean text. | [session](Agent-Sessions/2026-12-02-project-docs-color-markers.md) |
+
 | Wednesday, December 02, 2026 — 06:35 PHT | Project-doc audit continuation: two Plan comparison cells corrected against the Related Systems Review; 31 marked edits now total (Plan 12, SRS 19). ERD purge wording, Admin permissions and Adjust Stock note clarified; Inventory ERD export regenerated. Current-system independent fine sample met 132/130; exhaustive source mapping remains open. | [session](Agent-Sessions/2026-12-02-project-docs-audit-continuation-057b099d.md), [NOTES](Project-Docs-Audit-2026-12-01/NOTES.md) |
 
 | Tuesday, December 01, 2026 — 20:02 PHT | Standalone Project Plan/SRS Markdown audit: reread all 26 section files; marked four more Plan corrections and SRS DR-044 expiry validation. Corrected stale source claims in requirements, Data Dictionary, ERD, and API Contract. Combined copies and Figures 1 and 5 rebuilt; full clause-by-clause source comparison remains open. | [session](Agent-Sessions/2026-12-01-project-docs-audit-057b099d.md), [NOTES](Project-Docs-Audit-2026-12-01/NOTES.md) |

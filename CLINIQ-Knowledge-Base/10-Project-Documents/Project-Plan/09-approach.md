@@ -75,7 +75,7 @@ The table below lists the technology stack CLINIQ will use.
 <tr><th>Category</th><th>Technology</th><th>Reason</th></tr>
 <tr><td>Frontend</td><td>
 
-React 19, TypeScript 6, Vite 8, ~~$\textcolor{red}{\text{and }}$~~Tailwind CSS ~~$\textcolor{red}{\text{4}}$~~**$\textcolor{green}{\text{4, and Sonner for action messages}}$**
+React 19, TypeScript 6, Vite 8, ~~$\textcolor{red}{\text{and }}$~~ Tailwind CSS ~~$\textcolor{red}{\text{4}}$~~**$\textcolor{green}{\text{4, and Sonner for action messages}}$**
 
 </td><td>Builds a fast single-page application that compiles to static files, so the clinic workstation needs no Node.js at run time.</td></tr>
 <tr><td>Routing and data</td><td>

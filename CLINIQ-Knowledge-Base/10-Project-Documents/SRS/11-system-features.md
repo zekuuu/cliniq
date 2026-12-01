@@ -100,7 +100,7 @@ The School Clinician shall be able to save Stage 1 of an incident with the patie
 <tr><td><b>FR-039</b></td><td>The Admin shall be able to view the student Incident Log and incident reports. The system shall not show staff patient incidents to the Admin.</td></tr>
 <tr><td><b>FR-040</b></td><td>
 
-The School Clinician shall be able to create a follow-up after a visit or an incident, list follow-ups by status, set a status to Completed, Missed, or Cancelled, and reschedule a missed follow-up. The system shall refuse a ~~$\textcolor{red}{\text{Missed or }}$~~Cancelled status without a ~~$\textcolor{red}{\text{reason}}$~~**$\textcolor{green}{\text{reason, shall accept an optional reason for Missed,}}$** and shall refuse to reschedule a cancelled follow-up.
+The School Clinician shall be able to create a follow-up after a visit or an incident, list follow-ups by status, set a status to Completed, Missed, or Cancelled, and reschedule a missed follow-up. The system shall refuse a ~~$\textcolor{red}{\text{Missed or }}$~~ Cancelled status without a ~~$\textcolor{red}{\text{reason}}$~~**$\textcolor{green}{\text{reason, shall accept an optional reason for Missed,}}$** and shall refuse to reschedule a cancelled follow-up.
 
 </td></tr>
 <tr><td><b>FR-041</b></td><td>The system shall close a pending follow-up automatically as Missed after the period in DR-032 and shall show it as overdue after the period in BR-019.</td></tr>
@@ -166,7 +166,7 @@ When a backup fails for a location, the system shall record the failure for that
 <tr><td><b>FR-060</b></td><td>The School Clinician and the Admin shall be able to view backup status and history, run a backup, verify the latest backup, and mark a backup as verified.</td></tr>
 <tr><td><b>FR-061</b></td><td>
 
-The School Clinician ~~$\textcolor{red}{\text{and the Admin }}$~~shall be able to add backup locations and enable or disable them. **$\textcolor{green}{\text{The Admin shall see the locations read-only.}}$** The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.
+The School Clinician ~~$\textcolor{red}{\text{and the Admin }}$~~ shall be able to add backup locations and enable or disable them. **$\textcolor{green}{\text{The Admin shall see the locations read-only.}}$** The system shall refuse to edit an existing location and shall refuse to disable the last enabled location.
 
 </td></tr>
 <tr><td><b>FR-062</b></td><td>The system shall show a guided recovery checklist.</td></tr>
@@ -316,7 +316,7 @@ Every ~~$\textcolor{red}{\text{clinical link (visit, incident, follow-up, dispen
 <tr><td><b>BR-018</b></td><td>Incident medicines lock when Stage 2 is completed. A completed empty Stage 2 may be approved after a no-treatment warning. The Principal signs the printed incident report by hand.</td></tr>
 <tr><td><b>BR-019</b></td><td>
 
-A pending follow-up is shown as Upcoming within seven days before its date, Due today on its date, ~~$\textcolor{red}{\text{and Overdue from three days after its date}}$~~**$\textcolor{green}{\text{Due for the three days after it, and Overdue from the fourth day after its date}}$**. It closes automatically as Missed **$\textcolor{green}{\text{more than }}$**seven days after its date. A missed follow-up may be rescheduled and a cancelled one may not.
+A pending follow-up is shown as Upcoming within seven days before its date, Due today on its date, ~~$\textcolor{red}{\text{and Overdue from three days after its date}}$~~**$\textcolor{green}{\text{Due for the three days after it, and Overdue from the fourth day after its date}}$**. It closes automatically as Missed **$\textcolor{green}{\text{more than}}$** seven days after its date. A missed follow-up may be rescheduled and a cancelled one may not.
 
 </td></tr>
 <tr><td><b>BR-020</b></td><td>
