@@ -101,6 +101,8 @@ Give the agent this full list — it maps directly to the module groups (baselin
 
 *Update (Monday, November 30, 2026, ADR-098, ADR-099):* the daily backup runs at a time either role sets on Settings (16:00 by default) and runs within a minute of start-up when that time was missed; the backup at sign-out can be turned off; each location keeps a GFS rotation (every backup of 2 days, then 30 daily, 12 weekly, 12 monthly) instead of the latest 60; the Backup page and the Staff Dashboard show the next backup and warn when backups are not running or a drive has missed them.
 
+*Update (Tuesday, December 01, 2026 — 16:24 PHT; ADR-101/102): Settings shows holiday sync status and Sync holidays now for both roles; the calendar warns about stale or missing holiday data, and a failed keep-alive is retried before the idle warning.*
+
 ### (Removed) Screens #22–26
 The QR screens (#22–24, #26) were removed with the QR feature (ADR-027), and the phone Emergency screen (#25) with the phone-only screens (ADR-033). Their numbers are kept so later screens keep theirs; Staff start an incident from Report Incident (#16).
 
