@@ -177,6 +177,8 @@ Backs up to every enabled location now (ADR-037). The scheduler runs `cliniq:bac
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.
 
+**Sync holidays now (no command needed):** Settings → Holidays → **Sync holidays now** (Staff and Admin, ADR-102) fetches this year and next at once and shows the last sync and the next automatic fetch. The automatic check runs on the hour from 7:00 to 17:00 (school time) only while the scheduler runs (see [Scheduler](#scheduler)); a failed try is retried within the hour. With no `CLINIQ_HOLIDAY_SOURCE_URL`, sync is off and nothing is recorded. Only one sync runs at a time: if the command prints "A holiday sync is already running", wait a minute.
+
 ### `php artisan cliniq:close-missed-follow-ups`
 Marks overdue pending follow-ups **Missed** (ADR-051). The scheduler runs it daily at 00:15.
 

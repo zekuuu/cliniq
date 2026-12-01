@@ -22,6 +22,7 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: the router's role list 
 | Backup | Status, back up now, verify, locations | Status, back up now, verify; locations read only (ADR-101) |
 | Settings (idle minutes, warning periods) | Edit | Read |
 | Settings (backup time, sign-out backup; ADR-099) | Edit | Edit |
+| Settings (Holidays: sync now; ADR-102) | Run | Run |
 | Authenticator, own profile, password | Own | Own |
 | Print anything | Yes | Never |
 
@@ -45,7 +46,7 @@ flowchart LR
     A -->|view| M
     A -->|manage| U
     A -->|run| B
-    A -->|read; backup settings edit| T
+    A -->|read; backup settings edit, holiday sync| T
     classDef staff fill:#E8F5E9,stroke:#1B5E20,color:#1B5E20
     classDef admin fill:#E3F2FD,stroke:#0D47A1,color:#0D47A1
 ```

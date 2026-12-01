@@ -122,7 +122,7 @@ This is D5 adjusted to the mock. Added by ADR-057: `invalid_credentials`, `accou
 | 422 | `validation_failed` | The request itself is wrong, whatever is stored | `CalendarEventValidationError`, `SportsReportValidationError`, and plain `Error` about a field's own value |
 | 423 | `account_locked` | Locked; adds `locked_until` | `MockAuthError('locked', lockedUntil)` |
 | 405 | `method_not_allowed` | Wrong method on a real route | None |
-| 429 | `too_many_requests` | Throttled: sign-in 10 a minute per IP, password recovery 5 a minute per username, the keep-alive 60 a minute, a manual backup 6 a minute, the API 120 a minute per user (per IP before sign-in); adds the `Retry-After` header in seconds, which the start-up session restore waits out (Saturday, November 28, 2026) | None |
+| 429 | `too_many_requests` | Throttled: sign-in 10 a minute per IP, password recovery 5 a minute per username, the keep-alive 60 a minute, a manual backup 6 a minute, a holiday sync once per 30 seconds per user (ADR-102), the API 120 a minute per user (per IP before sign-in); adds the `Retry-After` header in seconds, which the start-up session restore waits out (Saturday, November 28, 2026) | None |
 | 410 | `bad_request` | An expired password-recovery reset, "This reset has expired. Start again with a new code." (backend B2, Saturday, November 14, 2026 — 19:09 PHT) | None |
 | 4xx | `bad_request` | Any other refusal by the framework, such as a body too large | None |
 | 500 | `server_error` | Anything else | None |
@@ -880,6 +880,15 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 - Roles: S, A. Query: `from`, `to`. Response: `HolidayFeed`, with `staleAfterDays` (the `holiday_stale_days` setting, 45; Tuesday, December 01, 2026 — 00:38 PHT, ADR-101): the calendar warns when `lastUpdated` is older, and in December when next year is missing from `years` (ADR-020 item 8).
 - Copies: `getHolidays` (`api.ts:2571`); tests: `holidays`.
 
+#### `GET /api/calendar/holidays/sync` (Tuesday, December 01, 2026 — 01:30 PHT, ADR-102)
+- Roles: S, A. Response: `HolidaySyncStatus`: `sourceSet`, `sourceName` (the plain words while the source is the CLINIQ repository, else null), `sourceLabel` (the last good sync's file label), `lastSyncedAt`, `years`, `holidayCount`, `lastFailure` (`{ at, reason }` when the latest attempt failed after the last good sync; `reason` is one of "could not reach the holiday source", "the holiday source had no usable holidays", "no holiday source is set"), `nextAutomaticAt` (the first hourly check, 7:00 to 17:00, on or after the last good sync plus 30 days; null when off), `schedulerRunning` (the ADR-098 heartbeat). Never a URL, a path or a raw error.
+- Copies: `getHolidaySyncStatus`; tests: `HolidaySync.test.tsx`, `HolidaySyncTest.php`.
+
+#### `POST /api/calendar/holidays/sync` (ADR-102)
+- Roles: S, A. Body: none. A forced fetch that replaces only this year and next (the hourly job replaces every year the file lists). Response: `{ new, changed, status: HolidaySyncStatus }`; `changed` counts a different kind or confirmed flag and a holiday no longer listed. Audited `update` on `holiday-sync` with counts only. No Undo (ADR-089 exemption).
+- Errors: 409 `rule_violated` with `rule` `holiday_sync_failed` ("Could not reach the holiday source. The saved list is unchanged." or "The holiday source had no usable holidays. The saved list is unchanged."; the failed run is still recorded, the saved list unchanged), `holiday_sync_running` ("A holiday sync is already running. Try again in a minute."; one lock covers the button, the command and the job), `holiday_source_off` ("Automatic sync is off: no holiday source is set."; nothing recorded). 429 `too_many_requests`, "Wait 30 seconds before syncing the holidays again." (one click per 30 seconds per user).
+- Copies: `syncHolidaysNow`; tests: `HolidaySync.test.tsx`, `HolidaySyncTest.php`.
+
 #### `GET /api/calendar/events`
 - Roles: S, A. Query: `from`, `to`. Response: `CalendarDayEvent[]`.
 - Copies: `listCalendarEvents` (`api.ts:2586`); tests: none.
@@ -921,7 +930,7 @@ Both roles see the status, run and verify backups and read the locations (ADR-03
 #### `POST /api/backups/run`
 - Roles: S, A.
 - Response: `BackupStatusView`.
-- Errors: 409 `no_backup_location`.
+- Errors: 409 `no_backup_location`; 409 `backup_running`, "A backup is already running. Try again in a few minutes." while another backup (nightly, Back up now or sign-out) holds the 60-minute backup lock (Tuesday, December 01, 2026 — 10:05 PHT, ADR-102 follow-up).
 - Audit: `create backup`, "Backup started from the Backup page (N locations)".
 - Copies: `recordBackupNow` (`api.ts:2448`); tests: `AccessAndBackup`, `StaffComplaintsBackupDecisions`, `auditCoverage`. The real job replaces the mock's fake result (ADR-052).
 

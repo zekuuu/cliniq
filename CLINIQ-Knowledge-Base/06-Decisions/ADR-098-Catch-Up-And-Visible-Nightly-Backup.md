@@ -4,6 +4,8 @@
 **Status:** Accepted by Zean in the request: "in everyday, i should be able to know when's the next auto backup, and if it was skip it should automatically back up when the computer open right? what do you think, add implicit that i might have forgotten". From the proposals, Zean chose the next-backup display with catch-up, the "scheduler not running" warning and the per-drive warning, and first kept 18:00. Then: "make the auto backup earlier, since school hours are usually 7am - 5pm" (Monday, November 30, 2026 — 05:37 PHT), so the time is 16:00, an hour before closing. The sidebar badge change was not chosen.
 **Amends:** [ADR-037](ADR-037-Backup-And-Audit-Log-For-Both-Roles-Retention-And-Password-Re-entry.md) item 4 and [ADR-052](ADR-052-Backup-Locations-Chosen-In-The-System-With-Automatic-Folders.md) item 2; neither is reversed.
 
+**Note (Tuesday, December 01, 2026 — 10:05 PHT):** the every-minute check now uses `withoutOverlapping(10)`, and a backup holds its own 60-minute lock so a long backup never starts twice; see [ADR-102](ADR-102-Sync-Holidays-From-Settings.md), follow-up answer 2. Nothing here is reversed.
+
 ## Decision
 
 1. **Catch-up.** The scheduler checks every minute (`cliniq:backup --if-due`). A backup is due when none has run, with any result, since the latest 16:00 that has passed. So the daily backup runs once after 16:00. If the clinic PC was off at 16:00, it runs within a minute of the PC starting again. A sign-out or "Back up now" backup after 16:00 counts, so the PC never backs up twice for the same night. A failed run also counts, so a broken backup is not retried every minute; the Dashboard shows the failure.
