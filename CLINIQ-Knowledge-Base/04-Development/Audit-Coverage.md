@@ -42,8 +42,6 @@ Every action CLINIQ writes to the audit trail, what the entry records, and the t
 | Issues a replacement letter | `update` | excuse-letter | "Superseded; replacement draft opened" | `features/clinic-visits/ExcuseLettersAndFollowUps.test.tsx` |
 | Creates a follow-up (from a visit or incident) | `create` | follow-up | — | `features/clinic-visits/NewVisitEntryPage.test.tsx` |
 | Changes a follow-up's status | `update` | follow-up | "Marked <status>" (the reason stays on the record) | `features/emergency-response/FollowUpListPage.test.tsx` |
-| Saves a PE/Sports referral | `submit` | pe-sports-referral | — | `features/clinic-visits/PeSportsReferralPage.test.tsx` |
-| …referred to hospital | `create` | incident-escalation | — | `features/clinic-visits/PeSportsReferralPage.test.tsx` |
 | Saves incident Stage 1 | `submit` | incident-stage-1 | "Included additional notes" when filled | `features/emergency-response/IncidentEntryPage.test.tsx` |
 | Completes incident Stage 2 | `update` | incident-stage-2 | "Completed Stage 2 details", plus the optional field names | `features/emergency-response/IncidentSafety.test.tsx` |
 | Logs a parent notification attempt | `create` | parent-notification | — | `features/emergency-response/IncidentEntryPage.test.tsx` |

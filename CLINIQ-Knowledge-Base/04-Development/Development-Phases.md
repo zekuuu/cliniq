@@ -44,7 +44,7 @@ Build in this order — each establishes a pattern the next several phases lean 
 ### Phase F2 — Extrapolate to Remaining Screens, Module by Module
 Follow the mapping table already defined in `03-Design/Reference-Screens.md` (§5, "Extrapolating to the Rest of the Screens") rather than re-deriving patterns from scratch. Suggested module order, matching the WBS's sprint grouping:
 1. **Student Records** remainder — Student List (masterlist, full names per the display-privacy rule), Add/Edit Student, Incomplete Records Queue.
-2. **Clinic Visit Monitoring** remainder — Visit Log List (masked LRN, not name — glanceable multi-student list), Visit Detail/Edit, Excuse Letter Generator (+ print layout), PE/Sports Referral Form.
+2. **Clinic Visit Monitoring** remainder — Visit Log List (masked LRN, not name — glanceable multi-student list), Visit Detail/Edit, Excuse Letter Generator (+ print layout).
 3. *(Built, then removed with the QR feature, ADR-027.)* The rest of the QR Digital Health ID screens.
 4. **Emergency Response** remainder — Incident Log List (masked LRN, status badge from the Phase F1 pattern), Parent Notification Outcome Logging, Incident Report View/Print.
 5. **Medicine & Supply Inventory Tracker** — Inventory List, Add/Edit Item, Dispense/Log Usage (the stock-flow mechanics from `Modules-and-Features` §8 — threshold check, independent low-stock/nearing-expiry badges).
@@ -95,7 +95,7 @@ CRUD, LRN validation (12 digits, unique; ADR-028), duplicate detection (name + g
 ### Phase B5 — Clinic Visit Monitoring API
 Visit CRUD, Excuse Letter generation/approval workflow, Follow-Up Handling endpoints (shared with B7 — same feature, two entry points).
 
-**Status:** built and audited. Also PE referrals and the stock service that visits draw on (built here, in the Inventory module, before B8).
+**Status:** built and audited. The PE referral flow was later removed by ADR-104. The stock service that visits draw on was built here, in the Inventory module, before B8.
 
 ### Phase B6 — (Removed)
 The QR Digital Health ID API was removed with the feature (ADR-027). The phase number is kept so later phases keep theirs.

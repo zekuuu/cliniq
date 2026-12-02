@@ -564,14 +564,6 @@ The Staff role only (ADR-043 item 9). Every endpoint answers 403 to the Admin, e
 - Roles: S. Any state. Errors: 404.
 - Copies: `getExcuseLetterById` (`api.ts:1366`); tests: none.
 
-#### `POST /api/pe-referrals`
-- Roles: S.
-- Request: `PeReferralInput`.
-- Response: 201 `PeReferral`.
-- Errors: 404 student.
-- Audit: `submit pe-sports-referral`; `create incident-escalation` when referred to hospital.
-- Copies: `submitPeReferral` (`api.ts:1523`); tests: `PeSportsReferralLoading`, `auditCoverage`. Students only (ADR-043 item 7).
-
 ## Follow-Ups
 
 #### `GET /api/follow-ups`
@@ -1040,7 +1032,7 @@ Each one is business logic the backend must copy exactly, with its source. Tests
 | Names: first, last, optional middle; full name built on read; sort by last, first, middle; search by every word (ADR-064) | `lib/personName.ts` |
 | Combined patient search | `selectors.ts` `searchPatients` |
 | Staff No. never reused, archived included | `api.ts:941` |
-| Exactly one patient; staff get no letter, PE referral or Sports Report | `api.ts:437`, `:1205`, ADR-043 |
+| Exactly one patient; staff get no excuse letter or Sports Report | `api.ts:437`, `:1205`, ADR-043 |
 | Grade and section at the time (ADR-047) | `api.ts:449` |
 | Grade order: Kinder first, then numeric | `selectors.ts` `compareGradeLevels` |
 | Philippine phone formats | `lib/phone.ts` |
