@@ -1,5 +1,7 @@
 # Changelog
 
+| Thursday, December 03, 2026 — 07:18 PHT | Removed the PE/Sports referral screen, frontend API wrapper, route and mock fixture. `/visits/pe-referral` now shows Page Not Found; Visits remain unchanged. Kept the existing Sports Report and dashboard counts as-is because no referral report/count existed. | [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md) |
+
 | Wednesday, December 02, 2026 — 07:15 PHT | Fixed raw Markdown color markers in the Project Plan and SRS section files and `WHAT-CHANGED.md`; GitHub renders all 647 markers, while the combined copies keep the same clean text. | [session](Agent-Sessions/2026-12-02-project-docs-color-markers.md) |
 
 | Wednesday, December 02, 2026 — 06:35 PHT | Project-doc audit continuation: two Plan comparison cells corrected against the Related Systems Review; 31 marked edits now total (Plan 12, SRS 19). ERD purge wording, Admin permissions and Adjust Stock note clarified; Inventory ERD export regenerated. Current-system independent fine sample met 132/130; exhaustive source mapping remains open. | [session](Agent-Sessions/2026-12-02-project-docs-audit-continuation-057b099d.md), [NOTES](Project-Docs-Audit-2026-12-01/NOTES.md) |

@@ -1,5 +1,7 @@
 # Backend Changelog
 
+| Thursday, December 03, 2026 — 07:18 PHT | ADR-104 removes the PE/Sports referral API and drops `pe_referrals` with a reversible migration; historical audit labels remain readable. Reference and migrated schemas match at 46 tables / 441 columns; 255 constraint tests pass. | [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md) |
+
 
 Every change to the backend (the Laravel API, the database build, the API contract, the ERD review, backend tooling and tests) is logged here, newest first, in the same row format as the main [`Frontend-Changelog.md`](./Frontend-Changelog.md). The files are separate on purpose ([ADR-056](../06-Decisions/ADR-056-Backend-Preparation-Sanctum-SPA-Cookie-Mode-Own-Branch-Nothing-Wired-No-Migrations-Before-ERD-Approval.md)): the `backend` branch edits this one and `main` edits the other, so they never conflict. A change that touches both sides is logged in the main file and names the row here. Every row carries a real timestamp.
 

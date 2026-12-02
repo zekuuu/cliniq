@@ -6,7 +6,9 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 0 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 24 · VERIFY 0 | Done: 50 (recounted Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
+Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 24 · VERIFY 0 | Done: 50 (recounted Thursday, December 03, 2026 — 06:55 PHT: ADR-104 canonical SRS/data-requirements DOC added; Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
+
+- [ ] **[DOC]** **Groupmate: review PE-referral data requirements after ADR-104** (logged Thursday, December 03, 2026 — 06:55 PHT). The removed `pe_referrals` table changes the source for the groupmate-owned SRS data requirements: review DR-029 and DR-041 and the unnumbered wording TBD, alongside FR-034. Please decide and update the SRS; no canonical document was edited in this change. Frontend counterpart: [Frontend-Issues-and-TODOs.md](./Frontend-Issues-and-TODOs.md) (Project Plan FR-04 and Figure 21). [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md)
 
 **Open `FIX` items:** none.
 
