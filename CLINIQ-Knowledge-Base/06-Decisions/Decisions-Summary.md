@@ -403,3 +403,7 @@ Settings gains a "Holidays" section (last successful sync, the source in plain w
 ### ADR-103: One command installs the Windows scheduled task for CLINIQ's scheduler
 
 `npm run scheduler:install` (or a double-click on `scripts\scheduler.bat`) installs the "CLINIQ Scheduler" task, which runs `php artisan schedule:run` every minute as the clinician's Windows account with no stored password, hidden, on battery too, never two at once, and stops a run after an hour. `scheduler:status` reports the task, the app's heartbeat and the services, time zones and queue setting it relies on, and changes nothing. `scheduler:remove` asks first. Tuesday, December 01, 2026 — 09:49 PHT. [ADR-103](ADR-103-One-Command-Installs-The-Scheduler-Task.md)
+
+### ADR-104: Remove the PE/Sports referral flow
+
+Remove the PE/Sports referral page, API and table. Keep Visits and Sports Reports unchanged; the former page URL and API route return not found. The schema has 46 tables, 51 diagrammed relationships and 255 constraint cases. Thursday, December 03, 2026 — 06:45 PHT. [ADR-104](ADR-104-Remove-PE-Sports-Referrals.md)
