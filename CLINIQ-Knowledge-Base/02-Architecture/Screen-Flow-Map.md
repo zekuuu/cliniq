@@ -18,7 +18,6 @@ flowchart LR
     SF --> SFQ["Incomplete Staff Records"]
     D --> V["Visit Log"] --> VD["Visit Details"] --> EL["Excuse Letter"]
     V --> VN["New Visit"]
-    V --> PE["PE/Sports Referrals"]
     D --> I["Incident Log"] --> IR["Incident Report"]
     I --> IN["Report Incident"] --> IC["Complete Incident"]
     I --> PN["Parent Notifications"]

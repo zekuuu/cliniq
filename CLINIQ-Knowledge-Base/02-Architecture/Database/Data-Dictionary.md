@@ -1,5 +1,7 @@
 # Data Dictionary
 
+**Updated Thursday, December 03, 2026 — 06:46 PHT, following [ADR-104](../../06-Decisions/ADR-104-Remove-PE-Sports-Referrals.md):** removed `pe_referrals`; the schema has 46 tables.
+
 **Updated Monday, November 30, 2026 — 18:26 PHT, following [ADR-099](../../06-Decisions/ADR-099-Backup-Settings-And-GFS-Retention.md):** `system_settings` gains `backup_time` (16:00) and `sign_out_backup` (true) and loses `backup_keep_last` (a data migration). No new table or column.
 
 **Updated Wednesday, November 25, 2026 — 10:33 PHT, following [ADR-088](../../06-Decisions/ADR-088-Remove-Emergency-Contact-Verification.md):** student and staff emergency-contact verification columns and the student verification-history table are removed. Backup verification is unchanged.
@@ -46,7 +48,6 @@ How to read it: **Tier** is `Core` (a built screen or the mock already needs it)
 | 21 | [`parent_notification_attempts`](#parent_notification_attempts) | EmergencyResponse | Core | Every attempt to reach a parent/guardian for an incident, timestamped. |
 | 22 | [`incident_report_approvals`](#incident_report_approvals) | EmergencyResponse | Core | The nurse's sign-off on an incident report. |
 | 23 | [`follow_ups`](#follow_ups) | Shared (FollowUps) | Core | A return-for-monitoring instruction attached to a visit or an incident. |
-| 24 | [`pe_referrals`](#pe_referrals) | ClinicVisits | Core | A PE/Sports injury referral logged by Staff, with the nurse's assessment and disposition. |
 | 25 | [`treatment_item_lines`](#treatment_item_lines) | InventoryTracker | Core | "Medicines & supplies given": one row per item per visit or incident (ADR-018). |
 | 26 | [`inventory_transactions`](#inventory_transactions) | InventoryTracker | Core | Insert-only ledger of every stock movement. |
 | 27 | [`reference_settings`](#reference_settings) | Shared | Core | Settings that are text or structured, beside the plain values of `system_settings`. |
@@ -768,37 +769,6 @@ A return-for-monitoring instruction attached to a visit or an incident. One feat
 - `chk_followups_status`: `status in ('pending','completed','missed','cancelled')`
 
 **Update:** `chk_followups_one_patient`, `fk_followups_personnel`, and `fk_followups_visit_staff` and `fk_followups_incident_staff` for the same-patient guarantee on a staff patient.
-
-## pe_referrals
-
-**Module:** ClinicVisits  |  **Tier:** Core
-
-A PE/Sports injury referral logged by Staff, with the nurse's assessment and disposition.
-
-**Frontend:** `PeReferral` (`frontendOnly.peReferrals`).
-
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| `id` **PK** | `bigint unsigned` | no |  |  |
-| `student_id` | `bigint unsigned` | no |  |  |
-| `referred_by` | `varchar(120)` | no |  | The PE/Sports Instructor's name as Staff typed it; instructors have no account (ADR-029). |
-| `logged_by_user_id` | `bigint unsigned` | no |  | The Staff account that recorded the referral. |
-| `activity` | `varchar(150)` | no |  |  |
-| `injury_summary` | `varchar(500)` | no |  |  |
-| `clinical_assessment` | `varchar(500)` | no |  |  |
-| `treatment` | `varchar(500)` | no |  |  |
-| `disposition` | `varchar(22)` | no |  |  |
-| `visit_id` | `bigint unsigned` | yes | NULL | Optional link when the referral produced a visit (D-18). |
-| `incident_id` | `bigint unsigned` | yes | NULL | Optional link when it escalated to an incident (D-18). |
-| `created_at` | `datetime` | no | current_timestamp() |  |
-
-**Indexes:** `idx_pe_referrals_student` (`student_id`, `created_at`)
-
-**Foreign keys:** `incident_id`, `student_id` -> `incidents`(`id`, `student_id`) ON DELETE RESTRICT; `student_id` -> `students`(`id`) ON DELETE RESTRICT; `logged_by_user_id` -> `users`(`id`) ON DELETE RESTRICT; `visit_id`, `student_id` -> `visits`(`id`, `student_id`) ON DELETE RESTRICT
-
-**Checks:**
-
-- `chk_pe_disposition`: `disposition in ('returned_to_class','sent_home','referred_to_hospital')`
 
 ## treatment_item_lines
 

@@ -10,7 +10,7 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: the router's role list 
 | Students: list and profile | Full | Read |
 | Students: add, edit, import, incomplete | Full | — |
 | Staff patients | Full | — |
-| Visits, excuse letters, PE referrals | Full | — |
+| Visits, excuse letters | Full | — |
 | Incidents: log and report | Full | Read |
 | Follow-ups | Full | — |
 | Inventory | Full | — |
