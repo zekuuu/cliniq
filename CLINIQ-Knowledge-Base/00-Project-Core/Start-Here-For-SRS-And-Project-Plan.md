@@ -1,6 +1,6 @@
 # Start Here for the SRS and Project Plan
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103, the holiday sync, scheduler installer and current Facts sheet.
+Updated Thursday, December 03, 2026 — 07:12 PHT on `feat/remove-pe-referral-screen` for ADR-104 and current counts; Project Plan/SRS updates remain with their owner.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
 
@@ -134,7 +134,7 @@ For the Project Plan and the SRS. This covers `main` after `b9fd646` (Saturday, 
 | Frontend tests passing | 1278 | **1285** | `08-Logs/Agent-Sessions/2026-11-22-top-bar-search.md`, not re-run; 2 tests were added after it |
 | Lines of code (non-blank) | frontend 70826, backend 17009 | frontend **71265**, backend **17106** | "Lines of code" |
 
-Unchanged: 47 tables, 34 screens, 27 backend test files, 2 roles. The frontend router is unchanged too (the Facts-sheet line "Frontend routes").
+Unchanged: 46 tables, 33 screens, 27 backend test files, 2 roles. The frontend has 46 distinct paths (see the Facts sheet).
 
 **Features added or changed**
 
@@ -293,7 +293,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 | [`03-Design`](../03-Design/) | Design system, screen inventory, [screenshots](../03-Design/assets/screens/) |
 | [`04-Development`](../04-Development/) | Phases, API contract, set-up, the build manuals |
 | [`05-Testing`](../05-Testing/) | Test strategy and where the tests are |
-| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-103 (103 records) and their indexes |
+| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-104 (104 records) and their indexes |
 | [`09-References`](../09-References/) | Canonical documents, Privacy Policy |
 | `frontend/`, `backend/` | The code: the frontend and the backend, both on `main` (see [Where things live](#where-things-live)) |
 
@@ -354,7 +354,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 
 ## Decided but not built, and built but not tested on real hardware
 
-**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 143 routes (since Tuesday, December 01, 2026); 265 tests passed in the full run recorded in the Facts sheet (Saturday, November 28, 2026). A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 259 remaining constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
+**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 142 routes (since Tuesday, December 01, 2026); 288 backend tests and 1,328 frontend tests pass in the current full run. A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 255 constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
 
 **Decided, not built:** a written restore procedure.
 
