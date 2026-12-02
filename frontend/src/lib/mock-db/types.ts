@@ -1,7 +1,6 @@
 import type {
   AuditLogEntry,
   BackupLog,
-  Disposition,
   ExcuseLetterDraft,
   FollowUp,
   HospitalReferral,
@@ -346,19 +345,6 @@ export interface ExcuseLetterApproval<T = ISODateTime, D = ISODate> {
   stayHomeNote?: string | null
 }
 
-export interface PeReferral<T = ISODateTime> {
-  id: string
-  studentId: string
-  /** The PE/Sports Instructor's name as Staff typed it; instructors have no account (ADR-029). */
-  referredBy: string
-  activity: string
-  injurySummary: string
-  clinicalAssessment: string
-  treatment: string
-  disposition: Disposition
-  createdAt: T
-}
-
 export interface IssueReport<T = ISODateTime> {
   id: string
   description: string
@@ -417,7 +403,6 @@ export interface SeedFrontendOnly {
   /** Empty in the seed: none until a staff record is completed (ADR-067). */
   personnelReviews: Array<PersonnelReview<RelativeDateTime>>
   excuseLetterApprovals: Array<ExcuseLetterApproval<RelativeDateTime, RelativeDate>>
-  peReferrals: Array<PeReferral<RelativeDateTime>>
   issueReports: Array<IssueReport<RelativeDateTime>>
   calendarEvents: Array<CalendarEvent<RelativeDate, RelativeDateTime>>
   sportsReports: Array<SportsReport<RelativeDateTime>>
@@ -465,7 +450,6 @@ export interface FrontendOnlyState {
   recordReviews: RecordReview[]
   personnelReviews: PersonnelReview[]
   excuseLetterApprovals: ExcuseLetterApproval[]
-  peReferrals: PeReferral[]
   issueReports: IssueReport[]
   calendarEvents: CalendarEvent[]
   sportsReports: SportsReport[]

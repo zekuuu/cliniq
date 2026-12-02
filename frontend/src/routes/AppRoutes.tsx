@@ -75,10 +75,6 @@ const NewVisitEntryPage = page(
   () => import('../features/clinic-visits/NewVisitEntryPage'),
   'NewVisitEntryPage',
 )
-const PeSportsReferralPage = page(
-  () => import('../features/clinic-visits/PeSportsReferralPage'),
-  'PeSportsReferralPage',
-)
 const VisitDetailPage = page(
   () => import('../features/clinic-visits/VisitDetailPage'),
   'VisitDetailPage',
@@ -350,13 +346,6 @@ const APP_ROUTES: AppRoute[] = [
     roles: ['staff'],
     nav: 'visits',
     render: (viewer) => <NewVisitEntryPage viewer={viewer} />,
-  },
-  {
-    path: '/visits/pe-referral',
-    title: 'PE/Sports Referrals',
-    roles: ['staff'],
-    nav: 'visits',
-    render: (viewer) => <PeSportsReferralPage viewer={viewer} />,
   },
   {
     path: '/visits/:visitId',
@@ -680,6 +669,23 @@ export function AppRoutes({
           />
         )
       })}
+      <Route
+        path="/visits/pe-referral"
+        element={
+          user ? (
+            withShell(
+              user,
+              null,
+              <PageTitle title="Page Not Found">
+                <NotFoundPage home={paths.dashboard} />
+              </PageTitle>,
+              onLogout,
+            )
+          ) : (
+            <RequireLogin />
+          )
+        }
+      />
       <Route
         path="*"
         element={

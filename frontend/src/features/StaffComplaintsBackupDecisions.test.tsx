@@ -25,7 +25,6 @@ import { db, migratePersistedState, type Saved } from '../lib/mock-db/store'
 import { resolveSeed, seed } from '../lib/mock-db/seed'
 import { renderWithRouter } from '../test/renderWithRouter'
 import { BackupStatusPage } from './backup/BackupStatusPage'
-import { PeSportsReferralPage } from './clinic-visits/PeSportsReferralPage'
 import { VisitDetailPage } from './clinic-visits/VisitDetailPage'
 
 const STAFF: SessionUser = { id: 'user-staff-01', name: 'Jennesse Baas', role: 'staff' }
@@ -34,12 +33,6 @@ const ADMIN: SessionUser = { id: 'user-admin-01', name: 'Principal', role: 'admi
 /** Decisions sheet, Part 6: staff wording, extra complaints and backup locations (ADR-052, ADR-053). */
 describe('Staff wording, extra complaints and backup locations', () => {
   beforeEach(() => resetMockDb())
-
-  it('marks the PE referral starting wording "to be confirmed" on screen, never on paper', async () => {
-    renderWithRouter(<PeSportsReferralPage />)
-    const note = await screen.findByText(/^Starting wording, to be confirmed/)
-    expect(note).toHaveClass('print:hidden')
-  })
 
   it('counts a visit with 2 extra tags once in the reports and shows the tags on Visit Details', async () => {
     const month = todayISO().slice(0, 7)

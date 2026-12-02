@@ -172,10 +172,6 @@ export function resolveSeed(source: MockDbSeed, today: ISODate): DbState {
             excusedFrom: resolveSchoolDate(a.excusedFrom, today),
             excusedUntil: resolveSchoolDate(a.excusedUntil, today),
           })),
-          peReferrals: fo.peReferrals.map((p) => ({
-            ...p,
-            createdAt: resolveSchoolDateTime(p.createdAt, today),
-          })),
           issueReports: fo.issueReports.map((r) => ({
             ...r,
             createdAt: resolveDateTime(r.createdAt, today),

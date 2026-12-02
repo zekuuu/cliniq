@@ -6324,19 +6324,6 @@
         "note": "Please allow the student to submit missed work."
       }
     ],
-    "peReferrals": [
-      {
-        "id": "pe-referral-0001",
-        "studentId": "student-0034",
-        "referredBy": "Paolo Sandoval",
-        "activity": "Basketball drills",
-        "injurySummary": "Rolled left ankle landing a jump",
-        "clinicalAssessment": "Mild swelling, able to bear weight",
-        "treatment": "Cold compress and elevation",
-        "disposition": "returned_to_class",
-        "createdAt": { "daysAgo": 16, "time": "14:20" }
-      }
-    ],
     "issueReports": [],
     "calendarEvents": [
       {

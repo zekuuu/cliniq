@@ -167,7 +167,6 @@ function dataset(partial: Partial<DbState>): DbState {
       recordReviews: [],
       personnelReviews: [],
       excuseLetterApprovals: [],
-      peReferrals: [],
       issueReports: [],
       calendarEvents: [],
       sportsReports: [],

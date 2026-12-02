@@ -25,7 +25,6 @@ export type {
   InventoryTransaction,
   IssueReport,
   MockDbConfig,
-  PeReferral,
   RecordReview,
   SportsReport,
   SportsReportWindow,

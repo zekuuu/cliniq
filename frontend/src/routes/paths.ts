@@ -37,7 +37,6 @@ export const paths = {
   /** New Visit with a staff member already chosen (the Staff Profile's "Record a visit"). */
   visitNewForStaff: (personnelId: string) => `/visits/new?staff=${seg(personnelId)}`,
   visitNewForStudent: (studentId: string) => `/visits/new?student=${seg(studentId)}`,
-  peReferral: '/visits/pe-referral',
   visitDetail: (visitId: string) => `/visits/${seg(visitId)}`,
   excuseLetter: (visitId: string) => `/visits/${seg(visitId)}/excuse-letter`,
   /** One stored letter, e.g. a superseded one, opened from the student's record. */
