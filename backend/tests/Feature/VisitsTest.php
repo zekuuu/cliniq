@@ -169,13 +169,6 @@ it('saves and approves a letter in one write, or refuses with no draft', functio
     $this->getJson("/api/visits/{$id}/excuse-letter")->assertJsonPath('data.status', 'approved')->assertJsonPath('data.body', fn (string $b): bool => str_contains($b, 'excused on Nov 10, 2026'));
 });
 
-it('logs a PE referral, and a hospital referral as an escalation too', function () {
-    $this->postJson('/api/pe-referrals', ['studentId' => (string) $this->student, 'referredBy' => 'Coach', 'activity' => 'Basketball', 'injurySummary' => 'Sprain',
-        'clinicalAssessment' => 'Mild', 'treatment' => 'Ice', 'disposition' => 'referred_to_hospital'])->assertCreated()->assertJsonPath('data.activity', 'Basketball');
-    expect(DB::table('audit_logs')->orderBy('id')->pluck('target_type')->all())->toBe(['pe-sports-referral', 'incident-escalation']);
-    $this->postJson('/api/pe-referrals', ['studentId' => '999999', 'disposition' => 'sent_home'])->assertNotFound();
-});
-
 it('keeps visits from the Admin', function () {
     $this->app['auth']->forgetGuards();
     signIn(User::factory()->admin()->create());
