@@ -1,6 +1,6 @@
 # backend
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for the holiday sync API, backup locks, schedule and Windows scheduler installer (ADR-101 to ADR-103).
+Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for removal of the PE/Sports referral API and table (ADR-104).
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
@@ -23,7 +23,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 | `UserManagement` | sign-in, sign-out, `me`, password change, password recovery and the authenticator app (`auth/*`); own profile; accounts (`users`) | B2, B10 |
 | `StudentRecords` | students (list, search, duplicate check, save, archive, import, incomplete queue); school years started and ended by hand; the Archive page (`archive/*`) | B4 |
 | `StaffPatients` | staff patients (`personnel`: list, search, save, archive, import, incomplete queue); the one patient search box (`patients/*`) | B4 |
-| `ClinicVisits` | visits, excuse letters, PE referrals, a student's excuse letters | B5 |
+| `ClinicVisits` | visits, excuse letters | B5 |
 | `EmergencyResponse` | incidents in two stages, parent calls, approval and trail; a student's or staff patient's history | B7 |
 | `InventoryTracker` | items, batches, history, movements, Dispense, Restock, Adjust; the stock service that visits and incidents call | B5, B8 |
 | `Dashboard` | summary, cluster alerts, the activity calendar (events, holidays, days) | B9 |

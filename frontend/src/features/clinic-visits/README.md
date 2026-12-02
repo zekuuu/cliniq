@@ -2,11 +2,11 @@
 
 ## What it is
 
-Daily visit logging, excuse letters, PE/Sports referrals, and Follow-Up Handling (shared with emergency-response). See the Modules & Features canonical doc.
+Daily visit logging, excuse letters, and Follow-Up Handling (shared with emergency-response). See the Modules & Features canonical doc.
 
 ## Screens and who can use them
 
-All School Clinician only: New Visit (with the first-aid checklist, shown when the complaint matches a predefined type), Visit Log, Visit Details, Excuse Letter, PE/Sports Injury Referral.
+All School Clinician only: New Visit (with the first-aid checklist, shown when the complaint matches a predefined type), Visit Log, Visit Details and Excuse Letter.
 
 ## Rules that matter
 
@@ -21,7 +21,7 @@ All School Clinician only: New Visit (with the first-aid checklist, shown when t
 
 ## Data and API files
 
-`api/newVisitApi.ts`, `api/visitLogApi.ts`, `api/visitDetailApi.ts`, `api/excuseLetterApi.ts`, `api/peReferralApi.ts`; values in `dispositionValues.ts` and `logbookValues.ts`.
+`api/newVisitApi.ts`, `api/visitLogApi.ts`, `api/visitDetailApi.ts`, `api/excuseLetterApi.ts`; values in `dispositionValues.ts` and `logbookValues.ts`.
 
 ## Printouts and tests
 
