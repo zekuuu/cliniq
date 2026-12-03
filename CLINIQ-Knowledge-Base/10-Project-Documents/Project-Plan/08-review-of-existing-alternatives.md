@@ -27,19 +27,19 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 <table>
 <tr><th>Feature</th><th>
 
-~~$\textcolor{red}{\text{SEAIT}}$~~**$\textcolor{green}{\text{E-Konsulta}}$**
+E-Konsulta
 
 </th><th>
 
-~~$\textcolor{red}{\text{E-Konsulta}}$~~**$\textcolor{green}{\text{ClinicSync}}$**
+ClinicSync
 
 </th><th>SurgiCare</th><th>
 
-~~$\textcolor{red}{\text{ClinicSync}}$~~**$\textcolor{green}{\text{EduHealth}}$**
+EduHealth
 
 </th><th>
 
-~~$\textcolor{red}{\text{EduHealth}}$~~**$\textcolor{green}{\text{Medical Tracker}}$**
+Medical Tracker
 
 </th><th>CLINIQ</th></tr>
 <tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
@@ -60,12 +60,12 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 <tr><td>Data backup</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td></tr>
 <tr><td>Cloud-based / multi-device access</td><td align="center">–</td><td align="center">✓</td><td align="center">
 
-~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**
+–
 
 </td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td></tr>
 <tr><td>Integration with the school information system</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">
 
-~~$\textcolor{red}{\text{✓}}$~~**$\textcolor{green}{\text{–}}$**
+–
 
 </td><td align="center">–</td></tr>
 <tr><td>Medicine inventory management</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
@@ -76,11 +76,7 @@ Table 4 compares the five systems with CLINIQ. A check mark (✓) means the feat
 <tr><td>Purchase order and vendor management</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">–</td></tr>
 <tr><td>Usage reporting</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Inventory visibility across rooms or locations</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td></tr>
-<tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
-<tr><td>Role-based access control</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
-<tr><td>Dashboard overview</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <!-- p.20 -->
-<tr><td>Patient record management / EMR</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 </table>
 
 ### 3.4. Assessment
@@ -95,4 +91,4 @@ CLINIQ adopts the following current best practices:
 - Aggregated dashboards and automated reports (E-Konsulta and ClinicSync).
 - Structured user acceptance evaluation, which follows the published usability testing of ClinicSync.
 
-CLINIQ differs in its deployment. It runs on the clinic’s existing workstation at http://localhost ~~$\textcolor{red}{\text{without internet access}}$~~**$\textcolor{green}{\text{without needing internet for core clinic work}}$**, subscription, or new hardware, because this is the constraint under which the client operates.
+CLINIQ differs in its deployment. It runs on the clinic’s existing workstation at http://localhost without needing internet for core clinic work, subscription, or new hardware, because this is the constraint under which the client operates.

@@ -183,7 +183,7 @@ The project covers:
 
 - User management with sign-in and two roles (Staff, and Admin/Principal, who also manages accounts), a settings screen for idle sign-out times, warning periods and the automatic backup time, password recovery with an authenticator app, and a Report an issue window on every screen.
 - Student records (encoding, medical history, allergies, emergency contacts, yearly list import, incomplete-record review, and archiving) and staff patients (teachers and school employees, with a staff list import).
-- Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, excuse letters, PE/Sports referrals, and follow-ups).
+- Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, excuse letters and follow-ups).
 - Emergency response (two-stage incident logging, hospital referral tracking, and parent-notification outcome logging).
 - Reports (monthly reports with a weekly breakdown, incident reports, symptom summaries, a monthly inventory sheet, and Sports Reports).
 - A first-aid checklist, an inventory tracker, a clinic dashboard with an activity calendar, backup verification, and an audit log viewer.
@@ -219,7 +219,7 @@ flowchart TB
   CLIN["<b>School Clinician (Staff)</b><br>Primary user and product owner"]
   PRIN["<b>School Principal (Admin)</b><br>Signs in at the clinic workstation"]
   REG["<b>Registrar’s Office</b><br>Source of the yearly<br>student list"]
-  PE["<b>PE/Sports Department</b><br>Source of injury referrals"]
+  PE["<b>PE/Sports Department</b><br>Requests printed Sports Reports"]
   PAR["<b>Parents and Guardians</b><br>Contacted by phone,<br>outside the system"]
   IT["<b>Outsourced IT provider</b><br>Maintenance and<br>recovery testing"]
   C(("<b>CLINIQ</b><br><b>(clinic workstation)</b>"))
@@ -228,7 +228,7 @@ flowchart TB
   PRIN -- "reads on screen,<br>manages accounts" --> C
   CLIN -. "sends Monthly Report PDF" .-> PRIN
   REG -. CSV file .-> C
-  PE -. referral .-> C
+  C -. "printed Sports Report via clinician" .-> PE
   PAR -- "phone call by<br>clinician" --> C
   IT -- support --> C
   classDef purple fill:#ede7fb,stroke:#7c5cc4
@@ -258,7 +258,7 @@ flowchart TB
 <tr><td>MCA Administration / Principal</td><td>Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on screen, to manage accounts, to add school events to the activity calendar, and to run and check backups. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.</td></tr>
 <tr><td>Registrar’s Office</td><td>Source of authoritative student information, including the yearly list that sets each student’s grade and section. The import waits for the school’s data privacy agreement.</td></tr>
 <!-- p.13 -->
-<tr><td>PE/Sports Department</td><td>Source of injury referrals that the Staff log. Requests a printed Sports Report. Has no system account.</td></tr>
+<tr><td>PE/Sports Department</td><td>Source of injury referrals for the clinic. Requests a printed Sports Report. Has no system account.</td></tr>
 <tr><td>Outsourced IT provider</td><td>Maintains the clinic workstation and network. Partners in quarterly backup-recovery testing and major hardware issues.</td></tr>
 </table>
 
@@ -385,11 +385,7 @@ Medical Tracker
 <tr><td>Purchase order and vendor management</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">–</td></tr>
 <tr><td>Usage reporting</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td>Inventory visibility across rooms or locations</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td></tr>
-<tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
-<tr><td>Role-based access control</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
-<tr><td>Dashboard overview</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <!-- p.20 -->
-<tr><td>Patient record management / EMR</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 </table>
 
 ### 3.4. Assessment
@@ -510,7 +506,7 @@ Each requirement states one behavior that the team can verify through testing. T
 <tr><td>FR-01</td><td><b>Accounts and roles.</b> Provide role-based sign-in, account management, self-service profiles, and a Report an issue window on every screen for both roles. Staff have full read and write access. The Admin/Principal reads the dashboard, reports, student profiles, incident records, the audit log, the Archive, and Settings (where both roles change the backup time and the sign-out backup switch), maintains calendar events and accounts, runs and verifies backups (Staff manage the backup locations), and never prints. PE/Sports Instructors have no account.</td></tr>
 <tr><td>FR-02</td><td><b>Student and staff records.</b> Support student record encoding with duplicate detection and mandatory fields; lock the LRN once the record is saved and require a reason to correct a name. Record teachers and school employees as clinic patients identified by a Staff No. Import the registrar’s yearly student list (which sets grade and section) and the staff list through a preview, keep incomplete records in a review queue, and list the students missing from the new list for review, archiving only the ones the clinician checks. A visit or incident keeps the grade and section the student had when it was saved. The registrar’s file format and the school’s privacy agreement are still pending.</td></tr>
 <tr><td>FR-03</td><td><b>School year.</b> Let Staff start each new school year by hand after a Dashboard reminder. The system archives records by reviewed rules, and archived records stay read-only.</td></tr>
-<tr><td>FR-04</td><td><b>Visits, excuse letters, and referrals.</b> Log daily clinic visits with the symptoms (one main symptom and up to three extra tags), treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. Handle excuse letters with one-step approval and a warning above three days, and log PE/Sports referrals. Medical certificates are out of scope.</td></tr>
+<tr><td>FR-04</td><td><b> Visits and excuse letters. </b> Log daily clinic visits with the symptoms (one main symptom and up to three extra tags), treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. Handle excuse letters with one-step approval and a warning above three days. Medical certificates are out of scope.</td></tr>
 <tr><td>FR-05</td><td><b>Emergency incidents.</b> Support two-stage incident logging, with the essential fields captured first and the details completed afterward. Record when the incident happened separately from the immutable entry time; accept optional, individually timed readings during Stage 2. Track hospital referrals, and log each parent-notification attempt with a timestamp and an outcome.</td></tr>
 <!-- p.26 -->
 <tr><td>FR-06</td><td><b>Follow-ups.</b> Manage follow-ups with Pending, Completed, Missed, and Cancelled status, without SMS or push services. Mark a follow-up overdue from the fourth day after its date and close it automatically once more than seven days have passed; these starting values are settings that the School Clinician confirms. Staff can set how many days ahead a follow-up counts as upcoming (default 7, 1 to 30) on the Settings screen.</td></tr>
@@ -590,7 +586,7 @@ flowchart LR
       FE["Built React frontend<br>(static files)"]
       API["Laravel API<br>Sanctum SPA cookie<br>rules, audit, reports"]
     end
-    DATA["DATA<br>MariaDB<br>47 tables<br>127.0.0.1:3306"]
+    DATA["DATA<br>MariaDB<br>46 tables<br>127.0.0.1:3306"]
     TS["Task Scheduler<br>(schedule:run each minute)"]
   end
   PRIN["Principal<br>receives Monthly Report PDF<br>from the clinician"]
@@ -624,7 +620,7 @@ flowchart LR
 
 <!-- p.31 -->
 
-The figures below are screenshots of the working prototype, built on sample data and reviewed with the client. The interface follows a design system built from the school’s brand colors, a green (#039935) paired with a gold (#EAEA09). Figures 5 to 32 show the Staff screens and Figures 33 to 38 show the Admin/Principal screens. The two longest screens (Incomplete Records and Student Profile) are cropped to their top portion.
+The figures below are screenshots of the working prototype, built on generated DemoSchoolSeeder data and reviewed with the client. The interface follows a design system built from the school’s brand colors, a green (#039935) paired with a gold (#EAEA09). Figures 6 to 33 show the Staff screens and Figures 34 to 38 show the Admin/Principal screens. The screenshots were retaken Thursday, December 3, 2026, with the browser and API clocks frozen at December 2, 2026, 13:00; the demo accounts are Demo Clinician and Demo Admin. Scrolling screens show the full page.
 
 ![Figure 6. Login screen](assets/figure-06-login-screen.png)
 
@@ -698,9 +694,9 @@ Figure 19. Visit details
 
 Figure 20. Excuse letter
 
-![Figure 21. PE/Sports injury referral](assets/figure-21-pe-sports-injury-referral.png)
+![Figure 21. Visit Detail action menu](assets/figure-21-visit-detail-action-menu.png)
 
-Figure 21. PE/Sports injury referral
+Figure 21. Visit Detail action menu
 
 <!-- p.38 -->
 

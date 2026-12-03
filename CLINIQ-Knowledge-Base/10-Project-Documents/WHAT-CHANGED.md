@@ -1,6 +1,119 @@
 # What changed
 
-Last updated: Wednesday, December 02, 2026 — 06:30 PHT · main 057b099d
+## Thursday, December 03, 2026 — 09:28 PHT · Screenshot retake documentation
+
+### Project Plan screenshots
+
+🔵 **Figures 6–38 (34 screenshot images; Figure 38 is used twice).** Replaced every Project Plan screenshot asset with the matching December 3 capture; Figure 21 now uses screen 35 (Visit Detail action menu), replacing the removed screen 16 referral capture. The screenshot scope, generated DemoSchoolSeeder data, Demo Clinician and Demo Admin names, capture date, and frozen December 2, 2026, 13:00 clock are recorded in the marked screenshot-introduction edit in 10-system-design.md. Because: the screenshots were retaken after interface changes and ADR-104.
+
+### SRS
+
+No screenshot figures were changed; its component-interconnections image is an architecture diagram, not a screen capture.
+Last updated: Thursday, December 03, 2026 — 07:47 PHT · feat/remove-pe-referral-screen plus uncommitted changes
+
+## Thursday, December 03, 2026 — 07:47 PHT (amended Thursday, December 03, 2026 — 08:07 PHT) · feat/remove-pe-referral-screen plus uncommitted changes
+
+### Project Plan
+
+**06 · Scope (p. 11)**. Because: ADR-104 and Scope.md remove the active PE referral flow.
+
+> - Clinic visit monitoring (daily logging, symptoms, treatment with medicines from inventory, ~~$\textcolor{red}{\text{excuse letters, PE/Sports referrals, and follow-ups}}$~~ **$\textcolor{green}{\text{excuse letters and follow-ups}}$**).
+
+🔵 **07 · Figure 1 external interface (p. 13).** PE arrow now shows the clinician sending a printed Sports Report; the PE node names report requests. Because: ADR-104 removes CLINIQ referral logging while ADR-034 keeps Sports Reports. The Mermaid source and image were updated.
+
+**07 · Table 1 PE/Sports Department (p. 13)**. Because: ADR-104 removes CLINIQ logging but does not change the school's real-world injury referral practice.
+
+> <tr><td>PE/Sports Department</td><td>
+>
+> Source of injury referrals ~~$\textcolor{red}{\text{that the Staff log.}}$~~ **$\textcolor{green}{\text{for the clinic.}}$** Requests a printed Sports Report. Has no system account.
+>
+> </td></tr>
+
+**10 · FR-04 (p. 25)**. Because: ADR-104 and Functional-Requirements.md retain Visits and excuse letters without a dedicated referral feature.
+
+> <tr><td>FR-04</td><td>
+>
+> <b> ~~$\textcolor{red}{\text{Visits, excuse letters, and referrals.}}$~~ **$\textcolor{green}{\text{Visits and excuse letters.}}$** </b> Log daily clinic visits with the symptoms (one main symptom and up to three extra tags), treatment, medicines and supplies taken from inventory, and the disposition. Start each form with the patient identified through a lookup by LRN or name, and present rule-based first-aid checklist prompts. Mark an erroneous entry as an error instead of deleting it, and escalate a visit to an incident when needed. ~~$\textcolor{red}{\text{Handle excuse letters with one-step approval and a warning above three days, and log PE/Sports referrals.}}$~~ **$\textcolor{green}{\text{Handle excuse letters with one-step approval and a warning above three days.}}$** Medical certificates are out of scope.
+>
+> </td></tr>
+
+🔵 **10 · Figure 5 system architecture.** The data node now says 46 tables. Because: Facts-Sheet.md and ERD.md after ADR-104; the Mermaid source and image were updated.
+
+🔵 **10 · Figure 21 (p. 37).** Replaced the PE/Sports referral screenshot and caption with a newly captured Visit Detail action menu. Because: ADR-104 removes the referral screen; Zean chose this replacement. New image: `assets/figure-21-visit-detail-action-menu.png`; removed image: `assets/figure-21-pe-sports-injury-referral.png`.
+
+**08 · Table 4 duplicate comparison rows (pp. 19–20).** Because: the mapped Related Systems Review lists each feature once; these four rows repeat rows already present at the start of the table. Their full old text is retained here.
+
+```diff
+- <tr><td>User login / secure authentication</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
+- <tr><td>Role-based access control</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td></tr>
+- <tr><td>Dashboard overview</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
+- <tr><td>Patient record management / EMR</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
+```
+
+### SRS
+
+**09 · Scope clinic visits (p. 48)**. Because: ADR-104 and Scope.md remove the dedicated referral flow.
+
+> - **Clinic Visit Monitoring** – daily logging, symptoms, treatment with medicines and supplies taken from inventory, ~~$\textcolor{red}{\text{excuse letters, PE/Sports referrals, and follow-up handling}}$~~ **$\textcolor{green}{\text{excuse letters and follow-up handling}}$**.
+
+**09 · Actor list (p. 51)**. Because: ADR-104 removes CLINIQ logging of physical slips; the real-world practice and Sports Report remain.
+
+> - PE/Sports Instructor – ~~$\textcolor{red}{\text{Refers injured students on a physical referral slip (logged by the School Clinician); receives}}$~~ **$\textcolor{green}{\text{Refers injured students on a physical referral slip; receives}}$** Sports Reports the School Clinician prepares. Has no system access.
+
+🔵 **09 · Figure 1 components and interconnections.** The PE label shows the printed Sports Report, and the arrow points from CLINIQ to the instructor through the clinician. The Mermaid source and image were updated. Because: ADR-104 and ADR-034.
+
+**09 · Functional scope (p. 54)**. Because: ADR-104 removes the referral logging capability.
+
+> ~~$\textcolor{red}{\text{- PE/Sports injury referral logging}}$~~
+
+**09 · Training (p. 59)**. Because: ADR-104 removes referral processing; Sports Reports remain.
+
+> - **Hands-on staff training** — session(s) for the School Clinician and designated clinic staff before full deployment, led by the Developer/Tester. Topics include: sign-in, password management, and account recovery; student and staff patient record encoding, duplicate detection, and incomplete-record resolution; daily visit logging and excuse letters; emergency workflow; ~~$\textcolor{red}{\text{PE/Sports referral processing and Sports Reports}}$~~ **$\textcolor{green}{\text{Sports Reports}}$**; inventory batches and stock adjustment; backup verification and basic troubleshooting.
+
+**10 · DR-029 (p. 66)**. Because: ADR-104 removes the PE referral disposition but preserves Visits.
+
+> <tr><td><b>DR-029</b></td><td>
+>
+> ~~$\textcolor{red}{\text{A visit disposition shall be one of: returned to class, resting in clinic, sent home, or referred to hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital.}}$~~ **$\textcolor{green}{\text{A visit disposition shall be one of: returned to class, resting in clinic, sent home, or referred to hospital.}}$** For a staff patient, the first shall read “Returned to work”.
+>
+> </td></tr>
+
+**10 · DR-041 (p. 67)**. Because: ADR-104 retires the dedicated referral data rule without renumbering IDs.
+
+> <tr><td><b>DR-041</b></td><td>
+>
+> ~~$\textcolor{red}{\text{A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, the treatment, and the disposition. A PE/Sports referral applies to students only.}}$~~ **$\textcolor{green}{\text{Retired by ADR-104: the PE/Sports referral flow was removed.}}$**
+>
+> </td></tr>
+
+**10 · referral wording TBD (p. 69)**. Because: ADR-104 removes the form whose wording was pending.
+
+> <tr><td><b>(TBD)</b></td><td>(Information needed: section values)</td></tr>
+
+**10 · Table 1 Clinical work row (p. 66)**. Because: ADR-104 removed PE/Sports referrals; hospital referrals remain under DR-030 and FR-037.
+
+> Student and staff records, visits, incidents, follow-ups, triage, inventory, ~~$	extcolor{red}{	ext{and referrals}}$~~ **$	extcolor{green}{	ext{and hospital referrals}}$**.
+
+**11 · clinical care summary (p. 72)**. Because: ADR-104 removes the dedicated PE referral capability.
+
+> Records routine visits, first-aid prompts, emergency incidents, letters, ~~$\textcolor{red}{\text{referrals, and follow-ups}}$~~ **$\textcolor{green}{\text{and follow-ups}}$** for student and staff patients. Available to the School Clinician, except where stated. Related data rules: DR-027 to DR-041.
+
+**11 · FR-034 (p. 73)**. Because: ADR-104 retires the referral requirement without renumbering IDs.
+
+> <tr><td><b>FR-034</b></td><td>
+>
+> ~~$\textcolor{red}{\text{The School Clinician shall be able to log a PE/Sports referral received from an instructor, with assessment and disposition, and to escalate it to an incident.}}$~~ **$\textcolor{green}{\text{Retired by ADR-104: the PE/Sports referral flow was removed.}}$**
+>
+> </td></tr>
+
+**11 · FR-036 (p. 74)**. Because: ADR-094 (confirmed by the nurse December 01, 2026) keeps an optional `arrived_at_clinic_at`, editable in Stage 2 until approval; IncidentService.php:197–200,259 and IncidentEntryPage.tsx:427–451 implement it.
+
+> <tr><td><b>FR-036</b></td><td>
+>
+> The School Clinician shall be able to save Stage 1 of an incident with the patient and main symptom, with the patient’s allergies, conditions, and contacts shown, and to return later to complete Stage 2. Stage 1 shall capture an editable event time and optional notes without entered readings. ~~$	extcolor{red}{	ext{Stage 2 shall allow optional timed readings and an event-time correction before report approval.}}$~~ **$	extcolor{green}{	ext{Stage 2 shall allow optional timed readings, an optional clinic-arrival time, and event-time and arrival-time corrections before report approval.}}$** Incident lists shall show each incident’s stage.
+>
+> </td></tr>
+
 
 ## Wednesday, December 02, 2026 — 06:30 PHT · main 057b099d
 
