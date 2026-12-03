@@ -24,7 +24,6 @@ enum AuditTarget: string
     case InventoryRestock = 'inventory-restock';
     case IssueReport = 'issue-report';
     case ParentNotification = 'parent-notification';
-    case PeSportsReferral = 'pe-sports-referral';
     case PrintDocument = 'print-document';
     case SchoolYear = 'school-year';
     case SportsReport = 'sports-report';

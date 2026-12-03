@@ -1,6 +1,6 @@
 # Start Here for the SRS and Project Plan
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103, the holiday sync, scheduler installer and current Facts sheet.
+Updated Thursday, December 03, 2026 — 07:12 PHT on `feat/remove-pe-referral-screen` for ADR-104 and current counts; Project Plan/SRS updates remain with their owner.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the session-stability fixes and the Facts sheet.
 
@@ -31,7 +31,7 @@ Earlier checked against the code on Monday, November 23, 2026 — 18:07 PHT for 
 | [`.github/`](../../.github/) | Repository and GitHub configuration | [Repository guidance](../../AGENTS.md) |
 | [`backend/`](../../backend) | The Laravel API: [`app/Modules`](../../backend/app/Modules), [`routes/api.php`](../../backend/routes/api.php), the 55 migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](../../backend/README.md)) |
 | [`backend/tools/load/`](../../backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](../../backend/tools/load/README.md), [COMMANDS.md](../../COMMANDS.md) |
-| [`screenshots/`](../../screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](../../screenshots/INDEX.md) |
+| [`screenshots/`](../../screenshots/INDEX.md) | 34 screenshots of the major screens (01–15, 17–35) | [INDEX.md](../../screenshots/INDEX.md) |
 | [`scripts/`](../../scripts/prod.mjs) | Production build copier and Windows scheduler installer (`scheduler.ps1`, ADR-103) | `npm run prod`, `npm run scheduler:install` ([COMMANDS.md](../../COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](../README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | this page, then the table [below](#srs-sections-and-what-to-read) |
 
@@ -63,7 +63,7 @@ For the Project Plan and SRS: `main` at `057b099d`, 23 commits after `182bb23d`,
 - **Numbers:** ADRs 100 → **103**; API routes 141 → **143** (two holiday sync routes); API contract 136 headings / 139 endpoints → **138 / 141**; mock API functions 144 → **146**; frontend test files 164 → **165**; backend test files 31 → **32**. The approved schema stays at **47** tables and **453** columns; migrations stay at **55**. The last full test run recorded in the Facts sheet remains Saturday, November 28, 2026; later focused runs are in the [backend changelog](../08-Logs/Backend-Changelog.md).
 - **Feature and wording impact:** Settings now has a Holidays card with sync status and **Sync holidays now** for both roles. The Calendar warns when its list is stale or next year is missing in December. The scheduler is installed by a command during clinic PC setup; the task itself was not installed by these commits. Backup locations remain Staff-managed and Admin-read-only. The automatic holiday check is 7:00 to 17:00, with the last good list kept when a fetch fails.
 - **Plan/SRS review:** ADR-101 and ADR-102 notes in the [frontend issues](../08-Logs/Frontend-Issues-and-TODOs.md) name the holiday warnings, Settings sync and contact-number rule for the groupmate to review. The Markdown copies are audited in [this run's notes](../08-Logs/Main-Sync-2026-12-01/NOTES.md#project-documents); the original Word and PDF files are untouched.
-- **Project documents:** every section audited; 24 edits (Project Plan 6, SRS 18), marked in the section files and listed in [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md).
+- **Project documents:** every section reread Thursday, December 03, 2026 — 07:47 PHT after ADR-104; 19 edit blocks (Project Plan 7, SRS 12; two SRS edits added Thursday, December 03, 2026 — 08:07 PHT), logged in [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md). Full clause-by-clause comparison remains pending; see the [coverage table](../08-Logs/Project-Docs-Audit-2026-12-03/NOTES.md#coverage).
 - **Project documents, standalone follow-up audit (Tuesday, December 01, 2026 — 20:02 PHT):** all 26 section files reread; 4 more Project Plan edits and 1 SRS edit, 29 marked edits total (see [WHAT-CHANGED.md](../10-Project-Documents/WHAT-CHANGED.md) and [audit notes](../08-Logs/Project-Docs-Audit-2026-12-01/NOTES.md)). A complete clause-by-clause source comparison remains open.
 
 ## Changes since the last sync (Saturday, November 28, 2026 — 19:14 PHT)
@@ -134,7 +134,7 @@ For the Project Plan and the SRS. This covers `main` after `b9fd646` (Saturday, 
 | Frontend tests passing | 1278 | **1285** | `08-Logs/Agent-Sessions/2026-11-22-top-bar-search.md`, not re-run; 2 tests were added after it |
 | Lines of code (non-blank) | frontend 70826, backend 17009 | frontend **71265**, backend **17106** | "Lines of code" |
 
-Unchanged: 47 tables, 34 screens, 27 backend test files, 2 roles. The frontend router is unchanged too (the Facts-sheet line "Frontend routes").
+Unchanged: 46 tables, 33 screens, 27 backend test files, 2 roles. The frontend has 46 distinct paths (see the Facts sheet).
 
 **Features added or changed**
 
@@ -236,7 +236,7 @@ Unchanged at that historical sync: 47 tables, 462 columns, 257 schema constraint
 - **Decision added.** [ADR-081](../06-Decisions/ADR-081-Backend-Merged-Into-Main-Main-Holds-The-Whole-System.md): the backend is merged into `main`; it replaces only ADR-056's own-branch rule.
 - **Statements that are now wrong:** any sentence saying the backend is not on `main`, or that the frontend and backend are not connected.
 - **The old state.** The frontend-only `main` (sample data, no backend) is the tag [`checkpoint-frontend-only-2026-11-18`](https://github.com/zekuuu/cliniq/tree/checkpoint-frontend-only-2026-11-18).
-- **Screenshots.** The 34 screenshots are in [`screenshots/`](../../screenshots/INDEX.md).
+- **Screenshots.** The 34 screenshots (01–15, 17–35) are in [`screenshots/`](../../screenshots/INDEX.md). Captured Thursday, December 3, 2026, on the DemoSchoolSeeder data in `cliniq_check_shots`, with the browser and API clocks frozen at December 2, 2026, 13:00; the demo accounts are **Demo Clinician** and **Demo Admin**.
 
 ## Changes since the last sync (Tuesday, November 17, 2026)
 
@@ -293,7 +293,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 | [`03-Design`](../03-Design/) | Design system, screen inventory, [screenshots](../03-Design/assets/screens/) |
 | [`04-Development`](../04-Development/) | Phases, API contract, set-up, the build manuals |
 | [`05-Testing`](../05-Testing/) | Test strategy and where the tests are |
-| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-103 (103 records) and their indexes |
+| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-104 (104 records) and their indexes |
 | [`09-References`](../09-References/) | Canonical documents, Privacy Policy |
 | `frontend/`, `backend/` | The code: the frontend and the backend, both on `main` (see [Where things live](#where-things-live)) |
 
@@ -333,7 +333,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 - **A requirement:** its ID, for example FR-16 or NFR-09. IDs never change; new ones are added at the end.
 - **A diagram:** its title and caption from the source file, and the PNG from `02-Architecture/Database/Diagrams/`.
 - **A number:** from the Facts sheet, with its date.
-- **A screen:** the image from [`screenshots/`](../../screenshots/INDEX.md), with its file name and screen title from `INDEX.md`. These are real screenshots of every major screen (34: the login, 27 Staff, 6 Admin), taken on the fictional load-test school, so every person shown is generated. Caution: the dates and times on them follow a capture clock that starts at Tuesday, November 17, 2026, 13:00 (the last day of the generated school), and the two accounts' display names (Jennesse Baas and Gilan Avelida) were set for this set.
+- **A screen:** the image from [`screenshots/`](../../screenshots/INDEX.md), with its file name and screen title from `INDEX.md`. These are real screenshots of every major screen (34: the login, 27 Staff, 6 Admin), numbered 01–15 and 17–35, taken on the fictional DemoSchoolSeeder school in `cliniq_check_shots`, so every person shown is generated. Captured Thursday, December 3, 2026, with the browser and API clocks frozen at December 2, 2026, 13:00; the accounts are Demo Clinician and Demo Admin. Some capture-time database entries show the real evening time; see `screenshots/INDEX.md`.
 
 ## Glossary
 
@@ -354,7 +354,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 
 ## Decided but not built, and built but not tested on real hardware
 
-**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 143 routes (since Tuesday, December 01, 2026); 265 tests passed in the full run recorded in the Facts sheet (Saturday, November 28, 2026). A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 259 remaining constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
+**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 142 routes (since Tuesday, December 01, 2026); 288 backend tests and 1,328 frontend tests pass in the current full run. A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 255 constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
 
 **Decided, not built:** a written restore procedure.
 

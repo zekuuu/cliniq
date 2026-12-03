@@ -155,7 +155,7 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::get('reference/personnel-types', [ReferenceController::class, 'personnelTypes']);
         Route::get('reference/personnel-departments', [ReferenceController::class, 'personnelDepartments']);
 
-        // Clinic visits, excuse letters, PE referrals and follow-ups (Module 3).
+        // Clinic visits, excuse letters and follow-ups (Module 3).
         Route::get('visits', [VisitController::class, 'index']);
         Route::get('visits/log', [VisitController::class, 'log']);
         Route::post('visits', [VisitController::class, 'store']);
@@ -169,7 +169,6 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::get('excuse-letters/pending', [VisitController::class, 'pendingLetters']);
         Route::get('excuse-letters/{id}', [VisitController::class, 'letterById'])->whereNumber('id');
         Route::get('students/{id}/excuse-letters', [VisitController::class, 'studentLetters'])->whereNumber('id');
-        Route::post('pe-referrals', [VisitController::class, 'peReferral']);
         Route::post('incidents', [IncidentController::class, 'store']);
         Route::put('incidents/{id}/stage-two', [IncidentController::class, 'stageTwo'])->whereNumber('id');
         Route::post('incidents/{id}/parent-notifications', [IncidentController::class, 'notify'])->whereNumber('id');

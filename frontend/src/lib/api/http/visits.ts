@@ -4,8 +4,6 @@ import {
   type ExcuseLetterApprovalInput,
   type FollowUpView,
   type PendingExcuseLetter,
-  type PeReferral,
-  type PeReferralInput,
   type RecordVisitInput,
   type SessionUser,
   type StudentExcuseLetter,
@@ -17,7 +15,7 @@ import { mapped, type ErrorMap } from '../errors'
 
 /**
  * VISITS in API mode (S3; API-Contract.md "Clinic Visits" and "Follow-Ups"), with the excuse
- * letters, the sports (PE) referral and the follow-ups. The server decides stock, "now" and every
+ * letters and the follow-ups. The server decides stock, "now" and every
  * rule; a refused line comes back as the mock's `StockRuleError`, so the forms show it in place.
  */
 
@@ -93,10 +91,6 @@ export function listPendingExcuseLetters(): Promise<PendingExcuseLetter[]> {
 
 export function getStudentExcuseLetters(studentId: string): Promise<StudentExcuseLetter[]> {
   return http.get(`/students/${encodeURIComponent(studentId)}/excuse-letters`)
-}
-
-export function submitPeReferral(input: PeReferralInput): Promise<PeReferral> {
-  return http.post('/pe-referrals', input)
 }
 
 export function listFollowUps(

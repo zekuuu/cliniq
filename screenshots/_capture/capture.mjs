@@ -13,7 +13,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const out = join(here, '..')
+// CAPTURE_OUT: a staging folder; the committed screenshots are replaced only after approval.
+const out = process.env.CAPTURE_OUT ?? join(here, '..')
 const config = JSON.parse(readFileSync(join(here, 'config.json'), 'utf8').replace(/^﻿/, ''))
 const passwords = {
   staff: process.env.CLINIQ_CAPTURE_PASSWORD_STAFF ?? process.env.CLINIQ_CAPTURE_PASSWORD,
@@ -47,7 +48,6 @@ const SCREENS = [
   ['13', 'staff', 'new-visit', '/visits/new', newVisit],
   ['14', 'staff', 'visit-detail', () => `/visits/${ids.visit}`],
   ['15', 'staff', 'excuse-letter', () => `/visits/${ids.visit}/excuse-letter`],
-  ['16', 'staff', 'pe-sports-referral', '/visits/pe-referral'],
   ['17', 'staff', 'follow-ups', '/follow-ups'],
   ['18', 'staff', 'incident-log', '/incidents'],
   ['19', 'staff', 'new-incident-stage-1', '/incidents/new'],
@@ -66,6 +66,7 @@ const SCREENS = [
   ['32', 'admin', 'user-accounts', '/users'],
   ['33', 'admin', 'add-user', '/users/new'],
   ['34', 'admin', 'archive', '/archive'],
+  ['35', 'staff', 'visit-detail-action-menu', () => `/visits/${ids.visit}`, openActionMenu],
 ]
 
 async function frames(page) {
@@ -134,7 +135,9 @@ async function shoot(page, file) {
 // Zean, November 17, 2026: the Login shot leaves out the development-only "Demo Accounts" button
 // (DemoAccounts.tsx). Hidden in this page only, by the script; the app is not changed.
 async function hideDemoAccounts(page) {
-  await page.getByRole('button', { name: 'Demo Accounts' }).evaluate((el) => el.style.setProperty('display', 'none', 'important'))
+  // Absent in a production build; hidden when the dev server shows it.
+  const button = page.getByRole('button', { name: 'Demo Accounts' })
+  if ((await button.count()) > 0) await button.evaluate((el) => el.style.setProperty('display', 'none', 'important'))
 }
 
 async function calendarMonth(page) {
@@ -146,6 +149,12 @@ async function calendarMonth(page) {
     await settle(page)
   }
   throw new Error(`calendar month ${config.calendarMonth} not reached`)
+}
+
+/** Opens the first kebab ("More actions") menu on the page and leaves it open for the shot. */
+async function openActionMenu(page) {
+  await page.locator('button[aria-haspopup="menu"][aria-label^="More actions"]').first().click()
+  await page.getByRole('menu').first().waitFor({ timeout: 5000 })
 }
 
 async function newVisit(page) {

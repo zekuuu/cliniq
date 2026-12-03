@@ -21,7 +21,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Clinic visits, excuse letters and PE referrals (API-Contract Module 3). Staff only. */
+/** Clinic visits and excuse letters (API-Contract Module 3). Staff only. */
 final class VisitController
 {
     private const VISIT_RULES = [
@@ -164,43 +164,6 @@ final class VisitController
         abort_unless(DB::table('students')->where('id', $id)->exists(), 404);
 
         return response()->json(['data' => $this->letters->forStudent($id)]);
-    }
-
-    /** `POST /api/pe-referrals` (`submitPeReferral`): students only (ADR-043 item 7). */
-    public function peReferral(Request $request, AuditLogger $audit): JsonResponse
-    {
-        $request->validate([
-            'studentId' => ['required'], 'referredBy' => ['nullable', 'string', 'max:120'], 'activity' => ['nullable', 'string', 'max:150'],
-            'injurySummary' => ['nullable', 'string', 'max:500'], 'clinicalAssessment' => ['nullable', 'string', 'max:500'], 'treatment' => ['nullable', 'string', 'max:500'],
-            'disposition' => ['required', 'in:returned_to_class,sent_home,referred_to_hospital'],
-        ]);
-        $studentId = is_numeric($request->input('studentId')) ? $request->integer('studentId') : 0;
-        abort_unless(DB::table('students')->where('id', $studentId)->exists(), 404);
-        $user = AuthController::user($request);
-        $text = fn (string $k): string => trim($request->string($k)->value());
-
-        $referral = DB::transaction(function () use ($request, $studentId, $user, $text, $audit): array {
-            $now = CarbonImmutable::now();
-            $row = [
-                'student_id' => $studentId, 'referred_by' => $text('referredBy'), 'logged_by_user_id' => $user->id, 'activity' => $text('activity'),
-                'injury_summary' => $text('injurySummary'), 'clinical_assessment' => $text('clinicalAssessment'), 'treatment' => $text('treatment'),
-                'disposition' => $request->string('disposition')->value(), 'created_at' => $now,
-            ];
-            $id = DB::table('pe_referrals')->insertGetId($row);
-            $event = fn (AuditAction $a, AuditTarget $t): AuditEvent => new AuditEvent(actorId: (string) $user->id, actorRole: 'staff', action: $a, targetType: $t, targetId: (string) $id, targetLabel: null, at: $now, subjectStudentId: (string) $studentId);
-            $audit->record($event(AuditAction::Submit, AuditTarget::PeSportsReferral));
-            if ($row['disposition'] === 'referred_to_hospital') {
-                $audit->record($event(AuditAction::Create, AuditTarget::IncidentEscalation));
-            }
-
-            return [
-                'id' => (string) $id, 'studentId' => (string) $studentId, 'referredBy' => $row['referred_by'], 'activity' => $row['activity'],
-                'injurySummary' => $row['injury_summary'], 'clinicalAssessment' => $row['clinical_assessment'], 'treatment' => $row['treatment'],
-                'disposition' => $row['disposition'], 'createdAt' => ClinicTime::iso($now),
-            ];
-        });
-
-        return response()->json(['data' => $referral], 201);
     }
 
     /** @return array<string, mixed> the validated keys that were sent (an omitted field of a patch stays) */

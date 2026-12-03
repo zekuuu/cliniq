@@ -31,8 +31,8 @@ use RuntimeException;
  * Run on a freshly migrated, empty development database (never production):
  *   php artisan db:seed --class="App\Shared\Database\DevelopmentSeeder"
  *
- * Left out: the mock's audit log, backup logs and locations (machine-specific), issue reports, PE
- * referrals, Sports Reports and the import review queue. The app writes those itself when used.
+ * Left out: the mock's audit log, backup logs and locations (machine-specific), issue reports,
+ * Sports Reports and the import review queue. The app writes those itself when used.
  */
 final class DevelopmentSeeder extends Seeder
 {

@@ -46,7 +46,7 @@ Databases:
 | `php tools/load/build.php --students=900 --staff=60 --years=1` | backend | ⚠ Build the test school in `cliniq_testing` (runs `migrate:fresh`) |
 | `php tools/load/bench.php journey --runs=5` | backend | Time one nurse's journey (Apache on 8081) |
 | `php tools/load/bench.php crowd --people=5 --minutes=10 --pause=3` | backend | Simulate several users at once |
-| `node capture.mjs` | `screenshots/_capture/` | Retake all 34 screenshots |
+| `node capture.mjs` | `screenshots/_capture/` | Retake all 34 screenshots (01–15, 17–35) |
 | `C:\xampp\mysql\bin\mysqldump.exe -u root -p cliniq > cliniq-backup.sql` | any | Export `cliniq` to SQL |
 | `C:\xampp\mysql\bin\mysql.exe -u root -p cliniq < cliniq-backup.sql` | any | ⚠ Import SQL into `cliniq` |
 
@@ -247,9 +247,9 @@ php artisan migrate:fresh --seeder="App\Shared\Database\DemoSchoolSeeder" --env=
 ## Screenshots (`screenshots/_capture/`)
 
 ### `node capture.mjs`
-Retakes all 34 Project Plan screenshots (`node capture.mjs 07 13` retakes only those). Set the two passwords first; they are never stored in a file:
+Retakes all 34 Project Plan screenshots, numbered 01–15 and 17–35 (`node capture.mjs 07 13` retakes only those). Set the two passwords first; they are never stored in a file:
 ```bat
 set CLINIQ_CAPTURE_PASSWORD_STAFF=...
 set CLINIQ_CAPTURE_PASSWORD_ADMIN=...
 ```
-Needs the frontend on `localhost:5180` in API mode and the API on `127.0.0.1:8001` on `cliniq_testing`. `screenshots/INDEX.md` has the exact server settings.
+Uses the DemoSchoolSeeder data in `cliniq_check_shots`, with the capture clock frozen at December 2, 2026, 13:00. `screenshots/INDEX.md` has the exact isolated server settings and demo account names.

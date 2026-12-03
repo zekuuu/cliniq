@@ -37,7 +37,6 @@ The backend is built, B0 to B10 (Sunday, November 15, 2026): 143 routes (Tuesday
   - inventory adjustment type, its reason, and its note
   - calendar events
   - issue reports
-  - PE referrals
   - record reviews
   - vitals (an open key/value shape, so decide which fields exist)
 - [x] **Frontend-only data needs a real home.** *Done in the approved schema (checked Saturday, November 07, 2026 — 13:35 PHT): `users` has `password_hash`, `must_change_password`, `failed_login_count` and `locked_until`, and the authenticator columns with `recovery_codes` (ADR-073); `complaint_types` and `triage_steps` hold the checklist. One gap: staff record reviews (ADR-067) have no table, counter-check C-1. Closed Saturday, November 07, 2026 — 16:15 PHT: `staff_record_reviews` (ADR-076).* `devAccounts` becomes the users table, which also needs `password_hash`, `must_change_password`, `failed_attempts`, and `locked_until`. None of these are in the `User` type today. The complaint types with first-aid checklist steps are clinical content, so they need a table and a nurse's sign-off.

@@ -1,6 +1,6 @@
 # frontend
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for the Settings holiday sync, calendar warnings and session retry (ADR-101, ADR-102).
+Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for the PE/Sports referral screen removal (ADR-104).
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT, including the Inventory Actions column; the earlier branch checks are recorded below.
 

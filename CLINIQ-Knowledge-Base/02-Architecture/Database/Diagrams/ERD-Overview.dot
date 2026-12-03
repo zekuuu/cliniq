@@ -2,7 +2,7 @@ digraph ERD {
 rankdir=LR; compound=true; fontname="Helvetica"; nodesep=0.35; ranksep=1.3; splines=true;
 node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=11,margin="0.12,0.06"];
 edge [fontname="Helvetica",fontsize=8,color="#6b7280",arrowsize=0.7];
-labelloc=t; fontsize=18; label="CLINIQ database: all 47 tables (approved, ADR-057; ADR-071, 072, 073, 075, 076 and 088 since)\nclusters = owning backend module; dashed box = Spec table (not in the frontend contract yet); arrow = foreign key, pointing at the parent; same patient = composite key that forces the record and its parent to be for the same patient\n";
+labelloc=t; fontsize=18; label="CLINIQ database: all 46 tables (approved, ADR-057; ADR-071, 072, 073, 075, 076, 088 and 104 since)\nclusters = owning backend module; dashed box = Spec table (not in the frontend contract yet); arrow = foreign key, pointing at the parent; same patient = composite key that forces the record and its parent to be for the same patient\n";
 subgraph cluster_0 { label="UserManagement"; style="rounded,filled"; color="#9ca3af"; fillcolor="#fafafa"; fontsize=13;
   users [fillcolor="#e8e3fb", style="rounded,filled"];
   password_histories [fillcolor="#e8e3fb", style="rounded,filled"];
@@ -40,7 +40,6 @@ subgraph cluster_5 { label="ClinicVisits"; style="rounded,filled"; color="#9ca3a
   visits [fillcolor="#fff3c4", style="rounded,filled"];
   visit_extra_complaints [fillcolor="#fff3c4", style="rounded,filled"];
   excuse_letters [fillcolor="#fff3c4", style="rounded,filled"];
-  pe_referrals [fillcolor="#fff3c4", style="rounded,filled"];
 }
 subgraph cluster_6 { label="EmergencyResponse"; style="rounded,filled"; color="#9ca3af"; fillcolor="#fafafa"; fontsize=13;
   incidents [fillcolor="#fbd9d9", style="rounded,filled"];
@@ -86,11 +85,8 @@ inventory_transactions -> inventory_items [label=""];
 inventory_transactions -> students [label=""];
 inventory_transactions -> visits [label="same patient"];
 parent_notification_attempts -> incidents [label=""];
-pe_referrals -> incidents [label="same patient"];
-pe_referrals -> students [label=""];
 sports_report_students -> sports_reports [label=""];
 sports_report_students -> students [label=""];
-pe_referrals -> visits [label="same patient"];
 students -> student_import_batches [label=""];
 students -> grade_levels [label=""];
 student_health_entries -> students [label=""];

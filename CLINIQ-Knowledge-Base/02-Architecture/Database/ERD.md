@@ -2,6 +2,8 @@
 
 > **STATUS: Approved by Zean, Sunday, November 1, 2026 — 01:39 PHT (ADR-057); changes after this go through a new decision.** Drafted Friday, October 09, 2026 — 00:29 PHT. Migrations are built from it in phase B1, in the order of section 13.
 >
+> **Updated Thursday, December 03, 2026 — 06:46 PHT, following [ADR-104](../../06-Decisions/ADR-104-Remove-PE-Sports-Referrals.md):** `pe_referrals` is removed. The schema has 46 tables, 51 diagrammed relationships and 255 constraint test cases.
+>
 > Editable overview in Lucidchart (a pre-ADR-088 snapshot): [CLINIQ ERD (APPROVED, 48 tables) — Overview](https://lucid.app/lucidchart/65191fd0-5a22-4b15-820f-f48f75dcedad/edit). [`Reference-Schema.sql`](./Reference-Schema.sql) is the source of truth; the Lucid copy needs the ADR-088 update before it is used for editing.
 >
 
@@ -21,7 +23,7 @@ This file replaces the old "TBA" placeholder. For the wider readiness picture (A
 
 What backs it up:
 
-- `Reference-Schema.sql` (same folder) is the reference DDL. It loads on MariaDB 10.11.16 and passes the **260 constraint tests** in `Checks/constraint-tests.sql` (Sunday, November 08, 2026 — 18:35 PHT, after ADR-078; 254 after ADR-076; 247 after ADR-071, 072, 073 and 075; 204 after ADR-064): every CHECK and UNIQUE is tested, and the retention purge is run end to end.
+- `Reference-Schema.sql` (same folder) is the reference DDL. The latest schema has 46 tables and passes the **255 constraint tests** in `Checks/constraint-tests.sql` after ADR-104; every CHECK and UNIQUE is tested, and the retention purge is run end to end. The earlier November 08, 2026 run had 260 cases, before later removals.
 - The first draft was then loaded with a stress volume (**150,000 visits, 25,000 incidents, 1,500,000 audit rows**, the worst-case assumptions from the planning discussion) and the dashboard, calendar, audit-viewer and list queries each ran in **under 30 ms**.
 - `Data-Dictionary.md` (same folder) was generated from that same database; later updates were written by hand and compared with the DDL.
 
@@ -74,7 +76,7 @@ Important fact worth stating early: **XAMPP ships MariaDB.** Laravel connects to
 
 - **F-1.** Shared references are `ON DELETE RESTRICT`. `CASCADE` is used only for rows that cannot exist without their parent: profile parts (`student_health_entries`, `emergency_contacts`, `student_record_reviews`, `personnel_health_entries`, `personnel_emergency_contacts`, `staff_record_reviews`, `inventory_item_allergy_words`, a student's line on `sports_report_students`), `password_histories`, and the parts of a visit, an incident or a ledger row (section 5). No route deletes those parents, so the only thing that fires these cascades is the purge of section 7.
 - **F-2.** The target engine is MariaDB. `fk_lines_visit` and `fk_lines_incident` use CASCADE on columns that `chk_lines_one_source` reads, which MySQL 8 refuses (error 3823). Moving to MySQL 8 means keeping those two as RESTRICT, and deleting the lines first in the purge.
-- **F-3.** **Exactly one patient, and composite foreign keys guarantee "same patient".** `visits`, `incidents` and `follow_ups` set `student_id` or `personnel_id`, exactly one (a CHECK, ADR-043); `inventory_transactions` sets at most one. `visits` and `incidents` have `UNIQUE (id, student_id)` and `UNIQUE (id, personnel_id)`, a composite key is skipped when one of its columns is NULL, so each patient kind has its own pair, and `follow_ups`, `pe_referrals` and `inventory_transactions` reference `(visit_id, student_id)` / `(incident_id, student_id)`. The database itself then refuses a follow-up or medicine dispense that points at another student's visit.
+- **F-3.** **Exactly one patient, and composite foreign keys guarantee "same patient".** `visits`, `incidents` and `follow_ups` set `student_id` or `personnel_id`, exactly one (a CHECK, ADR-043); `inventory_transactions` sets at most one. `visits` and `incidents` have `UNIQUE (id, student_id)` and `UNIQUE (id, personnel_id)`, a composite key is skipped when one of its columns is NULL, so each patient kind has its own pair, and `follow_ups` and `inventory_transactions` reference `(visit_id, student_id)` / `(incident_id, student_id)`. The database itself then refuses a follow-up or medicine dispense that points at another student's visit.
 - **F-4.** No global soft-delete. Domain archiving is explicit: `students.archived_at`, `personnel.archived_at`, `inventory_items.archived_at`, `users.deactivated_at`; calendar events use `deleted_at` so Undo restores the same event (ADR-089). Visits and incidents are never deleted. A visit recorded by mistake is marked "Entered in error" (`entered_in_error_at`, its reason and who): the row stays, leaves lists and counts, and its stock returns through adjustments (ADR-018). Reinstatement restores dependent state transactionally when it has not changed since the correction (ADR-089).
 
 **Validation layering**
@@ -100,16 +102,16 @@ Rendered images live in `Diagrams/` (PNG to view, SVG to zoom, `ERD-Overview.dot
 
 | Image | What it shows |
 |---|---|
-| `Diagrams/ERD-Overview.png` / `.svg` | All 47 tables and their relationships, grouped by module. Regenerated from `ERD-Overview.dot`; see the generated diagram date. |
+| `Diagrams/ERD-Overview.png` / `.svg` | All 46 tables and their relationships, grouped by module. Regenerated from `ERD-Overview.dot`; see the generated diagram date. |
 | `Diagrams/ERD-3.2-Students.png` | Students, grade levels, health entries, contacts, reviews (with `staff_record_reviews`) |
-| `Diagrams/ERD-3.3-Visits.png` | Visits, excuse letters, triage, follow-ups, PE referrals |
+| `Diagrams/ERD-3.3-Visits.png` | Visits, excuse letters, triage, follow-ups |
 | `Diagrams/ERD-3.4-Emergency.png` | Incidents, vitals, referrals, call attempts, sign-off |
 | `Diagrams/ERD-3.5-Inventory.png` | Items, symptom tags, medicines given, stock ledger |
 | `Diagrams/ERD-3.6-Access-and-Operations.png` | Users (TOTP columns, no email), recovery codes, school years, settings, calendar, Sports Reports, backups, audit |
 
 The five module images (3.2 to 3.6) were regenerated Tuesday, November 10, 2026 — 17:27 PHT (3.2, 3.5 and 3.6 again Saturday, November 14, 2026 — 23:00 PHT, with Chrome) from the Mermaid blocks below, which are now their source; the overview's SVG and PNG were regenerated from `ERD-Overview.dot` at the same time. Command: `npm run docs:diagrams` (see the [diagram index](Diagrams/README.md)).
 
-### 3.1 Overview (all 47 tables)
+### 3.1 Overview (all 46 tables)
 
 ```mermaid
 erDiagram
@@ -122,7 +124,6 @@ erDiagram
     students |o--o{ visits : has
     students |o--o{ incidents : has
     students |o--o{ follow_ups : has
-    students ||--o{ pe_referrals : has
     students ||--o{ sports_report_students : "listed on"
     students |o--o{ inventory_transactions : "given to"
     personnel ||--o{ personnel_health_entries : has
@@ -141,9 +142,7 @@ erDiagram
     triage_steps |o--o{ triage_checks : "from step"
     visits ||--o{ treatment_item_lines : "medicines given"
     visits |o--o{ follow_ups : originates
-    visits |o--o{ pe_referrals : "led to"
     incidents |o--o{ follow_ups : originates
-    incidents |o--o{ pe_referrals : "escalated to"
     incidents ||--o{ treatment_item_lines : "medicines given"
     incidents ||--o{ incident_vital_readings : readings
     incidents ||--o| hospital_referrals : referral
@@ -354,14 +353,6 @@ erDiagram
         varchar status_reason
         tinyint stay_home_until_cleared "ADR-049"
     }
-    pe_referrals {
-        bigint id PK
-        bigint student_id FK
-        varchar activity
-        varchar disposition
-        bigint visit_id FK
-        bigint incident_id FK
-    }
     treatment_item_lines {
         bigint id PK
         bigint visit_id FK "xor incident_id"
@@ -372,7 +363,6 @@ erDiagram
     }
     students |o--o{ visits : has
     students |o--o{ follow_ups : has
-    students ||--o{ pe_referrals : has
     visits ||--o{ visit_extra_complaints : "extra tags"
     complaint_types ||--o{ triage_steps : has
     complaint_types |o--o{ visits : "matched type"
@@ -380,7 +370,6 @@ erDiagram
     visits ||--o{ triage_checks : "checklist result"
     triage_steps |o--o{ triage_checks : "from step"
     visits |o--o{ follow_ups : originates
-    visits |o--o{ pe_referrals : "led to"
     visits ||--o{ treatment_item_lines : "medicines given"
 ```
 
@@ -685,7 +674,7 @@ erDiagram
 
 ## 4. Table inventory
 
-47 tables. **Core** = a built screen or the mock already needs it; **Spec** = the requirements ask for it but the frontend contract does not carry it yet (build it in that module's phase). Worst-case rows are the stress assumptions used for the performance test, not forecasts.
+46 tables. **Core** = a built screen or the mock already needs it; **Spec** = the requirements ask for it but the frontend contract does not carry it yet (build it in that module's phase). Worst-case rows are the stress assumptions used for the performance test, not forecasts.
 
 | # | Table | Owning module | Tier | Worst-case rows |
 |---|---|---|---|---|
@@ -711,7 +700,6 @@ erDiagram
 | 21 | `parent_notification_attempts` | EmergencyResponse | Core | tens of thousands |
 | 22 | `incident_report_approvals` | EmergencyResponse | Core | up to 25,000 |
 | 23 | `follow_ups` | Shared (FollowUps) | Core | about 25,000 |
-| 24 | `pe_referrals` | ClinicVisits | Core | thousands |
 | 25 | `treatment_item_lines` | InventoryTracker | Core | about 150,000 |
 | 26 | `inventory_transactions` | InventoryTracker | Core | about 200,000 |
 | 27 | `reference_settings` | Shared | Core | about 5 |
@@ -745,13 +733,13 @@ erDiagram
 
 | Parent | Child | On parent delete | Why |
 |---|---|---|---|
-| `students`, `personnel` | `visits`, `incidents`, `follow_ups`, `inventory_transactions` (and `pe_referrals`, students only) | RESTRICT | Clinical records never vanish by accident; the purge procedure removes them in order. |
+| `students`, `personnel` | `visits`, `incidents`, `follow_ups`, `inventory_transactions` | RESTRICT | Clinical records never vanish by accident; the purge procedure removes them in order. |
 | `students` | `student_health_entries`, `emergency_contacts`, `student_record_reviews`, `sports_report_students` | CASCADE | Parts with no life of their own. A Sports Report keeps its other students. |
 | `personnel` | `personnel_health_entries`, `personnel_emergency_contacts`, `staff_record_reviews` | CASCADE | Same. |
 | `visits` | `excuse_letters`, `treatment_item_lines`, `triage_checks`, `visit_extra_complaints` | CASCADE | Owned by the visit. No route deletes a visit; only the purge does. |
-| `visits` | `follow_ups`, `pe_referrals`, `inventory_transactions`, `incidents.source_visit_id` | RESTRICT | The purge clears these links first, in order. |
+| `visits` | `follow_ups`, `inventory_transactions`, `incidents.source_visit_id` | RESTRICT | The purge clears these links first, in order. |
 | `incidents` | `incident_vital_readings`, `hospital_referrals`, `parent_notification_attempts`, `incident_report_approvals`, `treatment_item_lines` | CASCADE | Owned by the incident. |
-| `incidents` | `follow_ups`, `pe_referrals`, `inventory_transactions`, `visits.escalated_incident_id` | RESTRICT | Same as for visits. |
+| `incidents` | `follow_ups`, `inventory_transactions`, `visits.escalated_incident_id` | RESTRICT | Same as for visits. |
 | `inventory_items` | `inventory_transactions`, `treatment_item_lines`, `inventory_batches` | RESTRICT | Items are archived, never deleted. |
 | `inventory_transactions` | `inventory_transaction_batches` | CASCADE | The allocations belong to the ledger row. Ledger rows are never deleted. |
 | `inventory_batches` | `inventory_transaction_batches` | RESTRICT | The ledger stays whole. |
@@ -795,7 +783,7 @@ No `retention:purge` command is built yet. The planned command would run only af
 1. Delete the student's `emergency_contacts`.
 2. Clear the two-way link: set `visits.escalated_incident_id` and `incidents.source_visit_id` to NULL for the patient (ADR-036).
 3. Anonymize `inventory_transactions`: set `student_id`, `personnel_id`, `visit_id` and `incident_id` to NULL and replace any `note`. The stock history stays, the person link goes, and the ledger still sums.
-4. Delete the patient's `follow_ups` and `pe_referrals`.
+4. Delete the patient's `follow_ups`.
 5. Delete the patient's `incidents`. `incident_vital_readings`, `hospital_referrals`, `parent_notification_attempts`, `incident_report_approvals` and their `treatment_item_lines` go with them.
 6. Delete the patient's `visits`. `excuse_letters`, `treatment_item_lines`, `triage_checks` and `visit_extra_complaints` go with them.
 7. Delete the `students` or `personnel` row. Health entries, contacts, reviews (`student_record_reviews` or `staff_record_reviews`) and the student's `sports_report_students` row go with it.
@@ -981,7 +969,7 @@ Each has a recommended default so the design stands either way. Zean accepted th
 | **D-15** | *(Closed by ADR-064: `first_name`, `last_name` and an optional `middle_name` for students and staff; the full name is built on read, not stored.)* | — | — |
 | **D-16** | Role storage: one `users.role` column or Spatie `laravel-permission` (suggested in Development-Phases)? | One column + policy classes. Roles are fixed (2), one per user, and the matrix is static; Spatie adds 5 tables for a 2-row matrix. | Moderate. |
 | **D-17** | Do vitals live in readings rows or as columns on `incidents`? | Readings rows (keeps the Stage 1 reading and allows rechecks); the API still presents one merged `vitals` object. | Expensive to flip later. |
-| **D-18** | Does a PE referral create a visit or incident automatically? The Brief says it "links into the same visit/treatment flow". | Keep it standalone with optional links (columns present). | Cheap. |
+| **D-18** | Does a PE referral create a visit or incident automatically? The Brief says it "links into the same visit/treatment flow". | Superseded by [ADR-104](../../06-Decisions/ADR-104-Remove-PE-Sports-Referrals.md): the PE referral flow and table are removed; Visits remain unchanged. | Closed. |
 | **D-19** | *(Closed by ADR-030: batches and allocations are in this draft.)* | — | — |
 | **D-20** | *(Closed by ADR-031: `students.sex` is a constrained column, nullable during an incomplete import.)* | — | — |
 
@@ -1018,7 +1006,7 @@ These are deliberate, and came with the approval (ADR-057).
 
 ## 13. Laravel implementation notes
 
-- **Migration order** (matches `Reference-Schema.sql`): `users`, `password_histories`, `recovery_codes`, `system_settings`, `reference_settings`, `number_sequences`, `school_years`, `grade_levels`, `complaint_types`, `triage_steps`, `student_import_batches`, `students`, `student_health_entries`, `emergency_contacts`, `student_record_reviews`, `personnel`, `personnel_health_entries`, `personnel_emergency_contacts`, `staff_record_reviews`, `inventory_items`, `inventory_batches`, `inventory_item_allergy_words`, `inventory_item_symptom_tags`, `visits`, `visit_extra_complaints`, `excuse_letters`, `triage_checks`, `incidents`, `incident_vital_readings`, `hospital_referrals`, `parent_notification_attempts`, `incident_report_approvals`, `follow_ups`, `pe_referrals`, `treatment_item_lines`, `inventory_transactions`, `inventory_transaction_batches`, `sports_reports`, `sports_report_students`, `backup_logs`, `backup_locations`, `backup_location_results`, `holidays`, `holiday_sync_runs`, `calendar_events`, `issue_reports`, `audit_logs`. `visits` and `incidents` point at each other (ADR-036), so `fk_visits_escalated_incident` is added after both.
+- **Migration order** (matches `Reference-Schema.sql`): `users`, `password_histories`, `recovery_codes`, `system_settings`, `reference_settings`, `number_sequences`, `school_years`, `grade_levels`, `complaint_types`, `triage_steps`, `student_import_batches`, `students`, `student_health_entries`, `emergency_contacts`, `student_record_reviews`, `personnel`, `personnel_health_entries`, `personnel_emergency_contacts`, `staff_record_reviews`, `inventory_items`, `inventory_batches`, `inventory_item_allergy_words`, `inventory_item_symptom_tags`, `visits`, `visit_extra_complaints`, `excuse_letters`, `triage_checks`, `incidents`, `incident_vital_readings`, `hospital_referrals`, `parent_notification_attempts`, `incident_report_approvals`, `follow_ups`, `treatment_item_lines`, `inventory_transactions`, `inventory_transaction_batches`, `sports_reports`, `sports_report_students`, `backup_logs`, `backup_locations`, `backup_location_results`, `holidays`, `holiday_sync_runs`, `calendar_events`, `issue_reports`, `audit_logs`. `visits` and `incidents` point at each other (ADR-036), so `fk_visits_escalated_incident` is added after both.
 - **One migration per module**, in that module's folder, loaded with `loadMigrationsFrom`, so the modular structure of ADR-009 reaches the database layer.
 - **CHECK constraints** have no fluent builder: add them with `DB::statement('ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)')` in the same migration, copying from `Reference-Schema.sql`.
 - **Generated columns:** `->storedAs('...')`. **Composite foreign keys:** `$table->foreign(['visit_id','student_id'])->references(['id','student_id'])->on('visits')`.

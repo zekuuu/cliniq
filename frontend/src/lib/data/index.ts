@@ -259,7 +259,6 @@ export const getStudentExcuseLetters = routed(
   mock.getStudentExcuseLetters,
   visits.getStudentExcuseLetters,
 )
-export const submitPeReferral = routed('VISITS', mock.submitPeReferral, visits.submitPeReferral)
 export const listFollowUps = routed('VISITS', mock.listFollowUps, visits.listFollowUps)
 export const setFollowUpStatus = routed('VISITS', mock.setFollowUpStatus, visits.setFollowUpStatus)
 export const rescheduleFollowUp = routed(

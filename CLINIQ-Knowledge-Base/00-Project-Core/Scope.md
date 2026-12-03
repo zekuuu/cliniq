@@ -15,7 +15,7 @@ Kept in sync with the canonical Project Plan, Section 1.4. If you edit one, edit
 *In scope:*
 - User Management (sign-in, two roles: Staff, and Admin/Principal who manages every account)
 - Student Records (encoding, medical history, allergies, emergency contacts (no contact verification since ADR-088), a yearly list import, archiving) and staff patients (teachers and school employees recorded as patients, ADR-043)
-- Clinic Visit Monitoring (daily logging, complaints, treatment with medicines taken from inventory, excuse letters, PE/Sports referrals, follow-ups)
+- Clinic Visit Monitoring (daily logging, complaints, treatment with medicines taken from inventory, excuse letters, follow-ups)
 - Emergency Response (two-stage incident logging, hospital referral tracking, parent-notification outcome logging)
 - Reports Generation (monthly reports with a weekly breakdown, incident reports, complaint summaries, a monthly inventory print, and Sports Reports for PE instructors)
 - The team-proposed enhancements described in Section 5.3: First-aid checklist quick-reference, Medicine & Supply Inventory Tracker, Clinic Overview Dashboard with an Activity calendar (school events and national holidays), and Backup Verification Assistant

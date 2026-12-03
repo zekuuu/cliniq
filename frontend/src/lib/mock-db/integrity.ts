@@ -172,7 +172,6 @@ const FIELDS = {
     'recordReviews',
     'personnelReviews',
     'excuseLetterApprovals',
-    'peReferrals',
     'issueReports',
     'calendarEvents',
     'sportsReports',
@@ -918,14 +917,6 @@ export function checkSeedIntegrity(seed: MockDbSeed): string[] {
       fail(
         `${w}: visit "${String(a.visitId)}" still has an excuse-letter draft; approval clears it`,
       )
-  })
-  ;((fo.peReferrals ?? []) as Rec[]).forEach((p, i) => {
-    const w = `frontendOnly.peReferrals[${i}]`
-    studentRef(`${w}.studentId`, p.studentId)
-    if (typeof p.referredBy !== 'string' || !p.referredBy.trim())
-      fail(`${w}.referredBy: must be the referrer's name`)
-    oneOf(`${w}.disposition`, p.disposition, ENUMS.disposition)
-    relDateTime(`${w}.createdAt`, p.createdAt)
   })
   ;((fo.issueReports ?? []) as Rec[]).forEach((r, i) => {
     const w = `frontendOnly.issueReports[${i}]`

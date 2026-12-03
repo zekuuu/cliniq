@@ -72,7 +72,6 @@ BEGIN
         note = IF(note IS NULL, NULL, 'Removed at retention purge')
     WHERE (s IS NOT NULL AND student_id = s) OR (p IS NOT NULL AND personnel_id = p);
   DELETE FROM follow_ups WHERE student_id <=> s AND personnel_id <=> p;
-  DELETE FROM pe_referrals WHERE student_id = s;
   DELETE FROM incidents WHERE student_id <=> s AND personnel_id <=> p;
   DELETE FROM visits WHERE student_id <=> s AND personnel_id <=> p;
   DELETE FROM students WHERE id = s;
@@ -338,7 +337,7 @@ CALL t_rejects('uq_report_approvals_incident', "INSERT INTO incident_report_appr
 CALL t_rejects('uq_report_approvals_reference', "INSERT INTO incident_report_approvals (incident_id, reference_no, approved_by_user_id, approved_at) VALUES (2, 'IR-2026-00001', 1, NOW())");
 
 -- ---------------------------------------------------------------------------------
--- Follow-ups, PE referrals, medicine lines
+-- Follow-ups and medicine lines
 -- ---------------------------------------------------------------------------------
 
 CALL t_rejects('chk_followups_status', CONCAT(@f, "(1, NULL, 1, NULL, '2026-10-05', 'A', 'late', 1)"));
@@ -351,10 +350,6 @@ CALL t_rejects('fk_followups_visit_staff', CONCAT(@f, "(NULL, 1, 1, NULL, '2026-
 CALL t_rejects('fk_followups_incident_staff', CONCAT(@f, "(NULL, 1, NULL, 1, '2026-10-05', 'A', 'pending', 1)"));
 CALL t_accepts('a follow-up for the right staff patient', CONCAT(@f, "(NULL, 1, 3, NULL, '2026-10-05', 'A', 'pending', 1)"));
 CALL t_accepts('G17: a prefixed 340-character status reason', "INSERT INTO follow_ups (student_id, visit_id, follow_up_date, reason, status, status_reason, created_by_user_id) VALUES (1, 1, '2026-10-05', 'A', 'cancelled', REPEAT('a', 340), 1)");
-SET @pe = 'INSERT INTO pe_referrals (student_id, referred_by, logged_by_user_id, activity, injury_summary, clinical_assessment, treatment, disposition, visit_id, incident_id) VALUES ';
-CALL t_rejects('chk_pe_disposition', CONCAT(@pe, "(1, 'Coach', 1, 'A', 'B', 'C', 'D', 'resting_in_clinic', NULL, NULL)"));
-CALL t_rejects('fk_pe_visit', CONCAT(@pe, "(1, 'Coach', 1, 'A', 'B', 'C', 'D', 'sent_home', 2, NULL)"));
-CALL t_rejects('fk_pe_incident', CONCAT(@pe, "(1, 'Coach', 1, 'A', 'B', 'C', 'D', 'sent_home', NULL, 2)"));
 CALL t_rejects('chk_lines_one_source', CONCAT(@il, "(1, 1, 2, 'A', 'x', 1)"));
 CALL t_rejects('chk_lines_one_source', CONCAT(@il, "(NULL, NULL, 2, 'A', 'x', 1)"));
 CALL t_rejects('chk_lines_quantity', CONCAT(@il, "(2, NULL, 2, 'A', 'x', 0)"));
@@ -449,7 +444,6 @@ INSERT INTO student_record_reviews (student_id, source) VALUES (3, 'flagged_in_c
 INSERT INTO staff_record_reviews (staff_id) VALUES (2);
 INSERT INTO follow_ups (student_id, visit_id, follow_up_date, reason, created_by_user_id) VALUES (3, 4, '2026-10-05', 'A', 1);
 INSERT INTO follow_ups (personnel_id, incident_id, follow_up_date, reason, created_by_user_id) VALUES (2, 5, '2026-10-05', 'A', 1);
-INSERT INTO pe_referrals (student_id, referred_by, logged_by_user_id, activity, injury_summary, clinical_assessment, treatment, disposition, visit_id, incident_id) VALUES (3, 'Coach', 1, 'A', 'B', 'C', 'D', 'sent_home', 4, 4);
 INSERT INTO treatment_item_lines (visit_id, item_id, item_name_snapshot, unit_snapshot, quantity) VALUES (4, 1, 'Paracetamol', 'tablet', 1), (5, 1, 'Paracetamol', 'tablet', 1);
 INSERT INTO treatment_item_lines (incident_id, item_id, item_name_snapshot, unit_snapshot, quantity) VALUES (4, 2, 'Gauze', 'pack', 1);
 INSERT INTO inventory_transactions (id, item_id, type, quantity_delta, stock_after, occurred_at, user_id, student_id, personnel_id, visit_id, reason, note) VALUES
@@ -478,7 +472,6 @@ CALL t_count('purge: incidents gone', '', 'incidents WHERE id IN (4, 5)', 0);
 CALL t_count('purge: letters gone', '', 'excuse_letters WHERE id = 3', 0);
 CALL t_count('purge: lines gone', '', 'treatment_item_lines WHERE visit_id IN (4, 5) OR incident_id IN (4, 5)', 0);
 CALL t_count('purge: follow-ups gone', '', 'follow_ups', 0);
-CALL t_count('purge: PE referrals gone', '', 'pe_referrals', 0);
 CALL t_count('purge: readings gone', '', 'incident_vital_readings', 0);
 CALL t_count('purge: call attempts gone', '', 'parent_notification_attempts', 0);
 CALL t_count('purge: extra complaints gone', '', 'visit_extra_complaints', 0);

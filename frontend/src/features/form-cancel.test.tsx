@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, resetMockDb } from '../lib/mock-db/store'
 import { NewVisitEntryPage } from './clinic-visits/NewVisitEntryPage'
-import { PeSportsReferralPage } from './clinic-visits/PeSportsReferralPage'
 import { VisitDetailPage } from './clinic-visits/VisitDetailPage'
 import { IncidentEntryPage } from './emergency-response/IncidentEntryPage'
 import { InventoryDispensePage } from './inventory/InventoryDispensePage'
@@ -61,7 +60,6 @@ describe('Cancel on entry and edit forms', () => {
     ['Incident Stage 2', <IncidentEntryPage incidentId="incident-0022" />, '/incidents'],
     ['Add Student', <StudentFormPage />, '/students'],
     ['Edit Student', <StudentFormPage studentId={STUDENT} />, `/students/${STUDENT}`],
-    ['PE/Sports Referral', <PeSportsReferralPage />, '/visits'],
     ['Add Inventory Item', <InventoryFormPage />, '/inventory'],
     ['Dispense', <InventoryDispensePage />, '/inventory'],
     ['User form', <UserFormPage />, '/users'],
@@ -96,7 +94,6 @@ describe('Cancel with unsaved changes asks first', () => {
       `/students/${STUDENT}`,
       /^first name/i,
     ],
-    ['PE/Sports Referral', <PeSportsReferralPage />, '/visits', /activity/i],
     ['Add Inventory Item', <InventoryFormPage />, '/inventory', /item name/i],
     ['User form', <UserFormPage />, '/users', /full name/i],
   ])(

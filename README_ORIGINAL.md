@@ -1,4 +1,4 @@
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103 and the current Facts sheet.
+Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for ADR-104, PE/Sports referral removal and current Facts sheet.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT; the earlier branch checks are recorded below.
 
@@ -107,7 +107,7 @@ Taken from the running app on sample data (no real names). More, and both roles:
 | 💅 Styling | Tailwind CSS | Utility-first, fast to build a consistent design system on |
 | ⚙️ Backend | Laravel 13 (PHP), every module built and tested, connected behind a switch (ADR-080) | Batteries-included framework, small-team-friendly |
 | 🔐 Auth | Laravel Sanctum, SPA cookie mode (ADR-056) | Cookie sessions for the browser app; no API tokens |
-| 🗄️ Database | MariaDB (XAMPP), MySQL-compatible; 47 tables approved, migrated and checked against the reference schema | XAMPP ships MariaDB; Laravel reaches it through its MySQL driver |
+| 🗄️ Database | MariaDB (XAMPP), MySQL-compatible; 46 tables approved, migrated and checked against the reference schema | XAMPP ships MariaDB; Laravel reaches it through its MySQL driver |
 | 🔄 Data fetching | TanStack Query, for the seven server-paged lists (ADR-082) | Caches each page and keeps the previous page on screen while the next loads |
 | 🔔 Toasts | Sonner (ADR-083, ADR-084) | One bottom-right toast per action, with a timer |
 | 📈 Charts | Chart.js + `react-chartjs-2` | Smaller bundle, Canvas rendering — matters on a 4GB RAM workstation |

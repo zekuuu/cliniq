@@ -5,7 +5,6 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { listInventory, resetMockDb } from '../lib/mock-db'
 import { NewVisitEntryPage } from './clinic-visits/NewVisitEntryPage'
-import { PeSportsReferralPage } from './clinic-visits/PeSportsReferralPage'
 import { VisitDetailPage } from './clinic-visits/VisitDetailPage'
 import { IncidentEntryPage } from './emergency-response/IncidentEntryPage'
 import { InventoryDispensePage } from './inventory/InventoryDispensePage'
@@ -43,7 +42,6 @@ describe('A failed submit focuses the first invalid field', () => {
   it.each([
     ['New Visit', <NewVisitEntryPage />],
     ['Add Student', <StudentFormPage />],
-    ['PE/Sports Referral', <PeSportsReferralPage />],
     ['Add Inventory Item', <InventoryFormPage />],
     ['Dispense', <InventoryDispensePage />],
     ['User form', <UserFormPage />],

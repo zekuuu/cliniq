@@ -36,7 +36,6 @@ import {
   setFollowUpStatus,
   setSportsReportArchived,
   setUserActive,
-  submitPeReferral,
   updateCalendarEvent,
   updateSportsReport,
   updateVisit,
@@ -208,25 +207,6 @@ describe('every audited event is written (AU-1)', () => {
       actionType: 'update',
       summary: 'Superseded; replacement draft opened',
     })
-  })
-
-  it('PE/Sports referral, and its escalation when referred to hospital', async () => {
-    await submitPeReferral(
-      {
-        studentId: 'student-0001',
-        referredBy: 'Coach',
-        activity: 'Basketball',
-        injurySummary: 'Twisted ankle',
-        clinicalAssessment: 'Swelling',
-        treatment: 'Cold compress',
-        disposition: 'referred_to_hospital',
-      },
-      STAFF,
-    )
-    expect(entries()).toEqual([
-      ['submit', 'pe-sports-referral', null],
-      ['create', 'incident-escalation', null],
-    ])
   })
 
   it('incidents: Stage 1, Stage 2 with a notification, a later notification, report approval', async () => {

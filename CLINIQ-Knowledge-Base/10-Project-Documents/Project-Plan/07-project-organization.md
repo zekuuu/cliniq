@@ -19,7 +19,7 @@ flowchart TB
   CLIN["<b>School Clinician (Staff)</b><br>Primary user and product owner"]
   PRIN["<b>School Principal (Admin)</b><br>Signs in at the clinic workstation"]
   REG["<b>Registrar’s Office</b><br>Source of the yearly<br>student list"]
-  PE["<b>PE/Sports Department</b><br>Source of injury referrals"]
+  PE["<b>PE/Sports Department</b><br>Requests printed Sports Reports"]
   PAR["<b>Parents and Guardians</b><br>Contacted by phone,<br>outside the system"]
   IT["<b>Outsourced IT provider</b><br>Maintenance and<br>recovery testing"]
   C(("<b>CLINIQ</b><br><b>(clinic workstation)</b>"))
@@ -28,7 +28,7 @@ flowchart TB
   PRIN -- "reads on screen,<br>manages accounts" --> C
   CLIN -. "sends Monthly Report PDF" .-> PRIN
   REG -. CSV file .-> C
-  PE -. referral .-> C
+  C -. "printed Sports Report via clinician" .-> PE
   PAR -- "phone call by<br>clinician" --> C
   IT -- support --> C
   classDef purple fill:#ede7fb,stroke:#7c5cc4
@@ -57,12 +57,16 @@ flowchart TB
 <tr><td>Ms. Jennesse Baas, School Clinician</td><td>Customer and product owner. Validates requirements, participates in user acceptance testing (UAT), and receives training.</td></tr>
 <tr><td>MCA Administration / Principal</td><td>
 
-Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on ~~$\textcolor{red}{\text{screen and}}$~~**$\textcolor{green}{\text{screen,}}$** to manage ~~$\textcolor{red}{\text{accounts}}$~~**$\textcolor{green}{\text{accounts, to add school events to the activity calendar, and to run and check backups}}$**. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.
+Sponsor of the digitalization effort. The Admin account is used at the clinic workstation, often with the Principal present, to read the dashboard, reports, student profiles, and incident reports on screen, to manage accounts, to add school events to the activity calendar, and to run and check backups. The Admin account does not print. The Principal receives the Monthly Report as a PDF from the School Clinician.
 
 </td></tr>
 <tr><td>Registrar’s Office</td><td>Source of authoritative student information, including the yearly list that sets each student’s grade and section. The import waits for the school’s data privacy agreement.</td></tr>
 <!-- p.13 -->
-<tr><td>PE/Sports Department</td><td>Source of injury referrals that the Staff log. Requests a printed Sports Report. Has no system account.</td></tr>
+<tr><td>PE/Sports Department</td><td>
+
+Source of injury referrals ~~$\textcolor{red}{\text{that the Staff log.}}$~~ **$\textcolor{green}{\text{for the clinic.}}$** Requests a printed Sports Report. Has no system account.
+
+</td></tr>
 <tr><td>Outsourced IT provider</td><td>Maintains the clinic workstation and network. Partners in quarterly backup-recovery testing and major hardware issues.</td></tr>
 </table>
 

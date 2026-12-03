@@ -135,7 +135,6 @@ import type {
   ExcuseLetterApproval,
   InventoryTransaction,
   IssueReport,
-  PeReferral,
   SeedPersonnel,
   SeedStudent,
   SportsReport,
@@ -2826,7 +2825,7 @@ export function undoVisitEnteredInError(id: string, actor?: SessionUser): Promis
   })
 }
 
-// ---- excuse letters & PE referrals (frontendOnly) ------------------------------------------
+// ---- excuse letters (frontendOnly) ----------------------------------------------------------
 
 /** The visit's current letter: approved (or voided), never one that a replacement superseded. */
 function activeApproval(s: DbState, visitId: string): ExcuseLetterApproval | undefined {
@@ -3091,25 +3090,6 @@ export function approveExcuseLetter(
       input,
     ),
   )
-}
-
-export type PeReferralInput = Omit<PeReferral, 'id' | 'createdAt'>
-
-export function submitPeReferral(input: PeReferralInput, actor?: SessionUser): Promise<PeReferral> {
-  return write('submit PE referral', (s) => {
-    const by = actorOr(actor)
-    studentOf(s, input.studentId)
-    const referral: PeReferral = {
-      ...input,
-      id: nextId('pe-referral', s.frontendOnly.peReferrals),
-      createdAt: now(s),
-    }
-    s.frontendOnly.peReferrals.push(referral)
-    audit(s, by, 'submit', { type: 'pe-sports-referral', id: referral.id })
-    if (input.disposition === 'referred_to_hospital')
-      audit(s, by, 'create', { type: 'incident-escalation', id: referral.id })
-    return referral
-  })
 }
 
 // ---- incidents -------------------------------------------------------------------------------

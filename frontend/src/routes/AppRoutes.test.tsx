@@ -197,7 +197,7 @@ describe('App routes', () => {
     expect(getRecordedAuditEntries()).toEqual([])
   })
 
-  it.each(['/qr/scan', '/qr/print', '/emergency/mobile'])(
+  it.each(['/qr/scan', '/qr/print', '/emergency/mobile', '/visits/pe-referral'])(
     'shows Staff the not-found screen on the removed address %s',
     async (path) => {
       renderAt(path)

@@ -1,6 +1,6 @@
 # CLINIQ
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for ADR-101 to ADR-103, the holiday sync controls, the scheduler installer and current Facts sheet.
+Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for ADR-104, PE/Sports referral removal and current Facts sheet.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the start-up retry and 429 wait, the load-error lines, `cliniq_dev`, `npm run prod`, the code-split build and the Facts sheet.
 
@@ -34,7 +34,7 @@ CLINIQ is an intelligent clinic tracking and monitoring system for Mendez Christ
 | [`frontend/`](./frontend) | The React app: every screen, on sample data by default ([`src/lib/mock-db`](./frontend/src/lib/mock-db/README.md)) or on the real API behind a mock/API switch ([`src/lib/data`](./frontend/src/lib/data), [`src/lib/api`](./frontend/src/lib/api), ADR-080) | `cd frontend`, `npm ci`, `npm run dev` ([frontend/README.md](./frontend/README.md)) |
 | [`backend/`](./backend) | The Laravel API: [`app/Modules`](./backend/app/Modules), [`routes/api.php`](./backend/routes/api.php), the migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](./backend/README.md)) |
 | [`backend/tools/load/`](./backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](./backend/tools/load/README.md), [COMMANDS.md](./COMMANDS.md) |
-| [`screenshots/`](./screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](./screenshots/INDEX.md) |
+| [`screenshots/`](./screenshots/INDEX.md) | 34 indexed screenshots of the major screens | [INDEX.md](./screenshots/INDEX.md) |
 | [`scripts/`](./scripts/prod.mjs) | Production build copier and Windows scheduler installer (`scheduler.ps1`, ADR-103) | `npm run prod`, `npm run scheduler:install` ([COMMANDS.md](./COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](./CLINIQ-Knowledge-Base/README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | [Start Here for the SRS and Project Plan](./CLINIQ-Knowledge-Base/00-Project-Core/Start-Here-For-SRS-And-Project-Plan.md) |
 
@@ -69,8 +69,8 @@ CLINIQ replaces the school clinic's paper logbooks and Excel sheets. It is built
 
 - **Frontend: built, on sample data by default.** Every screen runs on sample (mock) data in [`frontend/src/lib/mock-db/`](./frontend/src/lib/mock-db/README.md), and that stays the default. No real student data is used. The connection to the backend is on `main` too (next line). Since Thursday, November 19, 2026 the seven long lists (Visit Log, Incident Log, Follow-Ups, Student List, Incomplete Records, Audit Log, Usage History) ask the server for one page at a time (ADR-082); every action's result is a bottom-right toast and a successful form clears and returns to the top (ADR-083). Since Friday, November 20, 2026 a medicine or supply cannot be given beyond the stock on hand, an item at 0 shows "Out of stock", and each action gets its own toast (ADR-084).
 - **Frontend on the real API: connected behind a switch (ADR-080), in [`frontend/src/lib/api`](./frontend/src/lib/api), on `main` since Wednesday, November 18, 2026 (ADR-081).** Each module can run on the Laravel API (`VITE_API_MODE=api` for all, or one module at a time); the mock data layer stays the default and is kept unchanged. Every module was checked in a real browser against the running API ([run report](./CLINIQ-Knowledge-Base/08-Logs/Connect-Frontend-Nov15/REPORT.md)). How to run it: [`frontend/README.md`](./frontend/README.md#run-on-the-real-api-adr-080).
-- **Backend: phases B0 to B10 built and tested, connected to the frontend.** The backend code is in [`backend/`](./backend) on `main` (ADR-081). Laravel with Sanctum in SPA cookie mode serves 143 routes: every endpoint of the [API Contract](./CLINIQ-Knowledge-Base/04-Development/API-Contract.md), plus the health check and the CSRF cookie. Sign-in with lock-out and password recovery, students and staff patients with imports, visits, excuse letters, follow-ups, incidents, inventory, the Dashboard and calendar, reports, the audit log, accounts and backups all save to MariaDB. 265 backend tests pass (1,823 assertions; recorded in the Facts sheet's test runs on Saturday, November 28, 2026 — 19:36 PHT on `cliniq_check_pest`; Pint and Larastan pass; the `cast.string` failure at `BackupService.php:171` was fixed on Thursday, November 26, 2026 in `30e6d7f2`; see `Backend-Issues-and-TODOs.md`); three scheduled jobs (missed follow-ups, the daily backup at the `backup_time` setting, 16:00 by default and caught up within a minute of start-up when the PC was off (ADR-098, ADR-099), the holiday sync) need Windows Task Scheduler on the clinic PC.
-- **Database: approved (47 tables, ADR-057 as amended by ADR-088 and ADR-094), migrated and checked.** The migrations run on MariaDB and match the [Reference Schema](./CLINIQ-Knowledge-Base/02-Architecture/Database/Reference-Schema.sql) table for table, column for column (`php tools/db-checks.php`); its 259 constraint test cases cover the remaining constraints. The [ERD](./CLINIQ-Knowledge-Base/02-Architecture/Database/ERD.md) and [Data Dictionary](./CLINIQ-Knowledge-Base/02-Architecture/Database/Data-Dictionary.md) describe it. A development seeder loads the frontend's fictional sample data.
+- **Backend: phases B0 to B10 built and tested, connected to the frontend.** The backend code is in [`backend/`](./backend) on `main` (ADR-081). Laravel with Sanctum in SPA cookie mode serves 142 routes: every endpoint of the [API Contract](./CLINIQ-Knowledge-Base/04-Development/API-Contract.md), plus the health check and the CSRF cookie. Sign-in with lock-out and password recovery, students and staff patients with imports, visits, excuse letters, follow-ups, incidents, inventory, the Dashboard and calendar, reports, the audit log, accounts and backups all save to MariaDB. 288 backend tests pass (1,990 assertions; recorded in the Facts sheet's test runs Thursday, December 03, 2026 — 07:06 PHT; Pint and Larastan pass; the `cast.string` failure at `BackupService.php:171` was fixed on Thursday, November 26, 2026 in `30e6d7f2`; see `Backend-Issues-and-TODOs.md`); three scheduled jobs (missed follow-ups, the daily backup at the `backup_time` setting, 16:00 by default and caught up within a minute of start-up when the PC was off (ADR-098, ADR-099), the holiday sync) need Windows Task Scheduler on the clinic PC.
+- **Database: approved (46 tables, ADR-057 as amended by ADR-088, ADR-094 and ADR-104), migrated and checked.** The migrations run on MariaDB and match the [Reference Schema](./CLINIQ-Knowledge-Base/02-Architecture/Database/Reference-Schema.sql) table for table, column for column (`php tools/db-checks.php`); its 255 constraint test cases cover the remaining constraints. The [ERD](./CLINIQ-Knowledge-Base/02-Architecture/Database/ERD.md) and [Data Dictionary](./CLINIQ-Knowledge-Base/02-Architecture/Database/Data-Dictionary.md) describe it. A development seeder loads the frontend's fictional sample data.
 - **Deployment: decided, not done.** CLINIQ will run on the clinic PC only, at `http://localhost`: no LAN access, no hostname, no HTTPS, inbound connections blocked. The Admin account is used on the clinic PC; the clinician sends the Principal the Monthly Report as a PDF (ADR-029, ADR-079). Backups stay local with no cloud copy, and must not stay only on the clinic PC's own disk (ADR-039, ADR-052, ADR-079).
 - **Stack.** React 19, TypeScript 6, Vite 8 and Tailwind CSS 4 for the frontend, with TanStack Query for the paged lists (ADR-082) and Sonner for the toasts (ADR-083); Laravel 13 with Sanctum 4 and Pest 5 for the backend; MariaDB from XAMPP for the database. Exact versions: [Facts sheet](./CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#stack-installed-versions); reasons: [Tech Stack](./CLINIQ-Knowledge-Base/02-Architecture/Tech-Stack.md) and ADR-007.
 
@@ -87,7 +87,7 @@ Checked against the router (`frontend/src/routes/AppRoutes.tsx`) on Sunday, Nove
 | Students | Student List, Student Profile | Both |
 | Students | Add / Edit Student, Incomplete Records, Import Student List | Staff |
 | Staff patients | Staff List, Staff Profile, Add / Edit Staff, Incomplete Staff Records, Import Staff List (ADR-043, ADR-067, ADR-069) | Staff |
-| Visits | New Visit with the first-aid checklist, Visit Log, Visit Details, Excuse Letter, PE/Sports Referrals | Staff |
+| Visits | New Visit with the first-aid checklist, Visit Log, Visit Details, Excuse Letter | Staff |
 | Incidents | Incident Log, Incident Report | Both |
 | Incidents | Report Incident (two stages), Complete Incident, Parent Notifications | Staff |
 | Follow-Ups | Follow-Ups list | Staff |
@@ -116,9 +116,9 @@ The keyboard shortcuts (Alt+N, Alt+I, Alt+K, Alt+D, / for the top-bar search and
 
 ## Screenshots of the system
 
-[`screenshots/INDEX.md`](./screenshots/INDEX.md) lists 34 screenshots of the major screens: the login, 27 of the Staff (School Clinician) role and 6 of the Admin (Principal) role, each with its route and the state it shows. They were taken from the frontend connected to the real Laravel API (`feat/connect-frontend`) on the fictional load-test school in `cliniq_testing`, so every person on screen is generated, at a laptop screen size: 1536 × 960 CSS px, device scale factor 2, PNG 3072 px wide, long pages captured whole.
+[`screenshots/INDEX.md`](./screenshots/INDEX.md) lists 34 screenshots of the major screens: the login, 27 of the Staff (School Clinician) role and 6 of the Admin (Principal) role, each with its route and the state it shows. They were captured on a fictional DemoSchoolSeeder school in the isolated `cliniq_check_shots` database, so every person on screen is generated, at a laptop screen size: 1536 × 960 CSS px, device scale factor 2, PNG 3072 px wide, long pages captured whole.
 
-Caution: the generated school ends on Tuesday, November 17, 2026, so the browser clock and the API's clock both start at Tuesday, November 17, 2026, 13:00, and the dates and times on the screens follow that clock; the two accounts' display names (Jennesse Baas and Gilan Avelida) were set in `cliniq_testing` for this set. The set predates ADR-098 to ADR-100 (Monday, November 30, 2026): the Backup and Settings screens have more on them now, and names on screen show the middle initial.
+Caution: the screenshots were captured Thursday, December 3, 2026, with the browser and API clocks frozen at Wednesday, December 2, 2026, 13:00. The demo accounts are named **Demo Clinician** and **Demo Admin**. Rows written during capture can still show the database's real evening time; see the notes in `screenshots/INDEX.md`.
 
 ## How to run it
 
@@ -145,8 +145,8 @@ php artisan migrate         # with cliniq_migrate in .env, then switch back to c
 php artisan db:seed --class="App\Shared\Database\DevelopmentSeeder"   # development only, empty database
 php artisan serve           # http://127.0.0.1:8000/api/health
 composer check              # Pint, Larastan and Pest (needs the cliniq_testing database)
-php tools/db-checks.php     # schema parity with Reference-Schema.sql and the 259 constraint tests
-php artisan route:list      # the 143 live routes
+php tools/db-checks.php     # schema parity with Reference-Schema.sql and the 255 constraint tests
+php artisan route:list      # the 142 live routes
 ```
 
 **Documentation checks** (from the repository root):

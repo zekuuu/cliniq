@@ -15,6 +15,10 @@ it('needs no sign-in for health and answers without a database', function () {
     $this->getJson('/api/health')->assertOk();
 });
 
+it('returns not found for the removed PE referral endpoint', function () {
+    $this->postJson('/api/pe-referrals')->assertNotFound();
+});
+
 it('issues the CSRF cookie', function () {
     $response = $this->get('/sanctum/csrf-cookie');
 
@@ -128,7 +132,6 @@ it('fails when an undocumented route appears', function () {
         'POST api/inventory/{id}/transactions/{transactionId}/undo',
         'POST api/issue-reports',
         'POST api/patients/search',
-        'POST api/pe-referrals',
         'POST api/personnel',
         'POST api/personnel/import',
         'POST api/personnel/import/preview',

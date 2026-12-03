@@ -1,6 +1,6 @@
 # backend
 
-Last checked against `main` at `057b099d` on Wednesday, December 02, 2026 — 06:37 PHT for the holiday sync API, backup locks, schedule and Windows scheduler installer (ADR-101 to ADR-103).
+Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for removal of the PE/Sports referral API and table (ADR-104).
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
@@ -14,7 +14,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 
 ## Current state
 
-**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 143 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 265 passed (1,823 assertions) on Saturday, November 28, 2026 — 19:36 PHT against `cliniq_check_pest` ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
+**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 142 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 288 passed (1,990 assertions) on Thursday, December 03, 2026 — 07:06 PHT ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 46-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 255 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
 
 ## Modules and what each exposes
 
@@ -23,7 +23,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 | `UserManagement` | sign-in, sign-out, `me`, password change, password recovery and the authenticator app (`auth/*`); own profile; accounts (`users`) | B2, B10 |
 | `StudentRecords` | students (list, search, duplicate check, save, archive, import, incomplete queue); school years started and ended by hand; the Archive page (`archive/*`) | B4 |
 | `StaffPatients` | staff patients (`personnel`: list, search, save, archive, import, incomplete queue); the one patient search box (`patients/*`) | B4 |
-| `ClinicVisits` | visits, excuse letters, PE referrals, a student's excuse letters | B5 |
+| `ClinicVisits` | visits, excuse letters | B5 |
 | `EmergencyResponse` | incidents in two stages, parent calls, approval and trail; a student's or staff patient's history | B7 |
 | `InventoryTracker` | items, batches, history, movements, Dispense, Restock, Adjust; the stock service that visits and incidents call | B5, B8 |
 | `Dashboard` | summary, cluster alerts, the activity calendar (events, holidays, days) | B9 |
@@ -69,7 +69,7 @@ composer analyse   # Larastan at level max
 composer check     # all three
 composer audit
 php artisan route:list
-php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 259 constraint tests
+php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 255 constraint tests
 ```
 
 Tests read `.env.testing` (the `cliniq_testing` database, migration account) when it exists, else `.env.example`. `db-checks.php` uses the same file and creates, then drops, the scratch databases `cliniq_check_ref` and `cliniq_check_mig`.

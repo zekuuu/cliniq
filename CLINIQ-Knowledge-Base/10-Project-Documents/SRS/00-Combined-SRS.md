@@ -1366,7 +1366,7 @@ The system will provide centralized management of student health and clinic info
 - **User Management** – authentication, role-based access for School Clinician and Admin/Principal accounts, and offline account recovery.
 - **Student Records** – encoding, lookup by LRN or name, medical history, allergies, ordered emergency contacts, and the annual registrar-list import.
 - **Staff Patient Records** – records for teachers and school employees receiving care, with their own import and incomplete-record review.
-- **Clinic Visit Monitoring** – daily logging, symptoms, treatment with medicines and supplies taken from inventory, excuse letters, PE/Sports referrals, and follow-up handling.
+- **Clinic Visit Monitoring** – daily logging, symptoms, treatment with medicines and supplies taken from inventory, excuse letters and follow-up handling.
 - **Emergency Response** – two-stage incident logging (fast capture, then completed detail), hospital referral tracking, <!-- p.49 --> timestamped parent/guardian call logging, and a printed incident report for the Principal’s signature.
 - **Reports Generation** – four monthly report views, the Monthly Report as a PDF for the Principal, and clinician-prepared Sports Reports.
 - First-Aid Checklist Quick-Reference, Medicine & Supply Inventory Tracker, and Backup Verification Assistant.
@@ -1418,7 +1418,7 @@ CLINIQ interacts with Mendez Christian Academy’s stakeholders as follows:
 
 - School Clinician – Primary operator; performs clinical work, inventory, reports, backups, and printing on the clinic workstation. Other designated staff who cover the clinic when the School Clinician is away each have their own account.
 - School Administration / Principal – Manages user accounts and has limited, read-oriented access to clinic data, reports, and the Clinic Overview Dashboard. Signs the printed incident report by hand. Uses the Admin account at the clinic workstation and receives the Monthly Report as a PDF from the School Clinician.
-- PE/Sports Instructor – Refers injured students on a physical referral slip (logged by the School Clinician); receives Sports Reports the School Clinician prepares. Has no system access.
+- PE/Sports Instructor – Refers injured students on a physical referral slip; receives Sports Reports the School Clinician prepares. Has no system access.
 - Registrar’s Office – Source of authoritative student information, including the yearly student list.
 - Parents and Guardians – Have no system access; receive emergency notifications through a phone call placed by clinic staff using contact information retrieved from the system.
 - Outsourced IT provider – Maintains the workstation and network and supports the clinic with backup recovery.
@@ -1444,7 +1444,7 @@ config:
 flowchart TB
   SC["<b>School Clinician</b><br>Clinical work, inventory, reports.<br>Full read/write"]
   AD["<b>Admin/Principal</b><br>limited read-oriented access to clinic data"]
-  PE["<b>P.E. / Sports Instructor</b><br>referral slpis in; Printed Sports Report<br>(no slgn-in)"]
+  PE["<b>P.E. / Sports Instructor</b><br>Printed Sports Report<br>(no slgn-in)"]
   REG["<b>Registrar’s Office</b><br>Source of authoritative<br>student information"]
   C["<b>CLINIQ</b><br>Used only on the clinic workstation<br>at http://localhost (no LAN access)<br>• React + TypeScript (Vite, Tailwind CSS)<br>• Laravel (PHP) back end  – Sanctum auth<br>• MariaDB Database – incl. audit log"]
   PAR["<b>Parents / Guardians</b><br>Contacted using phone by staff<br>(no system access)"]
@@ -1453,7 +1453,7 @@ flowchart TB
   PRN["<b>Clinic Printer</b><br>Output reports, excuse<br>letters, inventory"]
   SC --> C
   AD --> C
-  PE -.-> C
+  C -. "printed Sports Report via clinician" .-> PE
   REG -.-> C
   C -.-> PAR
   IT -.-> C
@@ -1531,7 +1531,7 @@ CLINIQ consists of twelve functional areas and one cross-cutting audit trail. De
     - Symptoms and treatment
     - Dispositions, including resting in clinic
     - Excuse letters approved by the School Clinician
-    - PE/Sports injury referral logging
+
     - Follow-up handling, including automatic closing of missed follow-ups
     - Entered-in-error handling
 5. **Emergency Response**
@@ -1628,7 +1628,7 @@ The following documentation and training components are committed as deliverable
 
 - **User manual** — provides instructions for operating the deployed CLINIQ functions within the user's authorized role.
 - **Training materials** — materials used to conduct the staff training session.
-- **Hands-on staff training** — session(s) for the School Clinician and designated clinic staff before full deployment, led by the Developer/Tester. Topics include: sign-in, password management, and account recovery; student and staff patient record encoding, duplicate detection, and incomplete-record resolution; daily visit logging and excuse letters; emergency workflow; PE/Sports referral processing and Sports Reports; inventory batches and stock adjustment; backup verification and basic troubleshooting.
+- **Hands-on staff training** — session(s) for the School Clinician and designated clinic staff before full deployment, led by the Developer/Tester. Topics include: sign-in, password management, and account recovery; student and staff patient record encoding, duplicate detection, and incomplete-record resolution; daily visit logging and excuse letters; emergency workflow; Sports Reports; inventory batches and stock adjustment; backup verification and basic troubleshooting.
 - **UAT at client site** — the School Clinician tests all modules under real clinic conditions; feedback is addressed before production use.
 <!-- p.57 -->
 - **In-system guided recovery checklist** — a checklist inside the Backup Verification Assistant (a system feature, listed here for completeness).
@@ -1717,7 +1717,7 @@ The following data validation rules are established for CLINIQ, which will be ap
 <tr><th>ID</th><th>Requirement</th></tr>
 <tr><td><b>DR-027</b></td><td>The system shall enforce mandatory fields on clinic-visit and incident records and shall not save a record until its required fields <!-- p.61 --> are complete, except for the Stage 1 emergency capture in the next requirement. A visit shall require a patient, a main symptom, and a disposition.</td></tr>
 <tr><td><b>DR-028</b></td><td>For an emergency incident, Stage 1 shall require only the patient and the main symptom, with an editable “When it happened” time defaulting to now and optional notes; Stage 1 shall not accept entered vital readings, and shall save immediately. The record shall remain marked as an incomplete Stage 1 record until the School Clinician completes Stage 2, and incident lists shall show each incident’s stage. Every Stage 2 field shall be optional, and a completed Stage 2 left empty may still be approved after a no-treatment warning. Stage 2 readings shall each have their own clinician-entered time; the system shall retain the immutable entry time separately.</td></tr>
-<tr><td><b>DR-029</b></td><td>A visit disposition shall be one of: returned to class, resting in clinic, sent home, or referred to hospital; a PE/Sports referral disposition shall be one of: returned to class, sent home, or referred to hospital. For a staff patient, the first shall read “Returned to work”.</td></tr>
+<tr><td><b>DR-029</b></td><td>A visit disposition shall be one of: returned to class, resting in clinic, sent home, or referred to hospital. For a staff patient, the first shall read “Returned to work”.</td></tr>
 <tr><td><b>DR-030</b></td><td>A hospital referral shall record destination, mode of transport, and departure time.</td></tr>
 <tr><td><b>DR-031</b></td><td>Each parent/guardian notification attempt shall be timestamped, tied to its incident record, and recorded with the person called, the number dialed, the relationship, and an outcome of exactly one of: Reached, No answer, Left message or voicemail, or Wrong number. For an incident involving a staff patient, the staff patient’s emergency contact shall be called.</td></tr>
 <tr><td><b>DR-032</b></td><td>A follow-up shall record the patient (student or staff), the related visit or incident, the follow-up date, the reason or monitoring instruction, and notes. Its status shall follow the lifecycle Pending → Completed, Missed, or Cancelled. A manual change to Cancelled shall require a reason; Missed may include one. A pending follow-up shall be overdue from the fourth day after its date, and a scheduled job shall close it automatically as Missed more than 7 days after its date.</td></tr>
@@ -1729,7 +1729,7 @@ The following data validation rules are established for CLINIQ, which will be ap
 <tr><td><b>DR-038</b></td><td>Marking a visit Entered in error shall require a reason. The record shall be kept, excluded from ordinary lists and metrics, and locked against editing. Linked stock shall be restored through adjustments, its excuse letter voided, and its pending follow-ups cancelled.</td></tr>
 <tr><td><b>DR-039</b></td><td>A visit escalated to an incident shall keep its original medicine record and be shown as Escalated, and the event shall be counted once, as the incident. Medicines recorded on an incident shall be locked when Stage 2 is completed.</td></tr>
 <tr><td><b>DR-040</b></td><td>A missed follow-up may be rescheduled into a new pending follow-up that keeps any “Stay home until cleared” instruction. A cancelled follow-up shall not be rescheduled.</td></tr>
-<tr><td><b>DR-041</b></td><td>A PE/Sports referral shall record the student, the referring instructor, the activity, an injury summary, the clinical assessment, the treatment, and the disposition. A PE/Sports referral applies to students only.</td></tr>
+<tr><td><b>DR-041</b></td><td>Retired by ADR-104: the PE/Sports referral flow was removed.</td></tr>
 </table>
 
 **Inventory**
@@ -1773,7 +1773,7 @@ The following data validation rules are established for CLINIQ, which will be ap
 <tr><td><b>(TBD)</b></td><td>(Information needed: section values)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Settled: a visit requires a disposition; see DR-027.)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: clinician confirmation of the starting symptom labels, vital-sign ranges, medical tags, and thresholds)</td></tr>
-<tr><td><b>(TBD)</b></td><td>(Information needed: wording of the PE/Sports referral)</td></tr>
+<tr><td><b>(TBD)</b></td><td>Resolved by ADR-104: the referral form was removed.</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: the real registrar file layout, access, and the data agreement)</td></tr>
 <tr><td><b>(TBD)</b></td><td>(Information needed: whether the trend-bucket cluster calculation in the dashboard (settings cluster_min_count 8 and cluster_ratio 2) is a requirement or is retired)</td></tr>
 <tr><td><b>Proposed</b></td><td>(Settled and built; see DR-091.)</td></tr>
@@ -1808,7 +1808,7 @@ CLINIQ handles student health information and these requirements protect it in l
 <table>
 <tr><th>Area</th><th>School Clinician</th><th>Admin/Principal</th></tr>
 <!-- p.66 -->
-<tr><td><b>Clinical work</b></td><td>Student and staff records, visits, incidents, follow-ups, triage, inventory, and referrals.</td><td>Reads the Student List and Profile and the student Incident Log and Report. Visit history on a student profile is read-only without visit-detail links. Staff-patient details and routine visit screens are restricted.</td></tr>
+<tr><td><b>Clinical work</b></td><td>Student and staff records, visits, incidents, follow-ups, triage, inventory, and hospital referrals.</td><td>Reads the Student List and Profile and the student Incident Log and Report. Visit history on a student profile is read-only without visit-detail links. Staff-patient details and routine visit screens are restricted.</td></tr>
 <tr><td><b>Reports</b></td><td>Previews and prints permitted A4 documents, including the Monthly Report as a PDF for the Principal. Creates Sports Reports.</td><td>Reads the four Reports views. No Sports Reports, printing, or Save as PDF of clinic documents.</td></tr>
 <tr><td><b>Dashboard and calendar</b></td><td>Clinical Overview actions and alerts, Trends, calendar, and school-event management.</td><td>Overview activity summary, Trends, and calendar; can manage school events. Clinical action queues are School Clinician-only. Admin incident totals and the log omit staff incidents.</td></tr>
 <tr><td><b>Archive and audit</b></td><td>Reads the Archive including the Staff tab, and the Audit Log, with authorized audit printing.</td><td>Reads the Archive without the Staff tab, and the Audit Log. Staff-record audit entries show the Staff No. and offer no record link.</td></tr>
@@ -1952,7 +1952,7 @@ Maintains student and staff patient records, imports, archiving, and the school 
 
 #### 3.1.3. Clinical Care
 
-Records routine visits, first-aid prompts, emergency incidents, letters, referrals, and follow-ups for student and staff patients. Available to the School Clinician, except where stated. Related data rules: DR-027 to DR-041.
+Records routine visits, first-aid prompts, emergency incidents, letters, and follow-ups for student and staff patients. Available to the School Clinician, except where stated. Related data rules: DR-027 to DR-041.
 
 <table>
 <tr><th>ID</th><th>Requirement</th></tr>
@@ -1964,10 +1964,10 @@ Records routine visits, first-aid prompts, emergency incidents, letters, referra
 <tr><td><b>FR-031</b></td><td>The system shall offer dispositions including Resting in clinic, shall show a resting patient on the Dashboard until the time out is recorded, and shall use “Returned to work” wording for staff patients.</td></tr>
 <tr><td><b>FR-032</b></td><td>The School Clinician shall be able to mark a visit Entered in error. The system shall refuse to do so without a reason, shall keep and lock the record, restore its linked stock, void its excuse letter, and cancel its pending follow-ups.</td></tr>
 <tr><td><b>FR-033</b></td><td>The School Clinician shall be able to prepare, review, approve, and print an excuse letter for a student visit that was sent home or referred to hospital. A draft shall carry a watermark and shall not be printable, and the system shall warn when the excused period exceeds the number of days in BR-017. The School Clinician shall be able to issue a replacement for an approved letter with a reason; the old letter shall be kept and marked Superseded, and a letter whose visit was entered in error shall be marked Voided.</td></tr>
-<tr><td><b>FR-034</b></td><td>The School Clinician shall be able to log a PE/Sports referral received from an instructor, with assessment and disposition, and to escalate it to an incident.</td></tr>
+<tr><td><b>FR-034</b></td><td>Retired by ADR-104: the PE/Sports referral flow was removed.</td></tr>
 <tr><td><b>FR-035</b></td><td>The School Clinician shall be able to escalate a visit to an incident, or open Incident Stage 1 directly from a New Visit shortcut. The system may show a non-blocking hint when an emergency-type symptom is selected.</td></tr>
 <!-- p.74 -->
-<tr><td><b>FR-036</b></td><td>The School Clinician shall be able to save Stage 1 of an incident with the patient and main symptom, with the patient’s allergies, conditions, and contacts shown, and to return later to complete Stage 2. Stage 1 shall capture an editable event time and optional notes without entered readings. Stage 2 shall allow optional timed readings and an event-time correction before report approval. Incident lists shall show each incident’s stage.</td></tr>
+<tr><td><b>FR-036</b></td><td>The School Clinician shall be able to save Stage 1 of an incident with the patient and main symptom, with the patient’s allergies, conditions, and contacts shown, and to return later to complete Stage 2. Stage 1 shall capture an editable event time and optional notes without entered readings. Stage 2 shall allow optional timed readings, an optional clinic-arrival time, and event-time and arrival-time corrections before report approval. Incident lists shall show each incident’s stage.</td></tr>
 <tr><td><b>FR-037</b></td><td>The School Clinician shall be able to record a hospital referral and to log each contact attempt, with the person called, number, relationship, time, and outcome, and view the attempt history.</td></tr>
 <tr><td><b>FR-038</b></td><td>The School Clinician shall be able to approve a completed incident and print its report for the Principal’s handwritten signature. The system shall refuse approval before Stage 2 is completed and shall warn before approving an empty Stage 2.</td></tr>
 <tr><td><b>FR-039</b></td><td>The Admin shall be able to view the student Incident Log and incident reports. The system shall not show staff patient incidents to the Admin.</td></tr>

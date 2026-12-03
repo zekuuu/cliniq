@@ -40,7 +40,6 @@ Each entity and each group of mock functions against the tables that hold it. Ga
 | `Personnel` | `listPersonnel`, `getPersonnel`, `searchPersonnel`, `savePersonnel`, `archivePersonnel`, `getPersonnelHistory`, `getPersonnelTypes`, `getPersonnelDepartments` | `personnel`, `personnel_health_entries`, `personnel_emergency_contacts` | G5, G6 |
 | `Visit` | `listVisits`, `getVisit`, `recordVisit`, `updateVisit`, `markVisitEnteredInError` | `visits`, `visit_extra_complaints`, `treatment_item_lines` | G9, G10 |
 | `ExcuseLetterApproval`, draft | `getExcuseLetterApproval`, `getExcuseLetterById`, `getStudentExcuseLetters`, `listPendingExcuseLetters`, `approveExcuseLetter`, `issueReplacementExcuseLetter` | `excuse_letters` | G11 |
-| `PeReferral` | `submitPeReferral` | `pe_referrals` | G12 |
 | `Incident` | `listIncidents`, `getIncident`, `saveIncidentStageOne`, `completeIncidentStageTwo`, `getIncidentTrail`, `listApprovedIncidentReportIds`, `approveIncidentReport` | `incidents`, `incident_vital_readings`, `hospital_referrals`, `incident_report_approvals`, `treatment_item_lines` | G13, G14, G15 |
 | `ParentNotificationAttempt` | `addParentNotification`, `completeIncidentStageTwo` | `parent_notification_attempts` | G16 |
 | `FollowUp` | `listFollowUps`, `setFollowUpStatus`, `rescheduleFollowUp` | `follow_ups` | G17 |
@@ -82,7 +81,7 @@ Each entity and each group of mock functions against the tables that hold it. Ga
 | G9 | Disposition changed with a draft in place: `ERD.md` section 9 says the draft is deleted, but the mock refuses the save. | `api.ts:1139`, `:1278` | Follow the mock. The wording in `ERD.md` changes with the approval. | ☑ Done. `ERD.md` now follows the mock. |
 | G10 | The name-correction reason has no column (contract Q3). | `api.ts:804` | Add `students.name_correction_reason`, or a small history table. | ☑ Done. `students.name_correction_reason VARCHAR(300)`. It holds the latest reason; the audit row marks each correction. |
 | G11 | Letter ids: the mock's `draft-<visit>` is a derived id; the draft has one row. | `api.ts:1425` | Return the row id and a `status`. | ☑ Done. In the contract. |
-| G12 | `chk_pe_disposition` allows 3 values and `PeReferral.disposition` has 4. | `PeSportsReferralPage.tsx:31` offers 3 | Keep 3 and narrow the API type. | ☑ Done. Three values; the API type narrows. |
+| G12 | `chk_pe_disposition` allows 3 values and `PeReferral.disposition` has 4. | `PeSportsReferralPage.tsx:31` offers 3 | Keep 3 and narrow the API type. | Superseded by ADR-104, which removes the referral screen and table. |
 | G13 | `treatmentNotes` sits inside `Incident.vitals`, and the column is `incidents.treatment_notes`. Legacy `oxygenSaturation` is free text. | `lib/vitals.ts` | The API merges one `vitals` object. Convert the legacy key in the dev seeder. | ☑ Done. The API merges one object. |
 | G14 | Blood pressure is free text in the mock ("120/80"), and two numbers in the draft. The mock accepts any text; only the usual-range note parses it. | `lib/vitals.ts` `usualRangeNotes` | Store numbers; 422 on anything not `NN/NN`. This is a change in behaviour, so it needs a yes. | ☑ **Changed from the recommendation.** Stays text: `blood_pressure VARCHAR(20)`. ADR-051 says a reading warns and never blocks, and "90/P" by palpation is real, so a 422 would block an emergency record. |
 | G16 | No name, relationship or `source` on `parent_notification_attempts`, and `contact_id` reaches student contacts only. | `CalledContact` | Add the snapshot columns; drop `contact_id`, since a snapshot needs no key. | ☑ Done. Snapshot columns added, `contact_id` dropped. |
@@ -99,7 +98,9 @@ Each entity and each group of mock functions against the tables that hold it. Ga
 
 ### In the draft, used by nothing
 
-`users.is_head_nurse` (D-04), `users.password_changed_at`, `students.health_reviewed_at` and its user, `student_health_entries.note` and three of its five kinds, `inventory_items.archived_at`, `pe_referrals.visit_id` and `incident_id` (D-18), `audit_logs.client_ip`, `triage_checks`, `emergency_contact_verifications`, `student_import_batches` (the import is not built), `reports`. Keeping a Spec table costs nothing. `reports` and `health_reviewed_at` are gone.
+The G12 PE-referral implementation comparison and D-18 table decision above are historical; ADR-104 removes that flow and table.
+
+`users.is_head_nurse` (D-04), `users.password_changed_at`, `students.health_reviewed_at` and its user, `student_health_entries.note` and three of its five kinds, `inventory_items.archived_at`, `audit_logs.client_ip`, `triage_checks`, `emergency_contact_verifications`, `student_import_batches` (the import is not built), `reports`. Keeping a Spec table costs nothing. `reports` and `health_reviewed_at` are gone.
 
 ## Provisional fields
 
@@ -114,7 +115,6 @@ Recommendations for the list in `Backend-Readiness-Checklist.md` section 2.
 | Inventory adjustment type and note | Columns, or a reason table | Columns with the CHECK; the reason list changes code. |
 | Calendar events | Table, as drafted | Accept. |
 | Issue reports | Table, as drafted | Accept. |
-| PE referrals | Standalone with optional links, or auto-create a visit | Standalone (D-18). |
 | Record reviews | One row per open review, as drafted | Accept, with G8. |
 | Vitals shape | (a) Readings rows; (b) columns on `incidents` | (a), merged to one object by the API (D-17). The mock overwrites Stage 1 readings at Stage 2, so the API shows the latest value of each. |
 
