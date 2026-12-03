@@ -1,16 +1,17 @@
 {
-  "baseUrl": "http://localhost:5180",
-  "apiUrl": "http://localhost:8001/api",
+  "baseUrl": "http://localhost:5190",
+  "apiUrl": "http://localhost:8002/api",
   "users": { "staff": "demo.nurse", "admin": "demo.principal" },
-  "clock": "2026-11-17T13:00:00+08:00",
+  "clock": "2026-12-02T13:00:00+08:00",
   "ids": {
-    "student": "389",
-    "staffMember": "33",
-    "visit": "22458",
-    "stage1Incident": "673",
-    "completedIncident": "677"
+    "student": "136",
+    "staffMember": "38",
+    "visit": "4239",
+    "stage1Incident": "171",
+    "completedIncident": "170"
   },
-  "newVisit": { "patientQuery": "999900000401", "symptom": "Headache" },
+  "newVisit": { "patientQuery": "999900000141", "symptom": "Headache" },
+  "stage1Patient": "999900000141",
   "calendarMonth": "",
   "reportsQuery": "",
   "pauseMs": 4000
