@@ -35,4 +35,4 @@ echo "GRANT SELECT, INSERT ON `$db`.* TO 'cliniq_app'@'localhost';\n";
 foreach ($tables as $t) {
     echo "GRANT UPDATE, DELETE ON `$db`.`$t` TO 'cliniq_app'@'localhost';\n";
 }
-fwrite(STDERR, count($tables)." tables (expected 47)\n");
+fwrite(STDERR, count($tables)." tables (expected 46)\n");
