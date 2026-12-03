@@ -3,7 +3,7 @@
 # ADR-094: Separate incident event, reading, arrival and entry times
 
 **Date:** Thursday, November 26, 2026 — 14:18 PHT
-**Status:** Accepted by Zean for implementation; clinic-arrival field awaits the nurse's confirmation
+**Status:** Accepted by Zean for implementation; clinic-arrival field confirmed by the nurse Tuesday, December 01, 2026 — 00:59 PHT
 
 ## Source and context
 
