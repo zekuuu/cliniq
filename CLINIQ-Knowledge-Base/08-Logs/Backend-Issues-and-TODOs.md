@@ -6,11 +6,13 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 24 · VERIFY 0 | Done: 50 (recounted Thursday, December 03, 2026 — 06:55 PHT: ADR-104 canonical SRS/data-requirements DOC added; Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
+Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 25 · VERIFY 0 | Done: 50 (recounted Thursday, December 03, 2026 — 06:55 PHT: ADR-104 canonical SRS/data-requirements DOC added; Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
 
 - [ ] **[DOC]** **Groupmate: review PE-referral data requirements after ADR-104** (logged Thursday, December 03, 2026 — 06:55 PHT). The removed `pe_referrals` table changes the source for the groupmate-owned SRS data requirements: review DR-029 and DR-041 and the unnumbered wording TBD, alongside FR-034. Please decide and update the SRS; no canonical document was edited in this change. Frontend counterpart: [Frontend-Issues-and-TODOs.md](./Frontend-Issues-and-TODOs.md) (Project Plan FR-04 and Figure 21). [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md)
 
 **Open `FIX` items:** none.
+
+- **[NOTE]** **Leftover `pe_referrals` grant on upgraded databases** (logged Thursday, December 03, 2026 — 08:09 PHT). The drop migration removes the table, but MariaDB keeps `cliniq_app`'s table grant (`GRANT UPDATE, DELETE ON <db>.pe_referrals`). It is harmless, because no table exists. The migration account has no GRANT OPTION, so a migration cannot remove it. To tidy, root may run `REVOKE UPDATE, DELETE ON cliniq.pe_referrals FROM 'cliniq_app'@'localhost';` (not run in this session). Session: [session](Agent-Sessions/2026-12-03-backend-pe-referral-db-audit.md)
 
 - **[NOTE]** **A live holiday sync on the demo database changes its source label** (logged Tuesday, December 01, 2026 — 01:30 PHT). Settings' **Sync holidays now** fetches the real file from GitHub: on the 8081 demo (`cliniq_dev`) it replaces 2026 and 2027 with identical data and keeps 2022 to 2025 (`LoadGenerator`), but the calendar's source line changes from "Demo school holiday list" to "Official Gazette (bundled list)". No test or seeder makes a real request (`Http::preventStrayRequests()`). [session](Agent-Sessions/2026-12-01-holiday-sync-settings.md)
 

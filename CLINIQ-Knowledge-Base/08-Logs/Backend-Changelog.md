@@ -1,5 +1,6 @@
 # Backend Changelog
 
+| Thursday, December 03, 2026 — 08:09 PHT | PE/Sports referral audit of migrations, seeders, factories, fixtures and setup scripts: no seeder, factory or fixture inserts or expects PE data. Removed the stale DevelopmentSeeder comment and set `tools/load/app-grants.php` to expect 46 tables; noted the leftover dropped-table grant in `tools/load/README.md`. The create and drop migrations stay for history and rollback. Fresh install, rollback, upgrade and re-migrate verified on scratch `cliniq_check_pe`; `db-checks.php` ALL PASS. | [session](Agent-Sessions/2026-12-03-backend-pe-referral-db-audit.md) |
 | Thursday, December 03, 2026 — 07:18 PHT | ADR-104 removes the PE/Sports referral API and drops `pe_referrals` with a reversible migration; historical audit labels remain readable. Reference and migrated schemas match at 46 tables / 441 columns; 255 constraint tests pass. | [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md) |
 
 
