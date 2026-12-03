@@ -14,7 +14,7 @@ The Laravel API for CLINIQ, with Sanctum for sign-in (ADR-007, ADR-056) and Mari
 
 ## Current state
 
-**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 143 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 265 passed (1,823 assertions) on Saturday, November 28, 2026 — 19:36 PHT against `cliniq_check_pest` ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 47-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 259 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
+**B0 to B10 built and audited; the frontend can call it behind a mock/API switch (ADR-080).** Laravel 13.42 with Sanctum in SPA cookie mode. 142 routes: every endpoint of `API-Contract.md`, plus the health check and Sanctum's CSRF cookie. Pest 288 passed (1,990 assertions) on Thursday, December 03, 2026 — 07:06 PHT ([Facts sheet test runs](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md#test-runs)); Pint and Larastan pass ([session](../CLINIQ-Knowledge-Base/08-Logs/Agent-Sessions/2026-11-28-backend-signouts-load-errors-env-race.md)); the Larastan `cast.string` failure at `BackupService.php:171` was fixed in `30e6d7f2`. The 46-table schema matches `Reference-Schema.sql` (`php tools/db-checks.php`: parity plus 255 constraint tests); migrations also ship product data. `tests/Feature/HealthAndRoutesTest.php` fails on any undocumented route; `tests/Feature/Audit/AccessAndRecordsTest.php` checks sign-in, both session checks and a role on every route. Counts: [Facts sheet](../CLINIQ-Knowledge-Base/00-Project-Core/Facts-Sheet.md).
 
 ## Modules and what each exposes
 
@@ -69,7 +69,7 @@ composer analyse   # Larastan at level max
 composer check     # all three
 composer audit
 php artisan route:list
-php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 259 constraint tests
+php tools/db-checks.php   # schema parity with Reference-Schema.sql, then the 255 constraint tests
 ```
 
 Tests read `.env.testing` (the `cliniq_testing` database, migration account) when it exists, else `.env.example`. `db-checks.php` uses the same file and creates, then drops, the scratch databases `cliniq_check_ref` and `cliniq_check_mig`.

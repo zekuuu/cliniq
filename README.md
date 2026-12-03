@@ -34,7 +34,7 @@ CLINIQ is an intelligent clinic tracking and monitoring system for Mendez Christ
 | [`frontend/`](./frontend) | The React app: every screen, on sample data by default ([`src/lib/mock-db`](./frontend/src/lib/mock-db/README.md)) or on the real API behind a mock/API switch ([`src/lib/data`](./frontend/src/lib/data), [`src/lib/api`](./frontend/src/lib/api), ADR-080) | `cd frontend`, `npm ci`, `npm run dev` ([frontend/README.md](./frontend/README.md)) |
 | [`backend/`](./backend) | The Laravel API: [`app/Modules`](./backend/app/Modules), [`routes/api.php`](./backend/routes/api.php), the migrations, the backend tests | XAMPP's MariaDB and PHP, then `composer install`, `php artisan serve` ([backend/README.md](./backend/README.md)) |
 | [`backend/tools/load/`](./backend/tools/load/README.md) | The demo-school generator and the load and speed tools | [its README](./backend/tools/load/README.md), [COMMANDS.md](./COMMANDS.md) |
-| [`screenshots/`](./screenshots/INDEX.md) | 34 screenshots of the major screens | [INDEX.md](./screenshots/INDEX.md) |
+| [`screenshots/`](./screenshots/INDEX.md) | 34 indexed screenshots of the major screens | [INDEX.md](./screenshots/INDEX.md) |
 | [`scripts/`](./scripts/prod.mjs) | Production build copier and Windows scheduler installer (`scheduler.ps1`, ADR-103) | `npm run prod`, `npm run scheduler:install` ([COMMANDS.md](./COMMANDS.md)) |
 | [`CLINIQ-Knowledge-Base/`](./CLINIQ-Knowledge-Base/README.md) | Requirements, architecture, design, decisions (ADRs), testing, logs | [Start Here for the SRS and Project Plan](./CLINIQ-Knowledge-Base/00-Project-Core/Start-Here-For-SRS-And-Project-Plan.md) |
 
@@ -116,9 +116,9 @@ The keyboard shortcuts (Alt+N, Alt+I, Alt+K, Alt+D, / for the top-bar search and
 
 ## Screenshots of the system
 
-[`screenshots/INDEX.md`](./screenshots/INDEX.md) lists 34 screenshots of the major screens: the login, 27 of the Staff (School Clinician) role and 6 of the Admin (Principal) role, each with its route and the state it shows. They were taken from the frontend connected to the real Laravel API (`feat/connect-frontend`) on the fictional load-test school in `cliniq_testing`, so every person on screen is generated, at a laptop screen size: 1536 × 960 CSS px, device scale factor 2, PNG 3072 px wide, long pages captured whole.
+[`screenshots/INDEX.md`](./screenshots/INDEX.md) lists 34 screenshots of the major screens: the login, 27 of the Staff (School Clinician) role and 6 of the Admin (Principal) role, each with its route and the state it shows. They were captured on a fictional DemoSchoolSeeder school in the isolated `cliniq_check_shots` database, so every person on screen is generated, at a laptop screen size: 1536 × 960 CSS px, device scale factor 2, PNG 3072 px wide, long pages captured whole.
 
-Caution: the generated school ends on Tuesday, November 17, 2026, so the browser clock and the API's clock both start at Tuesday, November 17, 2026, 13:00, and the dates and times on the screens follow that clock; the two accounts' display names (Jennesse Baas and Gilan Avelida) were set in `cliniq_testing` for this set. The set predates ADR-098 to ADR-100 (Monday, November 30, 2026): the Backup and Settings screens have more on them now, and names on screen show the middle initial.
+Caution: the screenshots were captured Thursday, December 3, 2026, with the browser and API clocks frozen at Wednesday, December 2, 2026, 13:00. The demo accounts are named **Demo Clinician** and **Demo Admin**. Rows written during capture can still show the database's real evening time; see the notes in `screenshots/INDEX.md`.
 
 ## How to run it
 
@@ -145,8 +145,8 @@ php artisan migrate         # with cliniq_migrate in .env, then switch back to c
 php artisan db:seed --class="App\Shared\Database\DevelopmentSeeder"   # development only, empty database
 php artisan serve           # http://127.0.0.1:8000/api/health
 composer check              # Pint, Larastan and Pest (needs the cliniq_testing database)
-php tools/db-checks.php     # schema parity with Reference-Schema.sql and the 259 constraint tests
-php artisan route:list      # the 143 live routes
+php tools/db-checks.php     # schema parity with Reference-Schema.sql and the 255 constraint tests
+php artisan route:list      # the 142 live routes
 ```
 
 **Documentation checks** (from the repository root):
