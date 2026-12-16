@@ -1,5 +1,9 @@
 # Backend Changelog
 
+| Wednesday, December 16, 2026 — 11:14:02 PHT | ADR-106 adds clinic-PC backup restore, a disposable drill, guarded live replacement with an encrypted safety backup and rollback guidance, and the portable decrypt script. | [session](Agent-Sessions/2026-12-16-backend-backup-restore-command.md) |
+
+| Wednesday, December 16, 2026 — 10:38:12 PHT | Added archive validation, manifest and SQL inventory checks, and a streaming MariaDB importer for the planned CLI restore. Verified a seeded backup round trip on a separate MariaDB instance. The command and optional workflows await the decisions in ADR-106. | [session](Agent-Sessions/2026-12-16-backend-backup-restore-preparation.md) |
+
 | Wednesday, December 16, 2026 — 09:59:50 PHT | Added a single guided first-time backup key setup command, with the private key written to the chosen USB path and the public key installed automatically. Simplified the clinic PC handover instructions and tested the command. | [session](Agent-Sessions/2026-12-16-backend-one-command-key-setup.md) |
 
 | Wednesday, December 16, 2026 — 09:51:49 PHT | Clarified ADR-105 handover for a single CLINIQ computer. The installer runs the key commands on the clinic PC and saves the private key straight to the holder's removable drive. The key generation error now points to the clinic database setup. | [session](Agent-Sessions/2026-12-16-backend-clinic-pc-key-handover.md) |

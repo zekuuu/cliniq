@@ -6,13 +6,15 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 1 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 25 · VERIFY 0 | Done: 51 (recounted Wednesday, December 16, 2026 — 00:17:33 PHT for ADR-105 and backup work cleanup).
+Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 1 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 25 · VERIFY 0 | Done: 52 (recounted Wednesday, December 16, 2026 — 11:14:02 PHT for ADR-106).
 
 - [ ] **[DOC]** **Groupmate: review PE-referral data requirements after ADR-104** (logged Thursday, December 03, 2026 — 06:55 PHT). The removed `pe_referrals` table changes the source for the groupmate-owned SRS data requirements: review DR-029 and DR-041 and the unnumbered wording TBD, alongside FR-034. Please decide and update the SRS; no canonical document was edited in this change. Frontend counterpart: [Frontend-Issues-and-TODOs.md](./Frontend-Issues-and-TODOs.md) (Project Plan FR-04 and Figure 21). [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md)
 
 **Open `FIX` items:** none.
 
 - [ ] **[DECIDE]** **Encrypted backup, restore and readiness implementation (ADR-105)** (logged Wednesday, December 16, 2026 — 00:17:33 PHT). Restore workflow and database privileges, readiness output and account detection, and security-review choices await Zean's answers. Update Wednesday, December 16, 2026 — 00:47:07 PHT: confirmed and built the file and key handling. Check the clinic machine's actual settings and grants at handover. [session](Agent-Sessions/2026-12-16-backend-encrypted-backup-implementation.md)
+  Update Wednesday, December 16, 2026 — 10:38:12 PHT: ADR-106 records the new-database default. Archive validation and import were verified on throwaway MariaDB. The restore CLI remains open for the privilege and compatibility choices, along with the separately scoped readiness check and security review. [session](Agent-Sessions/2026-12-16-backend-backup-restore-preparation.md)
+  Update Wednesday, December 16, 2026 — 11:14:02 PHT: the restore portion is closed below. The readiness check and wider security review remain open. [session](Agent-Sessions/2026-12-16-backend-backup-restore-command.md)
 
 - **[NOTE]** **Leftover `pe_referrals` grant on upgraded databases** (logged Thursday, December 03, 2026 — 08:09 PHT). The drop migration removes the table, but MariaDB keeps `cliniq_app`'s table grant (`GRANT UPDATE, DELETE ON <db>.pe_referrals`). It is harmless, because no table exists. The migration account has no GRANT OPTION, so a migration cannot remove it. To tidy, root may run `REVOKE UPDATE, DELETE ON cliniq.pe_referrals FROM 'cliniq_app'@'localhost';` (not run in this session). Session: [session](Agent-Sessions/2026-12-03-backend-pe-referral-db-audit.md)
 
@@ -112,6 +114,8 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 - [ ] **[LATER]** **Temporary-task test on the development PC** (logged Tuesday, December 01, 2026 — 09:49 PHT). Zean approved installing "CLINIQ Scheduler Test", running it once, reading `status`, and removing it. The agent's shell was not elevated, so the test was not run. The commands, for an administrator terminal, are in the session log. Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
 
 ## Done
+
+- [x] **[DONE]** **Encrypted backup restore command (ADR-106)**. Resolved Wednesday, December 16, 2026 — 11:14:02 PHT. Added clinic-PC restore into a new database, a manual drill, guarded live replacement and a portable decrypt tool. Verify the real USB key on the clinic PC at deployment. The automatic recurrence proposed under the older test-restore item remains open. [session](Agent-Sessions/2026-12-16-backend-backup-restore-command.md)
 
 - [x] **[DONE]** **Remove backup work files even when writing history fails, and keep raw dump errors out of the backup log** (logged Wednesday, December 16, 2026 — 00:17:33 PHT). Resolved Wednesday, December 16, 2026 — 00:17:33 PHT. The backup run deletes its work files before writing history or audit rows. The database dump reports its exit code without the child process's error text. [session](Agent-Sessions/2026-12-16-backend-backup-encryption-security.md)
 
