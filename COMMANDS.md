@@ -185,6 +185,8 @@ Run these from the existing `backend/` folder on the clinic PC using PHP with so
 - `php artisan cliniq:backup-key-setup` is the one-command first-time setup. Enter a new private key filename on the dedicated USB drive when prompted. It installs the public key automatically and prints the fingerprint.
 - `php artisan cliniq:backup-key-generate` and `php artisan cliniq:backup-key-install "C:\Users\Installer\Downloads\backup-public.key"` remain available for key rotation. Add `--replace` and type the displayed confirmation when rotating the key.
 - `php artisan cliniq:backup-key-check --private-key=E:\backup-private.key` verifies the first block of the newest successful encrypted backup using the key from offline custody.
+- `php artisan cliniq:backup-restore "D:\.cliniq\backups\2026\12\cliniq-2026-12-14_at_16-00.zip.enc" --private-key="E:\backup-private.key"` creates a new database for inspection. Add `--drill` to verify it and remove the temporary database. For live replacement and rollback, use the [clinic recovery procedure](CLINIQ-Knowledge-Base/02-Architecture/Backup-And-Recovery-Flow.md).
+- From the repository root, use `php scripts/decrypt-backup.php <encrypted-file> --info` to identify the required key. The [portable script instructions](scripts/README.md) cover decrypting the ZIP and extracting the SQL offline.
 
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.

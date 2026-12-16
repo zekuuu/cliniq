@@ -908,6 +908,8 @@ The Archive's **Audit log** tab is `GET /api/audit-log` with `from` and `to` set
 
 Both roles see the status, run and verify backups and read the locations (ADR-037); only Staff add and enable locations and browse the folders (ADR-052, ADR-101, Tuesday, December 01, 2026 — 00:38 PHT).
 
+Backup restore is a local clinic-PC command-line procedure under [ADR-106](../06-Decisions/ADR-106-Restore-Into-A-New-Database.md). The HTTP API has no endpoint for restoring a database backup.
+
 #### `GET /api/backups/status`
 - Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), whether no backup has run since the last one, and whether the scheduler checked within a day.
 - ADR-105 adds `encrypted: boolean` and `keyFingerprint: string | null` to backup records. The full response also includes `backupKeyInstalled: boolean`.
