@@ -1,6 +1,6 @@
 # CLINIQ
 
-Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for ADR-104, PE/Sports referral removal and current Facts sheet.
+Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for the approved ADR-105 scope and backup cleanup.
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the start-up retry and 429 wait, the load-error lines, `cliniq_dev`, `npm run prod`, the code-split build and the Facts sheet.
 

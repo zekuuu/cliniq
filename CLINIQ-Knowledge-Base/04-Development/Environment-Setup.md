@@ -69,12 +69,23 @@ Do this once on Zean's own machine. XAMPP's MariaDB ships listening on the netwo
    ```sql
    CREATE DATABASE IF NOT EXISTS cliniq CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE USER 'cliniq_app'@'localhost' IDENTIFIED BY '<a real password>';
-   GRANT SELECT, INSERT, UPDATE, DELETE ON cliniq.* TO 'cliniq_app'@'localhost';
    ```
-   Migrations use a separate account with schema rights, and `cliniq_app` keeps only `SELECT` and `INSERT` on `audit_logs` (`ERD.md` section 13). Once the tables exist, `php tools/load/app-grants.php cliniq` writes exactly those grants table by table; `setup-step.md` step 14 uses it instead of the blanket grant above (Thursday, November 19, 2026 — 21:48 PHT).
+   Migrate with the separate schema account first. Give `cliniq_app` `SELECT` and `INSERT` on the schema, and grant `UPDATE` and `DELETE` only per application table that needs them. Exclude `audit_logs` and `migrations` from the write grants. Review `SHOW GRANTS FOR 'cliniq_app'@'localhost';` for any broader grants from an older setup. The checked-in grant generator currently accepts suffixed database names only, so the administrator must review and apply the clinic database grants.
 4. Stop using `root` in `.env`: set `DB_USERNAME=cliniq_app` and its password.
 
 The clinic computer repeats these steps. Real data never crosses a network: CLINIQ runs on the clinic PC only (see "Clinic PC only" below).
+
+### Encrypted backup handover
+
+Before the first scheduled clinic backup, IT enables `extension=sodium` in XAMPP's PHP configuration and restarts Apache. Verify it with `C:\xampp\php\php.exe --ri sodium`. The Principal is the primary offline key holder and IT is the alternate, as recorded in [ADR-105](../06-Decisions/ADR-105-Encrypted-Backups-And-Command-Line-Restore.md).
+
+1. After the database setup, plug in the dedicated key USB drive and check its drive letter in File Explorer. Open PowerShell in the clinic PC's existing CLINIQ `backend` folder, which contains `artisan`. Run one setup command: `C:\xampp\php\php.exe artisan cliniq:backup-key-setup`. When asked, enter a new filename directly on that USB drive, for example `F:\backup-private.key` if Windows assigned it `F:`. The command installs the public key automatically at `storage/app/keys/backup-public.key` and prints its fingerprint. Write down that fingerprint. No PowerShell variables or separate public-key file are needed. The private key has no passphrase and relies on offline custody. Restrict write access to `storage/app/keys` to the installer and allow read access to Apache and the scheduled task account.
+2. On the Backup page, choose **Back up now** and verify an encrypted `.zip.enc` on the external backup drive. A missing public key fails the backup, including the first scheduled run.
+3. With the key USB drive still connected for the drill, run `C:\xampp\php\php.exe artisan cliniq:backup-key-check --private-key=F:\backup-private.key` using its actual letter. Eject the drive and hand it to the Principal for offline custody. Keep an offline copy of the same private key with IT as alternate. Complete the full restore drill and run `php artisan cliniq:security-check` once those commands ship.
+
+To rotate, install the new public key with `--replace` and type the displayed confirmation. The old fingerprint is recorded locally and the old private key is still needed to open those copies.
+
+For manual verification, an administrator can run `manage-bde -status %SystemDrive%` in an elevated Command Prompt. On eligible Windows Home devices, check **Settings → Privacy & security → Device encryption**. Verify active protection on the volume holding the database and app storage.
 
 ## Scaffold
 

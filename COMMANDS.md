@@ -176,7 +176,15 @@ Creates the first Admin/Principal account (ADR-079). Prints a generated **one-ti
 Break-glass reset for a locked-out Administrator. Asks for the username and a temporary password at the console (never on the command line). Record each use on paper with the Principal.
 
 ### `php artisan cliniq:backup`
-Backs up to every enabled location now (ADR-037). The scheduler runs `cliniq:backup --if-due` every minute: it backs up once after the daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), and within a minute of the PC starting if that time was missed (ADR-098). Sign-out starts it with `--user` and `--role` so the audit entry names who signed out.
+Backs up to every enabled location now (ADR-037). The scheduler runs `cliniq:backup --if-due` every minute: it backs up once after the daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), and within a minute of the PC starting if that time was missed (ADR-098). Sign-out starts it with `--user` and `--role` so the audit entry names who signed out. The command needs an installed public key and writes `.zip.enc`. A missing key fails before the database dump. Only local development and tests can use `--allow-unencrypted` when no key is installed.
+
+### Backup key commands
+
+Run these from the existing `backend/` folder on the clinic PC using PHP with sodium enabled. See [Encrypted backup handover](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md#encrypted-backup-handover).
+
+- `php artisan cliniq:backup-key-setup` is the one-command first-time setup. Enter a new private key filename on the dedicated USB drive when prompted. It installs the public key automatically and prints the fingerprint.
+- `php artisan cliniq:backup-key-generate` and `php artisan cliniq:backup-key-install "C:\Users\Installer\Downloads\backup-public.key"` remain available for key rotation. Add `--replace` and type the displayed confirmation when rotating the key.
+- `php artisan cliniq:backup-key-check --private-key=E:\backup-private.key` verifies the first block of the newest successful encrypted backup using the key from offline custody.
 
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.

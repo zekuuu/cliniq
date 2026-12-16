@@ -1,6 +1,6 @@
 # backend
 
-Last checked against the current working tree on Thursday, December 03, 2026 — 07:19 PHT for removal of the PE/Sports referral API and table (ADR-104).
+Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for backup cleanup and the approved ADR-105 scope.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
