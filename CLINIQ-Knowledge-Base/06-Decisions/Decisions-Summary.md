@@ -411,3 +411,7 @@ Remove the PE/Sports referral page, API and table. Keep Visits and Sports Report
 ### ADR-105: Encrypted backups, command-line restore and machine readiness
 
 Encrypt backups before copying them to any location, with the public key on the clinic PC and the private key held offline for command-line restore. The Principal is primary and IT is alternate. Zean chose libsodium, `.zip.enc`, offline custody without a passphrase, and the missing-key warning on Backup. Command-line restore and machine readiness are pending. Wednesday, December 16, 2026 — 00:47:07 PHT. [ADR-105](ADR-105-Encrypted-Backups-And-Command-Line-Restore.md)
+
+### ADR-106: Restore encrypted backups into a new database
+
+Restore defaults to a new database for inspection. IT can run a drill that cleans up the database or explicitly replace live InnoDB tables after a fresh encrypted backup. A portable PHP script decrypts backups offline. Wednesday, December 16, 2026 — 11:08:01 PHT. [ADR-106](ADR-106-Restore-Into-A-New-Database.md)
