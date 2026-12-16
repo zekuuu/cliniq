@@ -77,17 +77,39 @@ The clinic computer repeats these steps. Real data never crosses a network: CLIN
 
 ### Encrypted backup handover
 
+Run the backup commands with `C:\xampp\php\php.exe` so the terminal uses the same PHP installation that IT configured for the clinic.
+
 Before the first scheduled clinic backup, IT enables `extension=sodium` in XAMPP's PHP configuration and restarts Apache. Verify it with `C:\xampp\php\php.exe --ri sodium`. The Principal is the primary offline key holder and IT is the alternate, as recorded in [ADR-105](../06-Decisions/ADR-105-Encrypted-Backups-And-Command-Line-Restore.md).
 
 1. After the database setup, plug in the dedicated key USB drive and check its drive letter in File Explorer. Open PowerShell in the clinic PC's existing CLINIQ `backend` folder, which contains `artisan`. Run one setup command: `C:\xampp\php\php.exe artisan cliniq:backup-key-setup`. When asked, enter a new filename directly on that USB drive, for example `F:\backup-private.key` if Windows assigned it `F:`. The command installs the public key automatically at `storage/app/keys/backup-public.key` and prints its fingerprint. Write down that fingerprint. No PowerShell variables or separate public-key file are needed. The private key has no passphrase and relies on offline custody. Restrict write access to `storage/app/keys` to the installer and allow read access to Apache and the scheduled task account.
 2. On the Backup page, choose **Back up now** and verify an encrypted `.zip.enc` on the external backup drive. A missing public key fails the backup, including the first scheduled run.
-3. With the key USB drive still connected, run `C:\xampp\php\php.exe artisan cliniq:backup-key-check --private-key=F:\backup-private.key` using its actual letter. Complete the [restore drill](../02-Architecture/Backup-And-Recovery-Flow.md#monthly-drill-and-deployment-acceptance). Then eject the drive and hand it to the Principal for offline custody. Keep an offline copy with IT as alternate. Run `php artisan cliniq:security-check` once it ships.
+3. With the key USB drive still connected, run `C:\xampp\php\php.exe artisan cliniq:backup-key-check --private-key=F:\backup-private.key` using its actual letter. Complete the [restore drill](../02-Architecture/Backup-And-Recovery-Flow.md#monthly-drill-and-deployment-acceptance). Then eject the drive and hand it to the Principal for offline custody. Keep an offline copy with IT as alternate.
+4. Run `C:\xampp\php\php.exe artisan cliniq:security-check` in `backend`. It reads Windows volume protection for the system and app storage drives, checks the installed public key, and reports the registered Windows task state. Ask IT to verify any `UNKNOWN` result with an account that can inspect that Windows setting. If MariaDB stores data on another volume, verify that drive separately. Check the Backup page for evidence that the scheduler has actually run.
 
 To rotate, install the new public key with `--replace` and type the displayed confirmation. The old fingerprint is recorded locally and the old private key is still needed to open those copies.
 
 The restore importer reads `CLINIQ_MYSQL_PATH` (default `C:\xampp\mysql\bin\mysql.exe`). Enable PHP sodium and ZIP. IT enters a privileged MariaDB username and a hidden password during restore. That account creates the target database and a temporary account with access limited to that database. Live replacement also needs the privileges to inspect MariaDB connections (`PROCESS`), inspect schema objects and move tables between databases. The restore log is `backend\storage\logs\restore.log`. Include the [standalone decrypt script](../../scripts/README.md) in the deployment kit. See the full [backup and recovery procedure](../02-Architecture/Backup-And-Recovery-Flow.md).
 
 For manual verification, an administrator can run `manage-bde -status %SystemDrive%` in an elevated Command Prompt. On eligible Windows Home devices, check **Settings → Privacy & security → Device encryption**. Verify active protection on the volume holding the database and app storage.
+
+#### Check Windows permissions at handover
+
+Before using real data, IT checks **Properties → Security → Advanced → Effective Access** on the clinic PC and the custody USB. Check permissions inherited from parent folders as well as permissions assigned directly to each folder. Test the accounts that actually run Apache, the Windows scheduled task and interactive restore.
+
+| Location | Accounts that need access |
+|---|---|
+| `backend\storage\app\keys` | IT’s key installer can write. Apache, the scheduled-task account and IT restore operators can read the installed public key. |
+| `backend\storage\app\backup-work` | Apache and the scheduled-task account can create, read and remove their backup work files. IT’s restore operator also needs this access for the safety backup during live replacement. |
+| `backend\storage\app\restore-work` | Authorized IT restore operators can create, read and remove restore work files. These files can contain decrypted SQL and temporary database credentials. |
+| `backend\storage\logs\restore.log` | Authorized IT restore operators can append. IT and approved reviewers can read. Check effective access on the parent logs directory as well. |
+| Configured backup destinations | Apache, the scheduled-task account and IT restore operators can write the encrypted backups they create. |
+| Private key on the custody USB | The Principal and designated IT custodian have access. Eject the USB after the drill and return it to offline custody. |
+
+Verify that ordinary users outside these roles lack access to the protected folders. If IT cannot verify an account’s permissions, resolve that before running the real handover drill.
+
+To enforce the work-folder and private-key creation checks, first create `backend\storage\app\backup-work`, `backend\storage\app\restore-work`, and a dedicated directory on the NTFS custody USB. Run `whoami /user` under each approved Windows account to obtain its SID. Set `CLINIQ_WINDOWS_BACKUP_TRUSTED_SIDS` to the approved account SIDs separated by commas, then set `CLINIQ_ENFORCE_WINDOWS_BACKUP_PERMISSIONS=true` in the deployment configuration. Apply the same settings to Apache, the scheduler and the restore operator's CLI. Enforcement is off by default.
+
+The check requires a local NTFS folder with an approved owner and approved allow entries, including inherited entries. Windows SYSTEM and local Administrators are included automatically. Check the membership of any group before approving its SID. Verify that ordinary users cannot replace or modify the folders through their parents. The commands refuse an unverified folder before writing plaintext backup or restore files, MariaDB client options, or a newly generated private key. Run `cliniq:security-check` to check the two work folders without writing files. Use the handover permissions check for the public-key directory, the restore log, encrypted backup destinations, and output created by the standalone script.
 
 ## Scaffold
 

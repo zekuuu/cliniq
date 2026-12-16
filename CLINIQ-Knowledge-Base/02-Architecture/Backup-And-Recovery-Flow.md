@@ -20,7 +20,7 @@ flowchart TD
     K -- Yes --> M[Notify the School Clinician] --> A
 ```
 
-The three checklist steps are the ones on the Backup screen today. Production backup files use `.zip.enc`. The Principal or IT can check a copy of the offline private key against the newest backup with `php artisan cliniq:backup-key-check --private-key=E:\private.key`. The check opens the header and verifies the first encrypted block. A full restore drill also exercises the remaining file, ZIP manifest and database import.
+The three checklist steps are the ones on the Backup screen today. Production backup files use `.zip.enc`. The Principal or IT can check a copy of the offline private key against the newest backup with `C:\xampp\php\php.exe artisan cliniq:backup-key-check --private-key=E:\private.key`. The check opens the header and verifies the first encrypted block. A full restore drill also exercises the remaining file, ZIP manifest and database import.
 
 ## Restore on the clinic PC
 
@@ -49,13 +49,14 @@ C:\xampp\php\php.exe artisan cliniq:backup-restore "D:\.cliniq\backups\2026\12\c
 
 Rehearse on a spare installation first. Close the clinic browser and finish any work. Repeat the restore with `--replace-live`. For the example backup, type `REPLACE cliniq WITH cliniq-2026-12-14_at_16-00` if the configured live database is `cliniq`. IT can enter maintenance mode in advance with `php artisan down`, or agree when prompted. The command holds the backup lock across staging and cutover, verifies the restored tables, and requires a successful encrypted safety backup. The swap is limited to InnoDB tables and rejects views, triggers, routines, events and cross-database foreign keys.
 
-The previous tables stay in `cliniq_before_restore_YYYYMMDD_HHMM` on the same MariaDB server. Keep that database until IT verifies the replacement. The command clears sessions and tokens and appends a restore audit row. The outside log is `backend\storage\logs\restore.log`. If cutover fails, leave maintenance mode on and have IT use the displayed rollback SQL. Sign in again after reopening and verify the backup destination settings.
+The previous tables stay in `cliniq_before_restore_YYYYMMDD_HHMM` on the same MariaDB server. Keep that database until IT verifies the replacement. The command clears sessions and tokens and appends a restore audit row. The outside log is `backend\storage\logs\restore.log` and records the Windows process account and SID when available. Successful inspection restores and drills also write to that log. If cutover fails, leave maintenance mode on and have IT use the displayed rollback SQL. Sign in again after reopening and verify the backup destination settings.
 
 ## When it fails
 
 | Message | Meaning | What to do |
 |---|---|---|
 | This backup is not encrypted | The selected file is an old ZIP. | Locate the matching encrypted backup. |
+| The CLINIQ backup private key file could not be opened | The key path is incorrect, the drive is disconnected, or the file cannot be read. | Connect the custody USB drive and check the path. |
 | Provided key does not match | The selected key belongs to a different fingerprint. | Ask the Principal or IT for the offline key matching the printed fingerprint. |
 | Damaged or truncated backup, or invalid checksum | The selected copy failed validation. | Try the other configured backup location or an earlier encrypted backup. |
 | Unsupported format or unknown migrations | The clinic installation cannot read this version. | Install the CLINIQ version that created the backup, or a compatible newer version. |

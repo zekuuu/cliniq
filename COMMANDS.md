@@ -37,7 +37,7 @@ Databases:
 | `php artisan migrate:rollback` | backend | ⚠ Undo the last migration batch |
 | `php artisan cliniq:create-admin <username> --name="Full Name"` | backend | Create the first Admin with a one-time password |
 | `php artisan cliniq:reset-admin-password` | backend | Break-glass Admin password reset |
-| `php artisan cliniq:backup` | backend | Back up to every enabled location now |
+| `C:\xampp\php\php.exe artisan cliniq:backup` | backend | Back up to every enabled location now |
 | `php artisan cliniq:sync-holidays --force` | backend | Sync PH holidays now |
 | `php artisan cache:clear` | backend | Clear app cache and rate limits ("Too many requests") |
 | `php artisan config:clear` | backend | Clear cached config after `.env` edits |
@@ -175,18 +175,21 @@ Creates the first Admin/Principal account (ADR-079). Prints a generated **one-ti
 ### `php artisan cliniq:reset-admin-password`
 Break-glass reset for a locked-out Administrator. Asks for the username and a temporary password at the console (never on the command line). Record each use on paper with the Principal.
 
-### `php artisan cliniq:backup`
+### `C:\xampp\php\php.exe artisan cliniq:backup`
 Backs up to every enabled location now (ADR-037). The scheduler runs `cliniq:backup --if-due` every minute: it backs up once after the daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), and within a minute of the PC starting if that time was missed (ADR-098). Sign-out starts it with `--user` and `--role` so the audit entry names who signed out. The command needs an installed public key and writes `.zip.enc`. A missing key fails before the database dump. Only local development and tests can use `--allow-unencrypted` when no key is installed.
 
 ### Backup key commands
 
 Run these from the existing `backend/` folder on the clinic PC using PHP with sodium enabled. See [Encrypted backup handover](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md#encrypted-backup-handover).
 
-- `php artisan cliniq:backup-key-setup` is the one-command first-time setup. Enter a new private key filename on the dedicated USB drive when prompted. It installs the public key automatically and prints the fingerprint.
-- `php artisan cliniq:backup-key-generate` and `php artisan cliniq:backup-key-install "C:\Users\Installer\Downloads\backup-public.key"` remain available for key rotation. Add `--replace` and type the displayed confirmation when rotating the key.
-- `php artisan cliniq:backup-key-check --private-key=E:\backup-private.key` verifies the first block of the newest successful encrypted backup using the key from offline custody.
-- `php artisan cliniq:backup-restore "D:\.cliniq\backups\2026\12\cliniq-2026-12-14_at_16-00.zip.enc" --private-key="E:\backup-private.key"` creates a new database for inspection. Add `--drill` to verify it and remove the temporary database. For live replacement and rollback, use the [clinic recovery procedure](CLINIQ-Knowledge-Base/02-Architecture/Backup-And-Recovery-Flow.md).
-- From the repository root, use `php scripts/decrypt-backup.php <encrypted-file> --info` to identify the required key. The [portable script instructions](scripts/README.md) cover decrypting the ZIP and extracting the SQL offline.
+- `C:\xampp\php\php.exe artisan cliniq:security-check` reports Windows system and app storage disk protection, public key presence, and the CLINIQ Scheduler task state. When NTFS enforcement is enabled, it also checks the backup and restore work folders. Exit 0 means all enabled checks passed. Exit 1 means at least one needs attention or could not be verified.
+- `C:\xampp\php\php.exe artisan cliniq:backup` starts a manual backup and records the Windows process account and SID when available. `--if-due` is for the scheduler. Sign-out starts its own worker and links the resulting backup to the authenticated logout entry.
+
+- `C:\xampp\php\php.exe artisan cliniq:backup-key-setup` is the one-command first-time setup. Enter a new private key filename on the dedicated USB drive when prompted. It installs the public key automatically and prints the fingerprint.
+- `C:\xampp\php\php.exe artisan cliniq:backup-key-generate` and `C:\xampp\php\php.exe artisan cliniq:backup-key-install "C:\Users\Installer\Downloads\backup-public.key"` remain available for key rotation. Add `--replace` and type the displayed confirmation when rotating the key.
+- `C:\xampp\php\php.exe artisan cliniq:backup-key-check --private-key=E:\backup-private.key` verifies the first block of the newest successful encrypted backup using the key from offline custody.
+- `C:\xampp\php\php.exe artisan cliniq:backup-restore "D:\.cliniq\backups\2026\12\cliniq-2026-12-14_at_16-00.zip.enc" --private-key="E:\backup-private.key"` creates a new database for inspection. Add `--drill` to verify it and remove the temporary database. For live replacement and rollback, use the [clinic recovery procedure](CLINIQ-Knowledge-Base/02-Architecture/Backup-And-Recovery-Flow.md).
+- From the repository root, use `C:\xampp\php\php.exe scripts/decrypt-backup.php <encrypted-file> --info` to identify the required key. The [portable script instructions](scripts/README.md) cover decrypting the ZIP and extracting the SQL offline.
 
 ### `php artisan cliniq:sync-holidays`
 Syncs the Philippine holidays only when the last good sync is 30+ days old (ADR-020). `--force` syncs now; `--file=holidays-ph.json` imports a local file when there is no internet.
