@@ -14,6 +14,7 @@ use App\Shared\Settings\SettingsService;
 use App\Shared\Support\ClinicTime;
 use App\Shared\Support\Row;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\Lock;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -105,13 +106,7 @@ final class BackupService
         if ($allowUnencrypted && ! app()->environment('local', 'testing')) {
             throw new BusinessRuleViolation('backup_override_forbidden', 'The unencrypted backup override is only available in local development and tests.');
         }
-        $locations = DB::table('backup_locations')->where('enabled', 1)->orderBy('id')->get();
-        if ($locations->isEmpty()) {
-            throw new BusinessRuleViolation('no_backup_location', 'Enable at least one backup location first.');
-        }
-        if (! class_exists(\ZipArchive::class)) {
-            throw new ApiError(503, 'server_error', "Backups need PHP's zip extension. Turn on extension=zip in php.ini and restart the server.");
-        }
+        $locations = $this->enabledDestinations();
         // 60 minutes: longer than any backup (the dump alone may take 600 s), and a power-off frees it within the hour.
         $lock = Cache::lock(self::RUN_LOCK, 3600);
         if (! $lock->get()) {
@@ -124,11 +119,44 @@ final class BackupService
         }
     }
 
+    public function safetyBackup(Lock $lock): string
+    {
+        if (! $lock->isOwnedByCurrentProcess()) {
+            throw new BackupFormatException(self::RUNNING_MESSAGE);
+        }
+        if ($this->keys->installed() === null) {
+            throw new BackupFormatException('Install the public backup key before replacing the live database.');
+        }
+        $latest = DB::table('backup_logs')->latest('id')->first(['id']);
+        $previous = $latest === null ? 0 : Row::int($latest, 'id');
+        $this->runLocked($this->enabledDestinations(), null, 'system', false, safety: true);
+        $backup = DB::table('backup_logs')->where('id', '>', $previous)->latest('id')->first();
+        if ($backup === null || Row::str($backup, 'status') !== 'ok' || Row::int($backup, 'encrypted') !== 1) {
+            throw new BackupFormatException('The encrypted safety backup failed. The live database was not replaced.');
+        }
+
+        return (string) Row::str($backup, 'file_name');
+    }
+
+    /** @return Collection<int, \stdClass> */
+    private function enabledDestinations(): Collection
+    {
+        $locations = DB::table('backup_locations')->where('enabled', 1)->orderBy('id')->get();
+        if ($locations->isEmpty()) {
+            throw new BusinessRuleViolation('no_backup_location', 'Enable at least one backup location first.');
+        }
+        if (! class_exists(\ZipArchive::class)) {
+            throw new ApiError(503, 'server_error', "Backups need PHP's zip extension. Turn on extension=zip in php.ini and restart the server.");
+        }
+
+        return $locations;
+    }
+
     /**
      * @param  Collection<int, \stdClass>  $locations
      * @return array<string, mixed>
      */
-    private function runLocked(Collection $locations, ?int $userId, string $role, bool $allowUnencrypted): array
+    private function runLocked(Collection $locations, ?int $userId, string $role, bool $allowUnencrypted, bool $safety = false): array
     {
         $now = CarbonImmutable::now();
         $stamp = $now->format('Y-m-d_Hi');
@@ -185,7 +213,7 @@ final class BackupService
             $storedFile = null;
         }
 
-        DB::transaction(function () use ($results, $ok, $error, $storedFile, $stamp, $now, $userId, $role): void {
+        DB::transaction(function () use ($results, $ok, $error, $storedFile, $stamp, $now, $userId, $role, $safety): void {
             $log = DB::table('backup_logs')->insertGetId([
                 'run_key' => $stamp.'-'.Str::lower(Str::random(6)), 'ran_at' => $now, 'file_name' => $storedFile['name'] ?? null,
                 'file_size_bytes' => $storedFile['size'] ?? null, 'sha256' => $storedFile['sha256'] ?? null,
@@ -197,7 +225,8 @@ final class BackupService
                 DB::table('backup_locations')->where('id', $locationId)->update(['last_backup_at' => $now, 'last_result' => $r['ok'] ? 'ok' : 'failed']);
             }
             $count = count($results);
-            $summary = ($userId === null ? 'Nightly backup' : 'Backup started from the Backup page').' ('.$count.' '.($count === 1 ? 'location' : 'locations').')';
+            $reason = $safety ? 'Safety backup before database restore' : ($userId === null ? 'Nightly backup' : 'Backup started from the Backup page');
+            $summary = $reason.' ('.$count.' '.($count === 1 ? 'location' : 'locations').')';
             $this->log($userId, $role, AuditAction::Create, AuditTarget::Backup, (string) $log, $summary, $now);
         });
 

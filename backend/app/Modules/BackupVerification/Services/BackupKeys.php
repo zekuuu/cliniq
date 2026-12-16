@@ -6,11 +6,9 @@ namespace App\Modules\BackupVerification\Services;
 
 final class BackupKeys
 {
-    private const PUBLIC_HEADER = "CLINIQ BACKUP PUBLIC KEY v1\n";
+    private const PUBLIC_HEADER = BackupKeyFile::PUBLIC_HEADER;
 
-    private const PRIVATE_HEADER = "CLINIQ BACKUP PRIVATE KEY v1\n";
-
-    private const KEY_BYTES = 32;
+    private const PRIVATE_HEADER = BackupKeyFile::PRIVATE_HEADER;
 
     public function installedPath(): string
     {
@@ -36,12 +34,12 @@ final class BackupKeys
 
     public static function readPublic(string $path): string
     {
-        return self::read($path, self::PUBLIC_HEADER, 'The file is not a valid CLINIQ backup public key.');
+        return BackupKeyFile::read($path, self::PUBLIC_HEADER, 'The file is not a valid CLINIQ backup public key.');
     }
 
     public static function readPrivate(string $path): string
     {
-        return self::read($path, self::PRIVATE_HEADER, 'The file is not a valid CLINIQ backup private key.');
+        return BackupKeyFile::read($path, self::PRIVATE_HEADER, 'The file is not a valid CLINIQ backup private key.');
     }
 
     /** @param list<string> $backupLocations */
@@ -168,24 +166,6 @@ final class BackupKeys
         $path = rtrim(str_replace('\\', '/', $path), '/');
 
         return PHP_OS_FAMILY === 'Windows' ? mb_strtolower($path) : $path;
-    }
-
-    private static function read(string $path, string $header, string $message): string
-    {
-        $contents = is_file($path) ? @file_get_contents($path, length: 128) : false;
-        if (! is_string($contents) || ! str_starts_with($contents, $header)) {
-            throw new BackupFormatException($message);
-        }
-        $encoded = substr($contents, strlen($header), 44);
-        if ($contents !== $header.$encoded."\n") {
-            throw new BackupFormatException($message);
-        }
-        $key = base64_decode($encoded, true);
-        if ($key === false || strlen($key) !== self::KEY_BYTES || base64_encode($key) !== $encoded || $key === str_repeat("\0", self::KEY_BYTES)) {
-            throw new BackupFormatException($message);
-        }
-
-        return $key;
     }
 
     private static function create(string $path, #[\SensitiveParameter] string $contents): void

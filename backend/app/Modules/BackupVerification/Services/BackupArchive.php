@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\BackupVerification\Services;
 
-/** CLQB v1: magic, version, 16-byte fingerprint, sealed data key, stream header, then 1 MiB records. */
+/**
+ * CLQB v1: magic, version, 16-byte fingerprint, sealed data key, stream header, then 1 MiB records.
+ * This codec is also bundled in scripts/decrypt-backup.php by scripts/build-decrypt-backup.php.
+ */
 final class BackupArchive
 {
     private const MAGIC = 'CLQB';
