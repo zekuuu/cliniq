@@ -5,7 +5,6 @@ import { AppRoutes } from './routes/AppRoutes'
 import { KeyboardShortcuts } from './components/KeyboardShortcuts'
 import { Toaster } from './components/ui/Toaster'
 // TEMPORARY: the dev-only toast test buttons (remove with the file).
-import { ToastPreview } from './components/ToastPreview'
 import { paths } from './routes/paths'
 import { ACCOUNT_CHANGED_EVENT } from './lib/accountEvents'
 import { DevDataMode } from './lib/api/DevDataMode'
@@ -97,7 +96,6 @@ function AppContent() {
       {/* A new screen starts at the top; Back returns to where the list was (ADR-083). */}
       <ScrollRestoration />
       <Toaster />
-      <ToastPreview />
     </>
   )
 }
