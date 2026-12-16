@@ -30,17 +30,21 @@ final class BackupRetention
     {
         $dated = [];
         foreach ($files as $file) {
-            if (preg_match('/cliniq-(\d{4}-\d{2}-\d{2})_(?:at_)?(\d{2})-?(\d{2})\.zip$/', $file, $m) === 1) {
-                $dated[$file] = CarbonImmutable::parse("{$m[1]} {$m[2]}:{$m[3]}", $now->getTimezone());
+            $name = basename(str_replace('\\', '/', $file));
+            if (preg_match('/^cliniq-(\d{4}-\d{2}-\d{2})_(?:at_)?(\d{2})-?(\d{2})(?:-([0-9]+))?\.zip(\.enc)?$/D', $name, $m) === 1) {
+                [$year, $month, $day] = array_map('intval', explode('-', $m[1]));
+                if (checkdate($month, $day, $year) && (int) $m[2] < 24 && (int) $m[3] < 60) {
+                    $dated[$file] = [CarbonImmutable::parse("{$m[1]} {$m[2]}:{$m[3]}", $now->getTimezone()), isset($m[5]), (int) (($m[4] ?? '') ?: 1)];
+                }
             }
         }
-        uasort($dated, fn (CarbonImmutable $a, CarbonImmutable $b): int => $b <=> $a); // newest first
+        uasort($dated, fn (array $a, array $b): int => $b <=> $a); // newest first, with encrypted files first on a tie
         $today = $now->startOfDay();
         $weeksFrom = $today->startOfWeek()->subWeeks(self::WEEKLY - 1);
         $monthsFrom = $today->startOfMonth()->subMonths(self::MONTHLY - 1);
         $keep = [];
         $seen = [];
-        foreach ($dated as $file => $at) {
+        foreach ($dated as $file => [$at]) {
             $days = (int) $at->startOfDay()->diffInDays($today, true);
             $buckets = [
                 ['all', $file, $days < self::ALL_DAYS],

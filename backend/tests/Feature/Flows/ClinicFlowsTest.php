@@ -132,7 +132,9 @@ it('backs up to the chosen locations, clears the Dashboard alert, and is verifie
     test()->flushSession();
     app('auth')->forgetGuards();
     signInAs('principal', 'admin-pass-1');
-    asSpa()->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.status', 'ok');
+    prepareBackupKey();
+    asSpa()->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.status', 'ok')
+        ->assertJsonPath('data.latest.encrypted', true);
     asSpa()->getJson('/api/dashboard/summary?preset=today')->assertJsonPath('data.backupAlert', null);
     asSpa()->postJson('/api/backups/verify-latest')->assertOk()->assertJsonPath('data.verifiedByName', 'Principal Oak');
 });

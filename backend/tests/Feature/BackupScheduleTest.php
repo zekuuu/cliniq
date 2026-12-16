@@ -16,6 +16,7 @@ uses(RefreshDatabase::class);
 
 // ADR-098: the nightly backup is checked every minute and caught up after a missed 16:00.
 beforeEach(function () {
+    prepareBackupKey();
     Process::fake(function (PendingProcess $process) {
         $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
         file_put_contents($file, "-- dump\n");

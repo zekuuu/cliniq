@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\BackupArchive;
+use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\SignOutBackup;
 use App\Modules\UserManagement\Models\User;
+use App\Shared\AuditLog\AuditLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\DB;
@@ -80,9 +83,12 @@ it('creates the first Admin from the console with a one-time password, and the b
 
 it('runs a backup to every enabled location without putting the password on the command line', function () {
     expect(class_exists(ZipArchive::class))->toBeTrue();
-    Process::fake(function (PendingProcess $process) {
+    $private = prepareBackupKey();
+    $work = null;
+    Process::fake(function (PendingProcess $process) use (&$work) {
         $args = (array) $process->command;
         $file = substr((string) collect($args)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
+        $work = dirname($file);
         file_put_contents($file, "-- dump\n");
 
         return Process::result('', '', 0);
@@ -107,7 +113,8 @@ it('runs a backup to every enabled location without putting the password on the 
     signIn($this->admin); // the Admin still runs and verifies (ADR-037)
     $status = $this->postJson('/api/backups/run')->assertOk()->json('data');
     expect($status['latest']['status'])->toBe('ok')->and($status['latest']['locationNames'])->toBe(['USB drive', 'Gone drive'])->and($status['needsVerification'])->toBeTrue()
-        ->and(glob($good.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00.zip'))->toHaveCount(1)
+        ->and($status['latest']['encrypted'])->toBeTrue()
+        ->and($status['backupKeyInstalled'])->toBeTrue()
         ->and(is_file($good.'/.cliniq/cliniq.json'))->toBeTrue()
         ->and(DB::table('backup_location_results')->orderBy('id')->pluck('status')->all())->toBe(['ok', 'failed'])
         ->and(DB::table('audit_logs')->where('target_type', 'backup')->value('summary'))->toBe('Backup started from the Backup page (2 locations)');
@@ -116,21 +123,83 @@ it('runs a backup to every enabled location without putting the password on the 
 
         return str_contains($line, '--defaults-extra-file=') && ! str_contains($line, '--password') && ! str_contains($line, '-p');
     });
+    expect($work)->toBeString()->and(is_dir((string) $work))->toBeFalse();
 
     $this->postJson('/api/backups/verify-latest')->assertOk()->assertJsonPath('data.verifiedByName', 'Principal Oak')->assertJsonPath('data.needsVerification', false);
+
+    $encrypted = $good.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00.zip.enc';
+    $plain = dirname($private).'/verified.zip';
+    expect(is_file($encrypted))->toBeTrue()
+        ->and(DB::table('backup_logs')->value('sha256'))->toBe(hash_file('sha256', $encrypted))
+        ->and((int) DB::table('backup_logs')->value('file_size_bytes'))->toBe(filesize($encrypted));
+    $this->artisan('cliniq:backup-key-check', ['--private-key' => $private])->expectsOutputToContain('The private key matches')->assertSuccessful();
+    BackupArchive::decrypt($encrypted, $plain, BackupKeys::readPrivate($private));
+    $zip = new ZipArchive;
+    expect($zip->open($plain))->toBeTrue();
+    try {
+        $manifest = json_decode((string) $zip->getFromName('manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+        expect($manifest['database']['sha256'])->toBe(hash('sha256', (string) $zip->getFromName('cliniq.sql')));
+    } finally {
+        $zip->close();
+    }
+    $oldFolder = $good.'/.cliniq/backups/2025/01';
+    mkdir($oldFolder, 0700, true);
+    $legacy = $oldFolder.'/cliniq-2025-01-01_at_09-00.zip';
+    $oldEncrypted = $legacy.'.enc';
+    $unrelated = $oldFolder.'/cliniq-notes.zip';
+    foreach ([$legacy, $oldEncrypted, $unrelated] as $old) {
+        file_put_contents($old, 'fixture');
+    }
+    $this->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.encrypted', true);
+    expect(is_file($good.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00-2.zip.enc'))->toBeTrue()
+        ->and(is_file($legacy))->toBeFalse()
+        ->and(is_file($oldEncrypted))->toBeFalse()
+        ->and(is_file($unrelated))->toBeTrue();
 });
 
 it('records a failed dump, refuses to verify it, and keeps the last enabled location on', function () {
-    Process::fake(fn () => Process::result('', 'denied', 2));
+    prepareBackupKey();
+    $work = null;
+    Process::fake(function (PendingProcess $process) use (&$work) {
+        $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
+        $work = dirname($file);
+        file_put_contents($file, '-- incomplete dump');
+
+        return Process::result('', 'Private child-process diagnostics', 2);
+    });
     $loc = tempLocation();
     signIn($this->staff);
     $id = $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => $loc])->json('data.id');
 
     $this->postJson('/api/backups/run')->assertOk()->assertJsonPath('data.latest.status', 'failed');
+    expect(DB::table('backup_logs')->value('error_message'))->toBe('The database dump failed (exit 2).')
+        ->and($work)->toBeString()->and(is_dir((string) $work))->toBeFalse();
     $this->postJson('/api/backups/verify-latest')->assertConflict()->assertJsonPath('rule', 'backup_failed');
     $this->putJson("/api/backups/locations/{$id}/enabled", ['enabled' => false])->assertUnprocessable()
         ->assertJsonPath('message', 'Enable another backup location before disabling the last one.');
     $this->getJson('/api/backups/folders?path='.urlencode($loc))->assertOk()->assertJsonStructure(['data' => ['drives', 'folders']]);
+});
+
+it('removes the backup work folder when recording the backup fails', function () {
+    prepareBackupKey();
+    $loc = tempLocation();
+    signIn($this->staff);
+    $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => $loc])->assertCreated();
+    rmdir($loc);
+
+    $work = null;
+    Process::fake(function (PendingProcess $process) use (&$work) {
+        $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
+        $work = dirname($file);
+        file_put_contents($file, '-- dump');
+
+        return Process::result('', '', 0);
+    });
+    $this->mock(AuditLogger::class)->shouldReceive('record')->once()->andThrow(new RuntimeException('Could not record the backup.'));
+
+    $this->postJson('/api/backups/run')->assertInternalServerError();
+    expect($work)->toBeString()->and(is_dir((string) $work))->toBeFalse()
+        ->and(DB::table('backup_logs')->count())->toBe(0);
 });
 
 it('lets only Staff add and enable backup locations; the Admin reads the list', function () {
@@ -177,6 +246,7 @@ it('starts the sign-out backup in its own process, so signing out does not wait 
 });
 
 it('backs up as the account that signed out, and quietly does nothing when no location is enabled', function () {
+    prepareBackupKey();
     Process::fake(function (PendingProcess $process) {
         $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
         file_put_contents($file, '-- dump
@@ -191,5 +261,37 @@ it('backs up as the account that signed out, and quietly does nothing when no lo
     $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => tempLocation()])->assertCreated();
     $this->artisan('cliniq:backup', ['--user' => $this->staff->id, '--role' => 'staff'])->assertExitCode(0);
     expect(DB::table('backup_logs')->latest('id')->value('status'))->toBe('ok')
+        ->and((int) DB::table('backup_logs')->latest('id')->value('encrypted'))->toBe(1)
         ->and(DB::table('audit_logs')->where('target_type', 'backup')->latest('id')->value('actor_user_id'))->toBe($this->staff->id);
+});
+
+it('fails closed without a public key and restricts the unencrypted command override', function () {
+    prepareBackupKey();
+    unlink(app(BackupKeys::class)->installedPath());
+    $loc = tempLocation();
+    signIn($this->staff);
+    $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => $loc])->assertCreated();
+    Process::fake();
+    $this->postJson('/api/backups/run')->assertConflict()
+        ->assertJsonPath('rule', 'backup_key_missing')->assertJsonPath('message', 'Add the backup key first.');
+    Process::assertNothingRan();
+    expect(DB::table('backup_logs')->value('status'))->toBe('failed')
+        ->and(DB::table('backup_logs')->value('error_message'))->toBe('Add the backup key first.')
+        ->and(is_dir($loc.'/.cliniq'))->toBeFalse()
+        ->and(is_dir(storage_path('app/backup-work')))->toBeFalse();
+    $this->getJson('/api/backups/status')->assertJsonPath('data.backupKeyInstalled', false);
+
+    app()->instance('env', 'production');
+    $this->artisan('cliniq:backup', ['--allow-unencrypted' => true])->assertExitCode(1);
+    Process::assertNothingRan();
+    app()->instance('env', 'testing');
+    Process::fake(function (PendingProcess $process) {
+        $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
+        file_put_contents($file, '-- development test dump');
+
+        return Process::result();
+    });
+    $this->artisan('cliniq:backup', ['--allow-unencrypted' => true])->assertExitCode(0);
+    expect((int) DB::table('backup_logs')->latest('id')->value('encrypted'))->toBe(0)
+        ->and(is_file($loc.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00.zip'))->toBeTrue();
 });

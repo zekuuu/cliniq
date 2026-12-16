@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\BackupKeys;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -19,4 +21,21 @@ function asSpa(): TestCase
 function signIn(Authenticatable $user): TestCase
 {
     return asSpa()->flushSession()->actingAs($user);
+}
+
+/** Keep test key files and backup work away from the workstation's real storage. */
+function prepareBackupKey(): string
+{
+    $fixture = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cliniq-key-test-'.bin2hex(random_bytes(12));
+    mkdir($fixture, 0700);
+    $test = test();
+    $test->beforeApplicationDestroyed(fn () => File::deleteDirectory($fixture));
+    app()->useStoragePath($fixture.DIRECTORY_SEPARATOR.'storage');
+    $keys = app(BackupKeys::class);
+    $private = $fixture.DIRECTORY_SEPARATOR.'private.key';
+    $public = $fixture.DIRECTORY_SEPARATOR.'public.key';
+    $keys->generate($private, $public, []);
+    $keys->install(BackupKeys::readPublic($public), false);
+
+    return $private;
 }

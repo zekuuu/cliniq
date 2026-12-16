@@ -29,3 +29,13 @@ it('keeps a GFS rotation, so sign-out backups no longer push out older history',
         ->and($kept)->toContain('cliniq-notes.zip') // no date in the name: never deleted
         ->and(count($kept))->toBeLessThan(75);
 });
+
+it('rotates encrypted and legacy files together without deleting unrelated or partial files', function () {
+    $old = 'cliniq-2025-09-01_at_16-00';
+    $day = 'cliniq-2026-11-22_at_16-00';
+    $files = [$old.'.zip', $old.'-2.zip.enc', $day.'.zip', $day.'.zip.enc', $day.'-2.zip.enc', $old.'.zip.enc.part', 'cliniq-notes.zip.enc'];
+    $now = CarbonImmutable::parse('2026-11-30 16:00:00');
+    $expired = BackupRetention::expired($files, $now);
+    expect($expired)->toContain($old.'.zip', $old.'-2.zip.enc', $day.'.zip', $day.'.zip.enc')
+        ->not->toContain($day.'-2.zip.enc', $old.'.zip.enc.part', 'cliniq-notes.zip.enc');
+});

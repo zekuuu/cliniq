@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\BackupVerification\Services\BackupArchive;
+use App\Modules\BackupVerification\Services\BackupFormatException;
+use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\BackupSchedule;
 use App\Modules\BackupVerification\Services\BackupService;
 use App\Modules\Dashboard\Services\CalendarService;
@@ -11,6 +14,8 @@ use App\Shared\Http\ApiError;
 use App\Shared\Http\BusinessRuleViolation;
 use App\Shared\Support\Row;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Validation\ValidationException;
 
@@ -63,7 +68,13 @@ Artisan::command('cliniq:reset-admin-password', function (UserService $users): i
 // The nightly backup (ADR-037) to every enabled location. The scheduler runs it with --if-due every
 // minute: it backs up once after 16:00, or within a minute of the PC starting if 16:00 was missed
 // (ADR-098). Sign-out starts it with --user and --role, so the audit entry names who signed out.
-Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=system} {--if-due : Only when no backup has run since the last nightly time}', function (BackupService $backups, BackupSchedule $schedule): int {
+Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=system} {--if-due : Only when no backup has run since the last nightly time} {--allow-unencrypted : Local development and tests only, when no key is installed}', function (BackupService $backups, BackupSchedule $schedule): int {
+    $allowUnencrypted = (bool) $this->option('allow-unencrypted');
+    if ($allowUnencrypted && ! app()->environment('local', 'testing')) {
+        $this->error('The unencrypted backup override is only available in local development and tests.');
+
+        return 1;
+    }
     if ($this->option('if-due')) {
         $schedule->tick();
         if (! $schedule->isDue()) {
@@ -73,7 +84,7 @@ Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=
     $user = $this->option('user');
     $role = $this->option('role');
     try {
-        $status = $backups->run(is_numeric($user) ? (int) $user : null, is_string($role) ? $role : 'system');
+        $status = $backups->run(is_numeric($user) ? (int) $user : null, is_string($role) ? $role : 'system', $allowUnencrypted);
     } catch (BusinessRuleViolation|ApiError $e) {
         if ($e instanceof BusinessRuleViolation && $e->rule === 'backup_running' && $this->option('if-due')) {
             return 0; // another backup is running; the scheduled check skips quietly (ADR-102 follow-up)
@@ -83,10 +94,112 @@ Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=
         return 1;
     }
     $latest = is_array($status['latest']) ? $status['latest'] : [];
-    $this->info('Backup '.(($latest['status'] ?? '') === 'ok' ? 'finished.' : 'failed; see the Backup page.'));
+    if (($latest['status'] ?? '') !== 'ok') {
+        $this->error('Backup failed. See the Backup page.');
+
+        return 1;
+    }
+    $this->info(($latest['encrypted'] ?? false) ? 'Encrypted backup finished.' : 'Unencrypted development backup finished.');
 
     return 0;
 })->purpose('Back up the database to every enabled backup location');
+
+Artisan::command('cliniq:backup-key-generate', function (BackupKeys $keys): int {
+    try {
+        $locations = [];
+        // An unconfigured offline installation has no clinic database and can generate keys independently.
+        if (config('app.key')) {
+            try {
+                $locations = array_values(DB::table('backup_locations')->pluck('path')->map(Row::text(...))->all());
+            } catch (Throwable) {
+                throw new BackupFormatException('The configured backup locations could not be checked. Finish the clinic database setup and try again.');
+            }
+        }
+        $private = Row::text($this->ask('New private key file on offline storage'));
+        $public = Row::text($this->ask('New public key file'));
+        $fingerprint = $keys->generate($private, $public, $locations);
+    } catch (BackupFormatException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info('Key fingerprint: '.$fingerprint);
+    $this->line('Keep the private key offline and test a restore before relying on the backups.');
+
+    return 0;
+})->purpose('Generate an offline backup key pair');
+
+Artisan::command('cliniq:backup-key-setup', function (BackupKeys $keys): int {
+    try {
+        BackupArchive::requireSodium();
+        try {
+            $locations = array_values(DB::table('backup_locations')->pluck('path')->map(Row::text(...))->all());
+        } catch (Throwable) {
+            throw new BackupFormatException('The configured backup locations could not be checked. Finish the clinic database setup and try again.');
+        }
+        $private = Row::text($this->ask('New private key file on the dedicated USB drive'));
+        $lock = Cache::lock(BackupService::RUN_LOCK, 3600);
+        if (! $lock->get()) {
+            throw new BackupFormatException(BackupService::RUNNING_MESSAGE);
+        }
+        try {
+            $fingerprint = $keys->setup($private, $locations);
+        } finally {
+            $lock->release();
+        }
+    } catch (BackupFormatException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info('Backup key ready. Fingerprint: '.$fingerprint);
+    $this->line('Keep the USB drive offline after checking the first encrypted backup.');
+
+    return 0;
+})->purpose('Create the offline private key and install the public key in one guided step');
+
+Artisan::command('cliniq:backup-key-install {public-key-file} {--replace : Rotate an existing public key}', function (BackupKeys $keys): int {
+    try {
+        $public = BackupKeys::readPublic(Row::text($this->argument('public-key-file')));
+        $replace = (bool) $this->option('replace');
+        $lock = Cache::lock(BackupService::RUN_LOCK, 3600);
+        if (! $lock->get()) {
+            throw new BackupFormatException(BackupService::RUNNING_MESSAGE);
+        }
+        try {
+            if ($replace && file_exists($keys->installedPath())) {
+                $phrase = 'REPLACE BACKUP KEY';
+                if ($this->ask('Type '.$phrase.' to install key '.BackupArchive::fingerprint($public)) !== $phrase) {
+                    throw new BackupFormatException('Key replacement cancelled.');
+                }
+            }
+            $fingerprint = $keys->install($public, $replace);
+        } finally {
+            $lock->release();
+        }
+    } catch (BackupFormatException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info('Installed backup key fingerprint: '.$fingerprint);
+
+    return 0;
+})->purpose('Install the backup public key on the clinic PC');
+
+Artisan::command('cliniq:backup-key-check {--private-key= : Path to the offline private key}', function (BackupService $backups): int {
+    try {
+        BackupArchive::requireSodium();
+        $fingerprint = $backups->checkNewestKey(Row::text($this->option('private-key')));
+    } catch (BackupFormatException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info('The private key matches the newest backup. Fingerprint: '.$fingerprint);
+
+    return 0;
+})->purpose('Check the custody key against the newest encrypted backup without restoring data');
 
 // A 10-minute overlap lock, so a power-off does not block backups for 24 hours; BackupService's own
 // 60-minute lock keeps a long backup from starting twice (Zean, December 1, 2026; ADR-102 follow-up).

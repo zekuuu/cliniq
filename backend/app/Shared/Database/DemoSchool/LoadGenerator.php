@@ -1125,7 +1125,14 @@ final class LoadGenerator
         $logger->record(new AuditEvent(actorId: (string) $nurse->id, actorRole: 'staff', action: AuditAction::Logout, targetType: AuditTarget::User, targetId: (string) $nurse->id, targetLabel: null, at: CarbonImmutable::now(), summary: 'Signed out'));
         // The scheduled backup at 18:00 (direct insert, labelled: see the header).
         $this->at($day->setTime(18, 0));
-        DB::table('backup_logs')->insert(['run_key' => 'load-'.$day->format('Ymd'), 'ran_at' => CarbonImmutable::now(), 'file_name' => 'cliniq-'.$date.'-1800.zip', 'file_size_bytes' => 400000 + $dayNo * 900, 'sha256' => hash('sha256', $day->format('Ymd')), 'status' => 'ok', 'created_at' => CarbonImmutable::now()]);
+        $encrypted = $dayNo % 2 === 0;
+        DB::table('backup_logs')->insert([
+            'run_key' => 'load-'.$day->format('Ymd'), 'ran_at' => CarbonImmutable::now(),
+            'file_name' => 'cliniq-'.$date.'_at_18-00.zip'.($encrypted ? '.enc' : ''),
+            'file_size_bytes' => 400000 + $dayNo * 900, 'sha256' => hash('sha256', $day->format('Ymd')),
+            'status' => 'ok', 'created_at' => CarbonImmutable::now(),
+            'encrypted' => $encrypted, 'key_fingerprint' => $encrypted ? '7a6e1d449ba3bc243e1f73c4d2a6ed09' : null,
+        ]);
     }
 
     /** A minute of the school day, by the half-hour SLOTS weights. */

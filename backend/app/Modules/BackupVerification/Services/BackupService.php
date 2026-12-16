@@ -35,7 +35,14 @@ final class BackupService
 
     public const RUNNING_MESSAGE = 'A backup is already running. Try again in a few minutes.';
 
-    public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings, private readonly BackupSchedule $schedule) {}
+    public const KEY_MISSING = 'Add the backup key first.';
+
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SettingsService $settings,
+        private readonly BackupSchedule $schedule,
+        private readonly BackupKeys $keys,
+    ) {}
 
     /** @return array<string, mixed> `BackupStatusView`: latest, needsVerification, recentFailure, history, verifiedByName */
     public function status(bool $summary = false): array
@@ -50,6 +57,8 @@ final class BackupService
             'id' => (string) Row::int($b, 'id'), 'lastRun' => ClinicTime::iso(CarbonImmutable::parse((string) Row::str($b, 'ran_at'))),
             'fileSizeBytes' => (int) Row::int($b, 'file_size_bytes'), 'status' => (string) Row::str($b, 'status'),
             'verifiedByUserId' => Row::str($b, 'verified_by_user_id'),
+            'encrypted' => Row::int($b, 'encrypted') === 1,
+            'keyFingerprint' => Row::str($b, 'key_fingerprint'),
             'locationNames' => array_values(array_map(fn (mixed $n): string => is_object($n) ? (string) Row::str($n, 'label') : '', ($names->get((int) Row::int($b, 'id')) ?? collect())->all())),
         ])->all());
         $latest = $history[0] ?? null;
@@ -65,6 +74,7 @@ final class BackupService
             'history' => $history,
             'verifiedByName' => is_string($verifier) ? $verifier : null,
             'schedule' => $this->schedule->summary(),
+            'backupKeyInstalled' => $this->keys->isInstalled(),
         ];
     }
 
@@ -90,8 +100,11 @@ final class BackupService
      *
      * @return array<string, mixed>
      */
-    public function run(?int $userId, string $role): array
+    public function run(?int $userId, string $role, bool $allowUnencrypted = false): array
     {
+        if ($allowUnencrypted && ! app()->environment('local', 'testing')) {
+            throw new BusinessRuleViolation('backup_override_forbidden', 'The unencrypted backup override is only available in local development and tests.');
+        }
         $locations = DB::table('backup_locations')->where('enabled', 1)->orderBy('id')->get();
         if ($locations->isEmpty()) {
             throw new BusinessRuleViolation('no_backup_location', 'Enable at least one backup location first.');
@@ -105,7 +118,7 @@ final class BackupService
             throw new BusinessRuleViolation('backup_running', self::RUNNING_MESSAGE);
         }
         try {
-            return $this->runLocked($locations, $userId, $role);
+            return $this->runLocked($locations, $userId, $role, $allowUnencrypted);
         } finally {
             $lock->release();
         }
@@ -115,34 +128,68 @@ final class BackupService
      * @param  Collection<int, \stdClass>  $locations
      * @return array<string, mixed>
      */
-    private function runLocked(Collection $locations, ?int $userId, string $role): array
+    private function runLocked(Collection $locations, ?int $userId, string $role, bool $allowUnencrypted): array
     {
         $now = CarbonImmutable::now();
         $stamp = $now->format('Y-m-d_Hi');
-        $file = 'cliniq-'.$now->format('Y-m-d_\a\t_H-i').'.zip'; // cliniq-2026-11-19_at_20-19.zip: the date, then the time (Zean, November 19, 2026)
-        $work = storage_path('app/backup-work/'.Str::random(16));
-        @mkdir($work, 0700, true);
+        $work = null;
         $results = [];
         $error = null;
-        $zip = null;
+        $storedFile = null;
         try {
+            $publicKey = $this->keys->installed();
+            if ($publicKey === null && ! $allowUnencrypted) {
+                throw new BackupFormatException(self::KEY_MISSING);
+            }
+            if ($publicKey !== null) {
+                BackupArchive::requireSodium();
+            }
+            $folder = storage_path('app/backup-work/'.Str::random(16));
+            if (! @mkdir($folder, 0700, true)) {
+                throw new BackupFormatException('The backup work folder could not be created.');
+            }
+            $work = $folder;
             $dump = $this->dump($work);
-            $zip = $this->zip($work, $dump, $now);
+            $archive = $this->zip($work, $dump, $now);
+            if (! @unlink($dump)) {
+                throw new BackupFormatException('The temporary database dump could not be removed.');
+            }
+            if ($publicKey !== null) {
+                $encrypted = $archive.'.enc';
+                BackupArchive::encrypt($archive, $encrypted, $publicKey);
+                if (! @unlink($archive)) {
+                    throw new BackupFormatException('The temporary backup archive could not be removed.');
+                }
+                $archive = $encrypted;
+            }
+            $file = $this->backupFilename($locations, $now, $publicKey !== null);
+            $storedFile = [
+                'name' => $file, 'size' => (int) filesize($archive), 'sha256' => hash_file('sha256', $archive),
+                'fingerprint' => $publicKey === null ? null : BackupArchive::fingerprint($publicKey),
+            ];
             foreach ($locations as $location) {
-                $results[(int) Row::int($location, 'id')] = $this->copyTo((string) Row::str($location, 'path'), $zip, $file, $now);
+                $results[(int) Row::int($location, 'id')] = $this->copyTo((string) Row::str($location, 'path'), $archive, $file, $now);
             }
         } catch (\Throwable $e) {
-            $error = mb_substr($e->getMessage(), 0, 500);
+            $error = $e instanceof BackupFormatException ? $e->getMessage() : 'The backup could not be completed.';
             foreach ($locations as $location) {
-                $results[(int) Row::int($location, 'id')] ??= ['ok' => false, 'error' => 'The database could not be dumped.'];
+                $results[(int) Row::int($location, 'id')] ??= ['ok' => false, 'error' => $error];
+            }
+        } finally {
+            if ($work !== null) {
+                self::removeTree($work);
             }
         }
         $ok = array_filter($results, fn (array $r): bool => $r['ok']) !== [];
+        if (! $ok) {
+            $storedFile = null;
+        }
 
-        DB::transaction(function () use ($results, $ok, $error, $zip, $file, $stamp, $now, $userId, $role): void {
+        DB::transaction(function () use ($results, $ok, $error, $storedFile, $stamp, $now, $userId, $role): void {
             $log = DB::table('backup_logs')->insertGetId([
-                'run_key' => $stamp.'-'.Str::lower(Str::random(6)), 'ran_at' => $now, 'file_name' => $zip === null ? null : $file,
-                'file_size_bytes' => $zip === null ? null : (int) filesize($zip), 'sha256' => $zip === null ? null : hash_file('sha256', $zip),
+                'run_key' => $stamp.'-'.Str::lower(Str::random(6)), 'ran_at' => $now, 'file_name' => $storedFile['name'] ?? null,
+                'file_size_bytes' => $storedFile['size'] ?? null, 'sha256' => $storedFile['sha256'] ?? null,
+                'encrypted' => ($storedFile['fingerprint'] ?? null) !== null, 'key_fingerprint' => $storedFile['fingerprint'] ?? null,
                 'status' => $ok ? 'ok' : 'failed', 'error_message' => $ok ? null : ($error ?? 'No location could be written.'),
             ]);
             foreach ($results as $locationId => $r) {
@@ -153,9 +200,75 @@ final class BackupService
             $summary = ($userId === null ? 'Nightly backup' : 'Backup started from the Backup page').' ('.$count.' '.($count === 1 ? 'location' : 'locations').')';
             $this->log($userId, $role, AuditAction::Create, AuditTarget::Backup, (string) $log, $summary, $now);
         });
-        self::removeTree($work);
+
+        if ($error === self::KEY_MISSING) {
+            throw new BusinessRuleViolation('backup_key_missing', self::KEY_MISSING);
+        }
 
         return $this->status();
+    }
+
+    /** @param Collection<int, \stdClass> $locations */
+    private function backupFilename(Collection $locations, CarbonImmutable $now, bool $encrypted): string
+    {
+        $stem = 'cliniq-'.$now->format('Y-m-d_\a\t_H-i');
+        $extension = $encrypted ? '.zip.enc' : '.zip';
+        $used = DB::table('backup_logs')->where('file_name', 'like', $stem.'%')->pluck('file_name')->all();
+        foreach ($locations as $location) {
+            $folder = self::backupFolder((string) Row::str($location, 'path'), $now);
+            foreach (glob($folder.DIRECTORY_SEPARATOR.$stem.'*') ?: [] as $path) {
+                $used[] = basename($path);
+            }
+        }
+        for ($number = 1; ; $number++) {
+            $name = $stem.($number === 1 ? '' : '-'.$number).$extension;
+            if (! in_array($name, $used, true)) {
+                return $name;
+            }
+        }
+    }
+
+    public function checkNewestKey(string $keyPath): string
+    {
+        $public = $this->keys->installed();
+        if ($public === null) {
+            throw new BackupFormatException(self::KEY_MISSING);
+        }
+        $latest = DB::table('backup_logs')->where('status', 'ok')->orderByDesc('ran_at')->orderByDesc('id')->first();
+        if ($latest === null) {
+            throw new BackupFormatException('Run an encrypted backup before checking the private key.');
+        }
+        if (Row::int($latest, 'encrypted') !== 1) {
+            throw new BackupFormatException('This backup is not encrypted.');
+        }
+        $fingerprint = BackupArchive::fingerprint($public);
+        if (Row::str($latest, 'key_fingerprint') !== $fingerprint) {
+            throw new BackupFormatException('Run a backup with the currently installed key first.');
+        }
+        $name = (string) Row::str($latest, 'file_name');
+        if (preg_match('/^cliniq-\d{4}-\d{2}-\d{2}_at_\d{2}-\d{2}(?:-\d+)?\.zip\.enc$/D', $name) !== 1) {
+            throw new BackupFormatException('The newest backup has an invalid filename.');
+        }
+        $at = CarbonImmutable::parse((string) Row::str($latest, 'ran_at'));
+        $locations = DB::table('backup_location_results as r')->join('backup_locations as l', 'l.id', '=', 'r.backup_location_id')
+            ->where('r.backup_log_id', Row::int($latest, 'id'))->where('r.status', 'ok')->pluck('l.path');
+        foreach ($locations as $location) {
+            $archive = self::backupFolder(Row::text($location), $at).DIRECTORY_SEPARATOR.$name;
+            if (is_file($archive)) {
+                if (BackupArchive::requiredFingerprint($archive) !== $fingerprint) {
+                    throw new BackupFormatException('The newest backup file does not match the installed key.');
+                }
+                $secret = BackupKeys::readPrivate($keyPath);
+                try {
+                    BackupArchive::checkFirstBlock($archive, $secret);
+                } finally {
+                    sodium_memzero($secret);
+                }
+
+                return $fingerprint;
+            }
+        }
+        throw new BackupFormatException('The newest backup could not be found. Connect one of its backup drives and try again.');
     }
 
     /** @return array{locations: list<array<string, mixed>>} the status of each path is checked now */
@@ -299,10 +412,10 @@ final class BackupService
         $connection = config()->string('database.default');
         $c = fn (string $key): string => Row::text(config("database.connections.{$connection}.{$key}"));
         $options = $work.DIRECTORY_SEPARATOR.'client.cnf';
-        file_put_contents($options, "[client]\nuser=\"".addcslashes($c('username'), '"\\')."\"\npassword=\"".addcslashes($c('password'), '"\\')."\"\nhost=\"".addcslashes($c('host'), '"\\')."\"\nport=".((int) $c('port'))."\n");
-        @chmod($options, 0600);
         $dump = $work.DIRECTORY_SEPARATOR.'cliniq.sql';
         try {
+            file_put_contents($options, "[client]\nuser=\"".addcslashes($c('username'), '"\\')."\"\npassword=\"".addcslashes($c('password'), '"\\')."\"\nhost=\"".addcslashes($c('host'), '"\\')."\"\nport=".((int) $c('port'))."\n");
+            @chmod($options, 0600);
             // Without SystemRoot, Windows cannot open a socket ("Can't create TCP/IP socket (10106)"),
             // and `php artisan serve` starts PHP with almost no environment.
             $env = PHP_OS_FAMILY === 'Windows' ? ['SystemRoot' => getenv('SystemRoot') ?: (getenv('windir') ?: 'C:\\Windows')] : [];
@@ -310,13 +423,14 @@ final class BackupService
                 config()->string('cliniq.mysqldump_path'), '--defaults-extra-file='.$options, '--single-transaction', '--routines', '--triggers',
                 '--default-character-set=utf8mb4', '--result-file='.$dump, $c('database'),
             ]);
+        } catch (\Throwable) {
+            throw new BackupFormatException('The database dump could not finish.');
         } finally {
             @unlink($options);
         }
         if (! $result->successful() || ! is_file($dump)) {
-            // mysqldump's own message (it never prints the password, which sits in the options file).
-            $why = trim(preg_replace('/\s+/', ' ', $result->errorOutput()) ?? '');
-            throw new \RuntimeException('mysqldump failed (exit '.$result->exitCode().')'.($why === '' ? '.' : ': '.$why));
+            // The process may include database values or local account and path details in stderr.
+            throw new BackupFormatException('The database dump failed (exit '.$result->exitCode().').');
         }
 
         return $dump;
@@ -327,24 +441,30 @@ final class BackupService
         $path = $work.DIRECTORY_SEPARATOR.'backup.zip';
         $zip = new \ZipArchive;
         if ($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('The backup file could not be created.');
+            throw new BackupFormatException('The backup file could not be created.');
         }
-        $zip->addFile($dump, 'cliniq.sql');
-        $zip->addFromString('manifest.json', (string) json_encode([
+        $added = $zip->addFile($dump, 'cliniq.sql') && $zip->addFromString('manifest.json', (string) json_encode([
             'app' => 'CLINIQ', 'version' => config()->string('app.version', '1'), 'createdAt' => ClinicTime::iso($now),
             'database' => ['file' => 'cliniq.sql', 'sha256' => hash_file('sha256', $dump)],
         ], JSON_PRETTY_PRINT));
-        $zip->close();
+        if (! $zip->close() || ! $added) {
+            throw new BackupFormatException('The backup archive could not be completed.');
+        }
 
         return $path;
     }
 
+    private static function backupFolder(string $location, CarbonImmutable $now): string
+    {
+        return rtrim($location, '\\/').DIRECTORY_SEPARATOR.'.cliniq'.DIRECTORY_SEPARATOR.'backups'.DIRECTORY_SEPARATOR.$now->format('Y').DIRECTORY_SEPARATOR.$now->format('m');
+    }
+
     /** @return array{ok: bool, error: string|null} */
-    private function copyTo(string $location, string $zip, string $name, CarbonImmutable $now): array
+    private function copyTo(string $location, string $archive, string $name, CarbonImmutable $now): array
     {
         try {
             $root = rtrim($location, '\\/').DIRECTORY_SEPARATOR.'.cliniq';
-            $folder = $root.DIRECTORY_SEPARATOR.'backups'.DIRECTORY_SEPARATOR.$now->format('Y').DIRECTORY_SEPARATOR.$now->format('m');
+            $folder = self::backupFolder($location, $now);
             if (! @is_dir($location)) {
                 return ['ok' => false, 'error' => 'The location was not found.'];
             }
@@ -357,22 +477,30 @@ final class BackupService
             if (! is_file($marker)) {
                 file_put_contents($marker, (string) json_encode(['app' => 'CLINIQ', 'school' => config()->string('app.name'), 'structureVersion' => 1, 'createdOn' => $now->format('Y-m-d')], JSON_PRETTY_PRINT));
             }
-            if (! @copy($zip, $folder.DIRECTORY_SEPARATOR.$name)) {
-                return ['ok' => false, 'error' => 'The backup file could not be written.'];
+            $target = $folder.DIRECTORY_SEPARATOR.$name;
+            $partial = $target.'.'.Str::random(12).'.part';
+            try {
+                if (! @copy($archive, $partial) || file_exists($target) || is_link($target) || ! @rename($partial, $target)) {
+                    return ['ok' => false, 'error' => 'The backup file could not be written.'];
+                }
+            } finally {
+                if (is_file($partial)) {
+                    @unlink($partial);
+                }
             }
             @file_put_contents($root.DIRECTORY_SEPARATOR.'logs'.DIRECTORY_SEPARATOR.'backup-'.$now->format('Y-m').'.log', ClinicTime::iso($now)." ok {$name}\n", FILE_APPEND);
             $this->prune($root.DIRECTORY_SEPARATOR.'backups');
 
             return ['ok' => true, 'error' => null];
-        } catch (\Throwable $e) {
-            return ['ok' => false, 'error' => mb_substr($e->getMessage(), 0, 500)];
+        } catch (\Throwable) {
+            return ['ok' => false, 'error' => 'The backup location could not be written.'];
         }
     }
 
     /** Backups outside the GFS rotation (ADR-099; it replaced ADR-052's "latest 60"). */
     private function prune(string $backups): void
     {
-        $files = glob($backups.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'cliniq-*.zip') ?: [];
+        $files = glob($backups.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'cliniq-*.zip*') ?: [];
         foreach (BackupRetention::expired($files, CarbonImmutable::now()) as $old) {
             @unlink($old);
         }
