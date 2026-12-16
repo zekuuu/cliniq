@@ -51,7 +51,7 @@ export function verifyBackup(actor?: SessionUser): Promise<BackupStatusView> {
   return announce(verifyLatestBackup(actor))
 }
 
-/** "Back up now" to every enabled location. In the mock layer it records the run; the real job is backend-phase work. */
+/** "Back up now" to every enabled location. The mock records the simulated run. */
 export function backUpNow(actor?: SessionUser): Promise<BackupStatusView> {
   return announce(recordBackupNow(actor))
 }

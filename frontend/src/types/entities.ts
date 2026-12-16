@@ -415,10 +415,13 @@ export interface Report {
 }
 
 export interface BackupLog {
+  id?: string
   lastRun: ISODateTime
   fileSizeBytes: number
   status: 'ok' | 'failed'
   verifiedByUserId: string | null
+  encrypted?: boolean
+  keyFingerprint?: string | null
   /** The backup locations' labels as they were when this run wrote to them. Absent on older runs. PROVISIONAL, pending the ERD. */
   locationNames?: string[]
 }

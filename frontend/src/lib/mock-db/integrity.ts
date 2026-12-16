@@ -780,7 +780,7 @@ export function checkSeedIntegrity(seed: MockDbSeed): string[] {
 
   list('backupLogs').forEach((b, i) => {
     const w = `backupLogs[${i}]`
-    checkFields(w, b, FIELDS.backupLogs, ['locationNames'])
+    checkFields(w, b, FIELDS.backupLogs, ['locationNames', 'encrypted', 'keyFingerprint'])
     relDateTime(`${w}.lastRun`, b.lastRun)
     oneOf(`${w}.status`, b.status, ENUMS.backupStatus)
     userRef(`${w}.verifiedByUserId`, b.verifiedByUserId, true)

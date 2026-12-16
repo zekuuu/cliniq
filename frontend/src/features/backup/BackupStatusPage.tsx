@@ -102,15 +102,23 @@ export function BackupStatusPage() {
     // A backup can take a while; one toast says it is running, then turns into the result (ADR-083).
     notify.loading('Backing up…', { id: 'backup-now' })
     try {
-      setUpdated(await backUpNow(viewer))
+      const result = await backUpNow(viewer)
+      setUpdated(result)
+      locations.reload()
+      if (result.latest?.status === 'failed') {
+        notify.error('The backup failed', { id: 'backup-now' })
+        return
+      }
       setBackedUp(true)
       notify.success('Backup recorded', {
         id: 'backup-now',
         description:
           "Each location's result is under Backup locations. Check the files, then mark it verified.",
       })
-      locations.reload()
     } catch (caught) {
+      setUpdated(null)
+      reload()
+      locations.reload()
       notify.apiError(caught, 'The backup did not run. Please try again.', { id: 'backup-now' })
     } finally {
       setBackingUp(false)
@@ -149,9 +157,24 @@ export function BackupStatusPage() {
 
   const current = updated ?? data
   const latest = current.latest
+  const encryptionWarning =
+    current.backupKeyInstalled === false
+      ? 'Add the backup key first.'
+      : latest?.status === 'ok' && latest.encrypted !== true
+        ? 'The latest backup is not encrypted.'
+        : null
+  const warning = encryptionWarning && (
+    <p role="status" className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+      <Badge tone="warning" variant="soft">
+        {encryptionWarning}
+      </Badge>
+      {current.backupKeyInstalled === false && 'Ask the person who set up CLINIQ to install it.'}
+    </p>
+  )
   if (!latest)
     return (
       <div className="mx-auto max-w-page-narrow px-4 pt-10 pb-8 sm:px-8">
+        {warning}
         <EmptyState
           icon="shieldPlus"
           title="No backups recorded yet"
@@ -207,6 +230,7 @@ export function BackupStatusPage() {
           </Badge>
         </div>
       </Card>
+      {warning}
       <Card>
         <CardHeader title="Latest backup" icon={<Icon name="shieldPlus" />} />
         <CardBody className="flex flex-col gap-5">
@@ -232,6 +256,24 @@ export function BackupStatusPage() {
                   : ''}
               </dd>
             </div>
+            {latest.status === 'ok' && (
+              <div>
+                <dt className="text-xs font-semibold text-text-secondary">Encryption</dt>
+                <dd>
+                  <Badge tone={latest.encrypted ? 'success' : 'warning'} variant="soft">
+                    {latest.encrypted ? 'Encrypted' : 'Not encrypted'}
+                  </Badge>
+                </dd>
+              </div>
+            )}
+            {latest.keyFingerprint && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold text-text-secondary">Key fingerprint</dt>
+                <dd className="font-mono text-sm break-all text-text-primary">
+                  {latest.keyFingerprint}
+                </dd>
+              </div>
+            )}
           </dl>
           <BackupScheduleNote schedule={current.schedule} />
           {current.recentFailure && current.recentFailure.lastRun !== latest.lastRun && (
@@ -249,7 +291,8 @@ export function BackupStatusPage() {
               </li>
               <li>Check that the file size is plausible compared with the previous backup.</li>
               <li>
-                Record the verification, then notify the School Clinician if anything is missing.
+                Record the verification and tell the School Clinician if anything is missing.
+                Restoring requires the private key held offline by the Principal or IT.
               </li>
             </ol>
           </section>
@@ -258,9 +301,9 @@ export function BackupStatusPage() {
               Recent runs
             </h2>
             <ol className="mt-2 divide-y divide-border rounded-md border border-border">
-              {current.history.slice(0, 5).map((run) => (
+              {current.history.slice(0, 5).map((run, index) => (
                 <li
-                  key={run.lastRun}
+                  key={run.id ?? run.lastRun + index}
                   className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
                 >
                   <span className="text-text-primary">
@@ -272,6 +315,16 @@ export function BackupStatusPage() {
                       </span>
                     ) : null}
                   </span>
+                  {run.status === 'ok' && (
+                    <Badge tone={run.encrypted ? 'success' : 'warning'} variant="soft">
+                      {run.encrypted ? 'Encrypted' : 'Not encrypted'}
+                    </Badge>
+                  )}
+                  {run.keyFingerprint && (
+                    <span className="font-mono text-xs break-all text-text-secondary">
+                      Key fingerprint {run.keyFingerprint}
+                    </span>
+                  )}
                   <span
                     className={
                       run.status === 'failed' ? 'font-semibold text-error' : 'text-text-secondary'

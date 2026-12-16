@@ -4584,7 +4584,10 @@ function reportData(s: DbState, type: ReportType, range: { from: ISODate; to: IS
 export type BackupStatusView = BackupStatus & {
   verifiedByName: string | null
   schedule?: BackupSchedule
+  backupKeyInstalled?: boolean
 }
+
+const SAMPLE_BACKUP_KEY = '7a6e1d449ba3bc243e1f73c4d2a6ed09'
 
 /** Mock: no scheduler runs in the browser, so it reports one that does (ADR-098). */
 function backupScheduleOf(s: DbState): BackupSchedule {
@@ -4617,6 +4620,7 @@ export function getBackupStatus(): Promise<BackupStatusView> {
       ...status,
       verifiedByName: userName(s, status.latest?.verifiedByUserId ?? null),
       schedule: backupScheduleOf(s),
+      backupKeyInstalled: true,
     }
   })
 }
@@ -4627,13 +4631,14 @@ export function verifyLatestBackup(actor?: SessionUser): Promise<BackupStatusVie
     const by = actorOr(actor)
     const latest = must(backupStatus(s).latest, 'Backup')
     if (latest.status === 'failed') throw new BackupFailedError()
-    const record = must(
-      s.backupLogs.find((b) => b.lastRun === latest.lastRun),
-      'Backup',
-    )
-    record.verifiedByUserId = by.id
-    audit(s, by, 'update', { type: 'backup', id: record.lastRun }, 'Verified backup')
-    return { ...backupStatus(s), verifiedByName: userName(s, by.id), schedule: backupScheduleOf(s) }
+    latest.verifiedByUserId = by.id
+    audit(s, by, 'update', { type: 'backup', id: latest.lastRun }, 'Verified backup')
+    return {
+      ...backupStatus(s),
+      verifiedByName: userName(s, by.id),
+      schedule: backupScheduleOf(s),
+      backupKeyInstalled: true,
+    }
   })
 }
 
@@ -4652,7 +4657,7 @@ export class NoBackupLocationError extends Error {
 /**
  * "Back up now" (panel review BK-2, ADR-052). MOCK ONLY: it "runs" to every enabled location, each
  * succeeding when its drive was found, and records one backup log that succeeded when any location
- * did. The real job (writing the zip into `<location>\.cliniq\backups\…`) is backend-phase work.
+ * did, matching the backup service's result contract.
  */
 export function recordBackupNow(actor?: SessionUser): Promise<BackupStatusView> {
   return write('back up now', (s) => {
@@ -4669,10 +4674,13 @@ export function recordBackupNow(actor?: SessionUser): Promise<BackupStatusView> 
     const lastOk = backupStatus(s).history.find((b) => b.status === 'ok')
     // The names are copied, so the history still reads them after a location is disabled.
     const record = {
+      id: String(s.backupLogs.length + 1),
       lastRun: at,
       fileSizeBytes: ok ? Math.round((lastOk?.fileSizeBytes ?? 18_000_000) * 1.002) : 0,
       status: ok ? ('ok' as const) : ('failed' as const),
       verifiedByUserId: null,
+      encrypted: ok,
+      keyFingerprint: ok ? SAMPLE_BACKUP_KEY : null,
       locationNames: enabled.map((l) => l.label),
     }
     s.backupLogs.push(record)
@@ -4683,7 +4691,12 @@ export function recordBackupNow(actor?: SessionUser): Promise<BackupStatusView> 
       { type: 'backup', id: record.lastRun },
       `Backup started from the Backup page (${enabled.length} ${enabled.length === 1 ? 'location' : 'locations'})`,
     )
-    return { ...backupStatus(s), verifiedByName: null, schedule: backupScheduleOf(s) }
+    return {
+      ...backupStatus(s),
+      verifiedByName: null,
+      schedule: backupScheduleOf(s),
+      backupKeyInstalled: true,
+    }
   })
 }
 

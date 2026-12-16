@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getDashboardSummary,
   getMockToday,
@@ -19,6 +19,9 @@ import { addDays, todayISO } from '../../lib/dates'
 import { renderWithRouter } from '../../test/renderWithRouter'
 import { UserFormPage } from '../user-management/UserFormPage'
 import { UserListPage } from '../user-management/UserListPage'
+import { ok, stubApi } from '../../lib/api/http/testFetch'
+import { forgetApiSession, startMockSession as startApiSession } from '../../lib/api/http/auth'
+import { BackupStatusPage } from './BackupStatusPage'
 
 /** Panel review part 6: Backup for both roles, Back up now, the stale alert, password re-entry, no default role. */
 
@@ -33,6 +36,12 @@ beforeEach(() => {
   resetMockAuth()
 })
 
+afterEach(() => {
+  forgetApiSession()
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
 describe('Backup for both roles (ADR-037, D12)', () => {
   it('opens the Backup page for the Admin, with Back up now', async () => {
     render(
@@ -44,6 +53,9 @@ describe('Backup for both roles (ADR-037, D12)', () => {
       await screen.findByRole('heading', { name: 'Backup Verification' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back up now' })).toBeInTheDocument()
+    expect(screen.getAllByText('Encrypted').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Not encrypted').length).toBeGreaterThan(0)
+    expect(screen.getByText(/private key held offline by the Principal or IT/)).toBeInTheDocument()
   })
 
   it('records a successful run for either role, audit-logged', async () => {
@@ -51,13 +63,77 @@ describe('Backup for both roles (ADR-037, D12)', () => {
     await recordBackupNow(ADMIN)
     await recordBackupNow(STAFF)
     expect(db().backupLogs.length).toBe(before + 2)
-    expect(db().backupLogs.at(-1)).toMatchObject({ status: 'ok', verifiedByUserId: null })
+    expect(db().backupLogs.at(-1)).toMatchObject({
+      status: 'ok',
+      verifiedByUserId: null,
+      encrypted: true,
+    })
     expect(
       getRecordedAuditEntries().map((e) => [e.userId, e.actionType, e.targetRecord?.type]),
     ).toEqual([
       ['user-admin-01', 'create', 'backup'],
       ['user-staff-01', 'create', 'backup'],
     ])
+  })
+
+  it.each([ADMIN, STAFF])('reads encryption status for $role in API mode', async (viewer) => {
+    const fingerprint = '7a6e1d449ba3bc243e1f73c4d2a6ed09'
+    const latest = {
+      id: '2',
+      lastRun: '2026-11-29T16:00:00+08:00',
+      fileSizeBytes: 1,
+      status: 'ok',
+      verifiedByUserId: null,
+      encrypted: true,
+      keyFingerprint: fingerprint,
+    }
+    stubApi((path) => {
+      if (path === '/api/backups/status')
+        return ok({
+          latest,
+          needsVerification: true,
+          history: [
+            latest,
+            {
+              ...latest,
+              id: '1',
+              lastRun: '2026-11-28T16:00:00+08:00',
+              encrypted: false,
+              keyFingerprint: null,
+            },
+          ],
+          backupKeyInstalled: false,
+          verifiedByName: null,
+        })
+      if (path === '/api/backups/locations') return ok({ locations: [] })
+    })
+    startApiSession(viewer)
+    render(
+      <MemoryRouter initialEntries={['/backup']}>
+        <AppRoutes user={viewer} onLogout={() => {}} />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText(/Add the backup key first/)).toBeInTheDocument()
+    expect(screen.getAllByText('Encrypted')).toHaveLength(2)
+    expect(screen.getByText('Not encrypted')).toBeInTheDocument()
+    expect(screen.getByText(fingerprint)).toBeInTheDocument()
+  })
+
+  it('warns before the first run when the public key is missing', async () => {
+    stubApi((path) => {
+      if (path === '/api/backups/status')
+        return ok({
+          latest: null,
+          history: [],
+          needsVerification: false,
+          backupKeyInstalled: false,
+        })
+      if (path === '/api/backups/locations') return ok({ locations: [] })
+    })
+    startApiSession(STAFF)
+    renderWithRouter(<BackupStatusPage />)
+    expect(await screen.findByText('No backups recorded yet')).toBeInTheDocument()
+    expect(screen.getByText(/Add the backup key first/)).toBeInTheDocument()
   })
 })
 

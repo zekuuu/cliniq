@@ -725,7 +725,7 @@ export interface BackupStatus {
 }
 
 export function backupStatus(state: DbState): BackupStatus {
-  const history = [...state.backupLogs].sort((a, b) => b.lastRun.localeCompare(a.lastRun))
+  const history = [...state.backupLogs].reverse().sort((a, b) => b.lastRun.localeCompare(a.lastRun))
   const latest = history[0] ?? null
   return {
     latest,

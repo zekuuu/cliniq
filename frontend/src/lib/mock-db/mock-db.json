@@ -5848,6 +5848,8 @@
     {
       "lastRun": { "daysAgo": 1, "time": "02:00" },
       "fileSizeBytes": 18412544,
+      "encrypted": true,
+      "keyFingerprint": "7a6e1d449ba3bc243e1f73c4d2a6ed09",
       "status": "ok",
       "verifiedByUserId": null
     }
