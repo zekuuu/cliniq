@@ -407,3 +407,7 @@ Settings gains a "Holidays" section (last successful sync, the source in plain w
 ### ADR-104: Remove the PE/Sports referral flow
 
 Remove the PE/Sports referral page, API and table. Keep Visits and Sports Reports unchanged; the former page URL and API route return not found. The schema has 46 tables, 51 diagrammed relationships and 255 constraint cases. Thursday, December 03, 2026 — 06:45 PHT. [ADR-104](ADR-104-Remove-PE-Sports-Referrals.md)
+
+### ADR-105: Encrypted backups, command-line restore and machine readiness
+
+Encrypt backups before copying them to any location, with the public key on the clinic PC and the private key held offline for command-line restore. The Principal is primary and IT is alternate. Zean chose libsodium, `.zip.enc`, offline custody without a passphrase, and the missing-key warning on Backup. Command-line restore and machine readiness are pending. Wednesday, December 16, 2026 — 00:47:07 PHT. [ADR-105](ADR-105-Encrypted-Backups-And-Command-Line-Restore.md)
