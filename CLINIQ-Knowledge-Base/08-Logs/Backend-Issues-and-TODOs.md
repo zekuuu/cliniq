@@ -6,11 +6,13 @@ Everything open about the backend lives here: the Laravel API, the database buil
 
 ## Open work at a glance
 
-Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 0 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 25 · VERIFY 0 | Done: 50 (recounted Thursday, December 03, 2026 — 06:55 PHT: ADR-104 canonical SRS/data-requirements DOC added; Tuesday, December 01, 2026 — merge of ADR-102 and ADR-103: the stale-lock FIX and the stale-lock LATER are both resolved by the 10-minute locks).
+Open: FIX 0 · AUDIT 0 · DOC 1 · DECIDE 1 · LATER 21 · FIX-FRONTEND 0 | Notes: NOTE 25 · VERIFY 0 | Done: 51 (recounted Wednesday, December 16, 2026 — 00:17:33 PHT for ADR-105 and backup work cleanup).
 
 - [ ] **[DOC]** **Groupmate: review PE-referral data requirements after ADR-104** (logged Thursday, December 03, 2026 — 06:55 PHT). The removed `pe_referrals` table changes the source for the groupmate-owned SRS data requirements: review DR-029 and DR-041 and the unnumbered wording TBD, alongside FR-034. Please decide and update the SRS; no canonical document was edited in this change. Frontend counterpart: [Frontend-Issues-and-TODOs.md](./Frontend-Issues-and-TODOs.md) (Project Plan FR-04 and Figure 21). [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md)
 
 **Open `FIX` items:** none.
+
+- [ ] **[DECIDE]** **Encrypted backup, restore and readiness implementation (ADR-105)** (logged Wednesday, December 16, 2026 — 00:17:33 PHT). Restore workflow and database privileges, readiness output and account detection, and security-review choices await Zean's answers. Update Wednesday, December 16, 2026 — 00:47:07 PHT: confirmed and built the file and key handling. Check the clinic machine's actual settings and grants at handover. [session](Agent-Sessions/2026-12-16-backend-encrypted-backup-implementation.md)
 
 - **[NOTE]** **Leftover `pe_referrals` grant on upgraded databases** (logged Thursday, December 03, 2026 — 08:09 PHT). The drop migration removes the table, but MariaDB keeps `cliniq_app`'s table grant (`GRANT UPDATE, DELETE ON <db>.pe_referrals`). It is harmless, because no table exists. The migration account has no GRANT OPTION, so a migration cannot remove it. To tidy, root may run `REVOKE UPDATE, DELETE ON cliniq.pe_referrals FROM 'cliniq_app'@'localhost';` (not run in this session). Session: [session](Agent-Sessions/2026-12-03-backend-pe-referral-db-audit.md)
 
@@ -110,6 +112,8 @@ Backend entries that were logged in the frontend file, moved here unchanged. Ses
 - [ ] **[LATER]** **Temporary-task test on the development PC** (logged Tuesday, December 01, 2026 — 09:49 PHT). Zean approved installing "CLINIQ Scheduler Test", running it once, reading `status`, and removing it. The agent's shell was not elevated, so the test was not run. The commands, for an administrator terminal, are in the session log. Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
 
 ## Done
+
+- [x] **[DONE]** **Remove backup work files even when writing history fails, and keep raw dump errors out of the backup log** (logged Wednesday, December 16, 2026 — 00:17:33 PHT). Resolved Wednesday, December 16, 2026 — 00:17:33 PHT. The backup run deletes its work files before writing history or audit rows. The database dump reports its exit code without the child process's error text. [session](Agent-Sessions/2026-12-16-backend-backup-encryption-security.md)
 
 - [x] **[DONE]** **A stale scheduler lock can stop backups for up to a day** (logged Tuesday, December 01, 2026 — 09:49 PHT). `withoutOverlapping()` on `cliniq:backup --if-due` and `cliniq:sync-holidays` (`routes/console.php`) holds a cache lock for Laravel's default 1440 minutes. If the PC is switched off during a run (about a second each minute), the lock stays. Laravel then skips that job, and its heartbeat, until the lock expires; the 16:00 backup is missed meanwhile. Workaround, documented in Environment-Setup.md, "Scheduler on Windows": `php artisan schedule:clear-cache`. A code fix (a shorter lock, such as `withoutOverlapping(10)`) needs Zean's decision; no backend change was made (ADR-103, Q11). For the holiday sync's own lock in `CalendarService::sync`, see the ADR-102 note on the holiday-sync branch. Resolved Tuesday, December 01, 2026 — 09:58 PHT: Zean had it fixed on `feat/holiday-sync-settings` (ADR-102) with `withoutOverlapping(10)` on the backup and holiday jobs, so a lock left by a power-off clears itself after 10 minutes (in effect once that branch is merged); `schedule:clear-cache` still clears it at once (Environment-Setup.md troubleshooting). Session: [2026-12-01-backend-scheduler-install](Agent-Sessions/2026-12-01-backend-scheduler-install.md)
 

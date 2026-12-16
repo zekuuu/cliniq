@@ -1,5 +1,13 @@
 # Backend Changelog
 
+| Wednesday, December 16, 2026 — 09:59:50 PHT | Added a single guided first-time backup key setup command, with the private key written to the chosen USB path and the public key installed automatically. Simplified the clinic PC handover instructions and tested the command. | [session](Agent-Sessions/2026-12-16-backend-one-command-key-setup.md) |
+
+| Wednesday, December 16, 2026 — 09:51:49 PHT | Clarified ADR-105 handover for a single CLINIQ computer. The installer runs the key commands on the clinic PC and saves the private key straight to the holder's removable drive. The key generation error now points to the clinic database setup. | [session](Agent-Sessions/2026-12-16-backend-clinic-pc-key-handover.md) |
+
+| Wednesday, December 16, 2026 — 00:47:07 PHT | ADR-105 backs up through a single encrypted archive, with a public-key installation and rotation command, offline pair generation, a key custody check, mixed GFS retention and two backup history columns. Production fails before dumping if the key is missing. | [session](Agent-Sessions/2026-12-16-backend-encrypted-backup-implementation.md) |
+
+| Wednesday, December 16, 2026 — 00:17:33 PHT | Backup work files are removed before database and audit logging. Dump failures store a short message without raw process output. Regression tests cover a successful run, a partial dump and failed audit logging. ADR-105 records the approved encryption and restore scope with implementation pending. | [session](Agent-Sessions/2026-12-16-backend-backup-encryption-security.md) |
+
 | Thursday, December 03, 2026 — 08:09 PHT | PE/Sports referral audit of migrations, seeders, factories, fixtures and setup scripts: no seeder, factory or fixture inserts or expects PE data. Removed the stale DevelopmentSeeder comment and set `tools/load/app-grants.php` to expect 46 tables; noted the leftover dropped-table grant in `tools/load/README.md`. The create and drop migrations stay for history and rollback. Fresh install, rollback, upgrade and re-migrate verified on scratch `cliniq_check_pe`; `db-checks.php` ALL PASS. | [session](Agent-Sessions/2026-12-03-backend-pe-referral-db-audit.md) |
 | Thursday, December 03, 2026 — 07:18 PHT | ADR-104 removes the PE/Sports referral API and drops `pe_referrals` with a reversible migration; historical audit labels remain readable. Reference and migrated schemas match at 46 tables / 441 columns; 255 constraint tests pass. | [session](Agent-Sessions/2026-12-03-drop-pe-sports-referral.md) |
 
