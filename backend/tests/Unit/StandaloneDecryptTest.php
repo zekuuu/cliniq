@@ -64,6 +64,18 @@ it('opens a CLINIQ backup with a single copied script and refuses to overwrite o
             ->and(file_exists($folder.'/missing.zip'))->toBeFalse();
     }
     $output = $folder.'/restored.zip';
+    $missingKey = portableCommand($folder, [$archive, $folder.'/absent.key', '--out='.$output]);
+    expect($missingKey->getExitCode())->toBe(1)
+        ->and($missingKey->getErrorOutput())->toContain('private key file could not be opened')
+        ->and(file_exists($output))->toBeFalse();
+
+    $invalidKeyPath = $folder.'/invalid.key';
+    file_put_contents($invalidKeyPath, 'not a CLINIQ key');
+    $invalidKey = portableCommand($folder, [$archive, $invalidKeyPath, '--out='.$output]);
+    expect($invalidKey->getExitCode())->toBe(1)
+        ->and($invalidKey->getErrorOutput())->toContain('The file is not a valid CLINIQ backup private key.')
+        ->and(file_exists($output))->toBeFalse();
+
     $decrypt = portableCommand($folder, [$archive, $key, '--out='.$output]);
     expect($decrypt->getExitCode())->toBe(0, $decrypt->getErrorOutput())->and(hash_file('sha256', $output))->toBe(hash_file('sha256', $plain));
     $existing = portableCommand($folder, [$archive, $key, '--out='.$output]);

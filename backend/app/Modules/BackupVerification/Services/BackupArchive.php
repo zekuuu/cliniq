@@ -25,7 +25,7 @@ final class BackupArchive
     public static function requireSodium(): void
     {
         if (! extension_loaded('sodium')) {
-            throw new BackupFormatException('Encrypted backups need PHP sodium. Ask IT to enable extension=sodium in php.ini.');
+            throw new BackupFormatException('Encrypted backups need PHP sodium. On Windows, use C:\xampp\php\php.exe and ask IT to enable extension=sodium in its php.ini.');
         }
     }
 

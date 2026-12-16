@@ -15,7 +15,9 @@ final class BackupKeyFile
     {
         $contents = is_file($path) ? @file_get_contents($path, length: 128) : false;
         if (! is_string($contents)) {
-            throw new BackupFormatException($message);
+            throw new BackupFormatException($header === self::PRIVATE_HEADER
+                ? 'The CLINIQ backup private key file could not be opened. Check the path and make sure its drive is connected.'
+                : $message);
         }
         try {
             if (! str_starts_with($contents, $header)) {
