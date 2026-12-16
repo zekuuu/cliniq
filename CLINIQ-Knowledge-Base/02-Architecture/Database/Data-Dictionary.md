@@ -906,12 +906,14 @@ One row per backup run, written by the backend's backup service (`BackupService`
 | `ran_at` | `datetime` | no |  |  |
 | `file_name` | `varchar(255)` | yes | NULL |  |
 | `file_size_bytes` | `bigint unsigned` | yes | NULL |  |
-| `sha256` | `char(64)` | yes | NULL | Checksum of the dump, for the restore check. |
+| `sha256` | `char(64)` | yes | NULL | Checksum of the stored backup file. The ZIP manifest records the SQL dump checksum separately. |
 | `status` | `varchar(6)` | no |  |  |
 | `error_message` | `varchar(500)` | yes | NULL |  |
 | `verified_by_user_id` | `bigint unsigned` | yes | NULL |  |
 | `verified_at` | `datetime` | yes | NULL | Nurse confirmation time. A failed run cannot be verified (CHECK). |
 | `created_at` | `datetime` | no | current_timestamp() |  |
+| `encrypted` | `tinyint(1)` | no | 1 | Existing rows were marked 0 by the migration. New failures without an archive and local plain-file test runs explicitly record 0. |
+| `key_fingerprint` | `varchar(32)` | yes | NULL | Short SHA-256 fingerprint of the public key used for the stored file (ADR-105). |
 
 **Indexes:** `idx_backup_ran_at` (`ran_at`); UNIQUE `uq_backup_run_key` (`run_key`)
 

@@ -6,7 +6,7 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: [ADR-037](../06-Decisio
 
 ```mermaid
 flowchart TD
-    A([Daily time or catch-up, sign-out, or Back up now]) --> B[Zip written to each enabled location]
+    A([Daily time or catch-up, sign-out, or Back up now]) --> B[Encrypt the ZIP and copy it to each enabled location]
     B --> C[".cliniq/backups/YYYY/MM; GFS rotation kept"]
     C --> D[Status on the Backup screen and Dashboard]
     D --> E{Good backup in the last 48 hours?}
@@ -20,4 +20,10 @@ flowchart TD
     K -- Yes --> M[Notify the School Clinician] --> A
 ```
 
-The three checklist steps are the ones on the Backup screen today. A step-by-step **restore** procedure (reinstalling on a new PC and loading a backup) is not written yet; it was planned with backend phase B10, which is built without it. When it is, `APP_KEY` must come from the password-protected key file, or every authenticator stops working ([Environment Setup](../04-Development/Environment-Setup.md#authenticator-recovery-the-encryption-key-and-the-administrators-break-glass)).
+The three checklist steps are the ones on the Backup screen today. Production backup files use `.zip.enc`. The Principal or IT can check a copy of the offline private key against the newest backup with `php artisan cliniq:backup-key-check --private-key=E:\private.key`. The check opens the header and verifies the first encrypted block. A full restore drill also exercises the remaining file, ZIP manifest and database import.
+
+[ADR-105](../06-Decisions/ADR-105-Encrypted-Backups-And-Command-Line-Restore.md) approves the following handover flow. The full restore command and its database procedure are pending implementation and verification.
+
+1. On a fresh clinic PC, reinstall CLINIQ and restore the original `APP_KEY` from its separately protected copy. A new key cannot read the existing authenticator secrets. See [Authenticator recovery](../04-Development/Environment-Setup.md#authenticator-recovery-the-encryption-key-and-the-administrators-break-glass).
+2. Bring the selected encrypted backup and have the Principal or IT provide the private key matching the header fingerprint. Keep keys from earlier rotations for backups that still use them.
+3. Use the clinic PC's command line to run the restore, then check the restored data before putting the clinic back into service. Record the restore drill and return the key to offline custody.

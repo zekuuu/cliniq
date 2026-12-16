@@ -616,6 +616,8 @@ erDiagram
         varchar run_key UK
         datetime ran_at
         bigint file_size_bytes
+        boolean encrypted
+        varchar key_fingerprint "nullable"
         varchar status "ok, failed"
         bigint verified_by_user_id FK
     }
@@ -1008,6 +1010,7 @@ These are deliberate, and came with the approval (ADR-057).
 
 - **Migration order** (matches `Reference-Schema.sql`): `users`, `password_histories`, `recovery_codes`, `system_settings`, `reference_settings`, `number_sequences`, `school_years`, `grade_levels`, `complaint_types`, `triage_steps`, `student_import_batches`, `students`, `student_health_entries`, `emergency_contacts`, `student_record_reviews`, `personnel`, `personnel_health_entries`, `personnel_emergency_contacts`, `staff_record_reviews`, `inventory_items`, `inventory_batches`, `inventory_item_allergy_words`, `inventory_item_symptom_tags`, `visits`, `visit_extra_complaints`, `excuse_letters`, `triage_checks`, `incidents`, `incident_vital_readings`, `hospital_referrals`, `parent_notification_attempts`, `incident_report_approvals`, `follow_ups`, `treatment_item_lines`, `inventory_transactions`, `inventory_transaction_batches`, `sports_reports`, `sports_report_students`, `backup_logs`, `backup_locations`, `backup_location_results`, `holidays`, `holiday_sync_runs`, `calendar_events`, `issue_reports`, `audit_logs`. `visits` and `incidents` point at each other (ADR-036), so `fk_visits_escalated_incident` is added after both.
 - **One migration per module**, in that module's folder, loaded with `loadMigrationsFrom`, so the modular structure of ADR-009 reaches the database layer.
+- **ADR-105:** `backup_logs.encrypted` defaults to true for new rows. The migration marks existing rows false. Nullable `key_fingerprint` identifies the key used for an encrypted file. The size and checksum describe the stored file. Apply the same field notes to the Lucid backup entity.
 - **CHECK constraints** have no fluent builder: add them with `DB::statement('ALTER TABLE ... ADD CONSTRAINT ... CHECK (...)')` in the same migration, copying from `Reference-Schema.sql`.
 - **Generated columns:** `->storedAs('...')`. **Composite foreign keys:** `$table->foreign(['visit_id','student_id'])->references(['id','student_id'])->on('visits')`.
 - **Config:** `app.timezone = 'Asia/Manila'`; `database.connections.mysql.timezone = '+08:00'`; `charset = utf8mb4`, `collation = utf8mb4_unicode_ci`; strict mode on. Use Laravel's `mariadb` driver.

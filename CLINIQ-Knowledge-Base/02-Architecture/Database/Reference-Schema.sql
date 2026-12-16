@@ -881,6 +881,8 @@ CREATE TABLE backup_logs (
   verified_by_user_id  BIGINT UNSIGNED NULL,
   verified_at          DATETIME        NULL,
   created_at           DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  encrypted            TINYINT(1)      NOT NULL DEFAULT 1,
+  key_fingerprint      VARCHAR(32)     NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_backup_run_key (run_key),
   KEY idx_backup_ran_at (ran_at),

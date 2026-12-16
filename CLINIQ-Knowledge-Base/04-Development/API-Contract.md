@@ -910,6 +910,7 @@ Both roles see the status, run and verify backups and read the locations (ADR-03
 
 #### `GET /api/backups/status`
 - Roles: S, A. Response: `BackupStatusView`, with `schedule: { nextAt, missed, schedulerRunning, schedulerLastSeenAt }` (ADR-098, Monday, November 30, 2026 — 05:25 PHT; also with `?summary=1`): the next daily backup time (the `backup_time` setting, 16:00 by default, ADR-099), whether no backup has run since the last one, and whether the scheduler checked within a day.
+- ADR-105 adds `encrypted: boolean` and `keyFingerprint: string | null` to backup records. The full response also includes `backupKeyInstalled: boolean`.
 - Copies: `getBackupStatus` (`api.ts:2418`); tests: none.
 
 #### `POST /api/backups/verify-latest`
@@ -924,6 +925,7 @@ Both roles see the status, run and verify backups and read the locations (ADR-03
 - Response: `BackupStatusView`.
 - Errors: 409 `no_backup_location`; 409 `backup_running`, "A backup is already running. Try again in a few minutes." while another backup (nightly, Back up now or sign-out) holds the 60-minute backup lock (Tuesday, December 01, 2026 — 10:05 PHT, ADR-102 follow-up).
 - Audit: `create backup`, "Backup started from the Backup page (N locations)".
+- ADR-105: 409 `backup_key_missing` when a public key is missing. The failed run is logged before the response, without dumping the database.
 - Copies: `recordBackupNow` (`api.ts:2448`); tests: `AccessAndBackup`, `StaffComplaintsBackupDecisions`, `auditCoverage`. The real job replaces the mock's fake result (ADR-052).
 
 #### `GET /api/backups/folders`
