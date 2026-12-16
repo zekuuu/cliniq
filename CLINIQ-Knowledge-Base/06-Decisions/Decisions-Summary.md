@@ -412,6 +412,12 @@ Remove the PE/Sports referral page, API and table. Keep Visits and Sports Report
 
 Encrypt backups before copying them to any location, with the public key on the clinic PC and the private key held offline for command-line restore. The Principal is primary and IT is alternate. Zean chose libsodium, `.zip.enc`, offline custody without a passphrase, and the missing-key warning on Backup. Command-line restore and machine readiness are pending. Wednesday, December 16, 2026 — 00:47:07 PHT. [ADR-105](ADR-105-Encrypted-Backups-And-Command-Line-Restore.md)
 
+Update Wednesday, December 16, 2026 — 16:09:09 PHT: ADR-106 delivered command-line restore. The Windows readiness command now reports system and CLINIQ storage protection, the public backup key, and the scheduled task. The manual USB drill remains the recovery exercise. [Session](../08-Logs/Agent-Sessions/2026-12-16-windows-readiness-and-backup-review.md)
+
 ### ADR-106: Restore encrypted backups into a new database
 
 Restore defaults to a new database for inspection. IT can run a drill that cleans up the database or explicitly replace live InnoDB tables after a fresh encrypted backup. A portable PHP script decrypts backups offline. Wednesday, December 16, 2026 — 11:08:01 PHT. [ADR-106](ADR-106-Restore-Into-A-New-Database.md)
+
+### ADR-107 Backup operator attribution and Windows permissions
+
+Manual commands record the Windows process account and SID where available. A system backup triggered by sign-out links to the authenticated logout. IT can enforce Windows access checks before CLINIQ writes sensitive backup or restore files. Wednesday, December 16, 2026 — 16:30:47 PHT. [ADR-107](ADR-107-Backup-Operator-Attribution-And-Windows-Permissions.md)
