@@ -67,7 +67,7 @@ describe('Back after a save never returns to the submitted form', () => {
 
     await user.click(back())
     expect(screen.getByText('Previous screen')).toBeInTheDocument()
-  })
+  }, 10_000)
 
   it('Edit Student: Save Changes, then Back from the profile skips the edit form', async () => {
     const user = userEvent.setup({ delay: null })

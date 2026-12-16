@@ -231,7 +231,7 @@ describe('Visit Log', () => {
   })
 
   it('shows an empty state for a date range with no visits', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderWithRouter(<VisitLogListPage />)
 
     await screen.findByRole('heading', { name: 'Visit Log' })
@@ -269,7 +269,7 @@ describe('Visit Log', () => {
   })
 
   it('keeps the custom-range popover dismissable without applying a draft range', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderWithRouter(<VisitLogListPage />)
 
     await screen.findByRole('heading', { name: 'Visit Log' })

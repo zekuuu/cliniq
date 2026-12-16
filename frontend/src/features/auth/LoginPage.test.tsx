@@ -96,7 +96,7 @@ describe('LoginPage', () => {
   })
 
   it('says when a locked account can try again, in one message', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderLogin()
     await user.type(screen.getByLabelText(/Username/), 'demo.principal')
     for (let attempt = 0; attempt < 5; attempt++) {
