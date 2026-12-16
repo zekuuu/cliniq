@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Modules\BackupVerification\Services\BackupArchive;
 use App\Modules\BackupVerification\Services\BackupFormatException;
 use App\Modules\BackupVerification\Services\BackupKeys;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
@@ -97,6 +99,10 @@ it('refuses unsafe or occupied key paths and requires typed confirmation to rota
 });
 
 it('sets up the public key from one guided command while writing the private key to the chosen path', function () {
+    $locations = Mockery::mock(Builder::class);
+    $locations->shouldReceive('pluck')->with('path')->twice()->andReturn(collect());
+    DB::shouldReceive('table')->with('backup_locations')->twice()->andReturn($locations);
+
     $keys = app(BackupKeys::class);
     unlink($keys->installedPath());
     $private = $this->fixture.'/custody.key';
