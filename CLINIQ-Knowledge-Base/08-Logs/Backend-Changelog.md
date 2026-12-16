@@ -1,5 +1,13 @@
 # Backend Changelog
 
+| Wednesday, December 16, 2026 — 16:30:47 PHT | Manual backup and restore record the Windows process account. Sign-out backups use a single-use ticket and link to the authenticated logout. Optional NTFS checks protect backup and restore work folders and private-key creation. | [session](Agent-Sessions/2026-12-16-backup-operator-and-permissions.md) |
+
+| Wednesday, December 16, 2026 — 16:09:09 PHT | Added the read-only Windows readiness command under ADR-105. Kept manual USB restore drills and closed the automatic-restore proposal. | [session](Agent-Sessions/2026-12-16-windows-readiness-and-backup-review.md) |
+
+| Wednesday, December 16, 2026 — 16:05:33 PHT | Backup commands distinguish an unavailable private key file from a readable file with invalid key data. The standalone decrypt script uses the same wording. | [session](Agent-Sessions/2026-12-16-backup-key-file-message.md) |
+
+| Wednesday, December 16, 2026 — 15:50:03 PHT | Cleaned up stale imports in VisitController, isolated the key setup unit test from migration order, and pointed the Windows backup commands and sodium error to XAMPP PHP. | [session](Agent-Sessions/2026-12-16-usb-handover-and-verification-fixes.md) |
+
 | Wednesday, December 16, 2026 — 11:14:02 PHT | ADR-106 adds clinic-PC backup restore, a disposable drill, guarded live replacement with an encrypted safety backup and rollback guidance, and the portable decrypt script. | [session](Agent-Sessions/2026-12-16-backend-backup-restore-command.md) |
 
 | Wednesday, December 16, 2026 — 10:38:12 PHT | Added archive validation, manifest and SQL inventory checks, and a streaming MariaDB importer for the planned CLI restore. Verified a seeded backup round trip on a separate MariaDB instance. The command and optional workflows await the decisions in ADR-106. | [session](Agent-Sessions/2026-12-16-backend-backup-restore-preparation.md) |

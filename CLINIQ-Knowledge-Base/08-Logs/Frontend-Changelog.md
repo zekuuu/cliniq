@@ -1,5 +1,7 @@
 # Changelog
 
+| Wednesday, December 16, 2026 — 15:50:03 PHT | Removed simulated input delays in three previously timed-out tests and gave the visit-to-letter Back test ten seconds. The full Vitest rerun passed all 1,331 tests. | [session](Agent-Sessions/2026-12-16-usb-handover-and-verification-fixes.md) |
+
 | Wednesday, December 16, 2026 — 00:47:07 PHT | ADR-105 shows encryption status and fingerprints on the Backup page in mock and API modes. Staff and Admin see the missing-key warning there. The recovery checklist names the Principal and IT as the key holders. | [session](Agent-Sessions/2026-12-16-backend-encrypted-backup-implementation.md) |
 
 | Wednesday, December 16, 2026 — 00:17:33 PHT | Removed the temporary development-only Test toasts panel as scheduled by ADR-101. | [session](Agent-Sessions/2026-12-16-backend-backup-encryption-security.md) |
