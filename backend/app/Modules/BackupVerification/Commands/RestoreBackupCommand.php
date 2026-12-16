@@ -11,6 +11,8 @@ use App\Modules\BackupVerification\Services\BackupService;
 use App\Modules\BackupVerification\Services\RestoreDatabase;
 use App\Modules\BackupVerification\Services\RestoreFiles;
 use App\Modules\BackupVerification\Services\RestoreImport;
+use App\Modules\BackupVerification\Services\WindowsBackupPermissions;
+use App\Modules\BackupVerification\Services\WindowsOperator;
 use App\Shared\AuditLog\AuditAction;
 use App\Shared\AuditLog\AuditEvent;
 use App\Shared\AuditLog\AuditLogger;
@@ -85,6 +87,7 @@ final class RestoreBackupCommand extends Command
             if (strcasecmp($target, $live) === 0 || strcasecmp($target, 'cliniq_dev') === 0) {
                 throw new BackupFormatException('Choose a new database. The live and demo databases are reserved.');
             }
+            WindowsBackupPermissions::requirePrivateDirectory($root);
             if ($replace) {
                 $this->confirmReplacement($live, $filename, $keys);
             }
@@ -102,6 +105,12 @@ final class RestoreBackupCommand extends Command
                         throw new BackupFormatException('The clinic app could not be brought online.');
                     }
                     $this->info('Live database replaced. Everyone must sign in again.');
+                } else {
+                    try {
+                        $this->record($filename, $fingerprint, $this->option('drill') ? 'drill complete' : 'inspection restore complete in '.$target);
+                    } catch (BackupFormatException $error) {
+                        $this->warn($error->getMessage());
+                    }
                 }
                 $result = self::SUCCESS;
             } finally {
@@ -156,6 +165,7 @@ final class RestoreBackupCommand extends Command
         $created = false;
         $retain = false;
         try {
+            WindowsBackupPermissions::requirePrivateDirectory($work);
             $archive = $work.DIRECTORY_SEPARATOR.'backup.zip';
             $dump = $work.DIRECTORY_SEPARATOR.'cliniq.sql';
             $secret = BackupKeys::readPrivate((string) $this->option('private-key'));
@@ -391,7 +401,7 @@ final class RestoreBackupCommand extends Command
     private function record(string $filename, string $fingerprint, string $result): void
     {
         $log = storage_path('logs/restore.log');
-        $operator = preg_replace('/[\x00-\x1f\x7f]/', '?', (getenv('USERDOMAIN') ? getenv('USERDOMAIN').'\\' : '').(getenv('USERNAME') ?: getenv('USER') ?: 'unknown'));
+        $operator = WindowsOperator::identity();
         $line = ClinicTime::now()->toIso8601String().' | '.$filename.' | '.$fingerprint.' | '.$operator.' | '.$result.PHP_EOL;
         if (@file_put_contents($log, $line, FILE_APPEND | LOCK_EX) !== strlen($line)) {
             throw new BackupFormatException('The restore log could not be written at storage/logs/restore.log.');

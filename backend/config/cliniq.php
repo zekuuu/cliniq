@@ -42,4 +42,8 @@ return [
     /* The php.exe that runs the backup at sign-out under Apache (SignOutBackup); XAMPP's by default. */
     'php_path' => (string) env('CLINIQ_PHP_PATH', 'C:\\xampp\\php\\php.exe'),
 
+    'enforce_windows_backup_permissions' => (bool) env('CLINIQ_ENFORCE_WINDOWS_BACKUP_PERMISSIONS', false),
+
+    'windows_backup_trusted_sids' => (string) env('CLINIQ_WINDOWS_BACKUP_TRUSTED_SIDS', ''),
+
 ];

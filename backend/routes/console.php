@@ -7,6 +7,8 @@ use App\Modules\BackupVerification\Services\BackupFormatException;
 use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\BackupSchedule;
 use App\Modules\BackupVerification\Services\BackupService;
+use App\Modules\BackupVerification\Services\SignOutBackupTicket;
+use App\Modules\BackupVerification\Services\WindowsOperator;
 use App\Modules\Dashboard\Services\CalendarService;
 use App\Modules\UserManagement\Services\UserService;
 use App\Shared\FollowUps\FollowUpService;
@@ -67,11 +69,17 @@ Artisan::command('cliniq:reset-admin-password', function (UserService $users): i
 
 // The nightly backup (ADR-037) to every enabled location. The scheduler runs it with --if-due every
 // minute: it backs up once after 16:00, or within a minute of the PC starting if 16:00 was missed
-// (ADR-098). Sign-out starts it with --user and --role, so the audit entry names who signed out.
-Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=system} {--if-due : Only when no backup has run since the last nightly time} {--allow-unencrypted : Local development and tests only, when no key is installed}', function (BackupService $backups, BackupSchedule $schedule): int {
+// (ADR-098). Sign-out sends a single-use ticket through the worker's standard input.
+Artisan::command('cliniq:backup {--sign-out-job : Read a sign-out ticket from standard input} {--if-due : Only when no backup has run since the last nightly time} {--allow-unencrypted : Local development and tests only, when no key is installed}', function (BackupService $backups, BackupSchedule $schedule): int {
     $allowUnencrypted = (bool) $this->option('allow-unencrypted');
     if ($allowUnencrypted && ! app()->environment('local', 'testing')) {
         $this->error('The unencrypted backup override is only available in local development and tests.');
+
+        return 1;
+    }
+    $job = (bool) $this->option('sign-out-job');
+    if ($job && ($allowUnencrypted || $this->option('if-due'))) {
+        $this->error('The sign-out backup requires its own mode.');
 
         return 1;
     }
@@ -81,10 +89,20 @@ Artisan::command('cliniq:backup {--user= : The account that signed out} {--role=
             return 0;
         }
     }
-    $user = $this->option('user');
-    $role = $this->option('role');
+    $reason = null;
+    if ($job) {
+        $reference = stream_isatty(STDIN) ? null : SignOutBackupTicket::claim(rtrim((string) fgets(STDIN, 67), "\r\n"));
+        if ($reference === null) {
+            $this->error('The sign-out backup ticket is invalid, expired, or already used.');
+
+            return 1;
+        }
+        $reason = 'Sign-out backup, logout reference '.$reference;
+    } elseif (! $this->option('if-due')) {
+        $reason = 'Manual backup by '.WindowsOperator::identity();
+    }
     try {
-        $status = $backups->run(is_numeric($user) ? (int) $user : null, is_string($role) ? $role : 'system', $allowUnencrypted);
+        $status = $backups->run(null, 'system', $allowUnencrypted, $reason);
     } catch (BusinessRuleViolation|ApiError $e) {
         if ($e instanceof BusinessRuleViolation && $e->rule === 'backup_running' && $this->option('if-due')) {
             return 0; // another backup is running; the scheduled check skips quietly (ADR-102 follow-up)

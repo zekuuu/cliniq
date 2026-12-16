@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\BackupVerification\Commands\RestoreBackupCommand;
+use App\Modules\BackupVerification\Commands\SecurityCheckCommand;
 use App\Shared\Http\ApiError;
 use App\Shared\Http\ApiExceptionRenderer;
 use App\Shared\Http\BusinessRuleViolation;
@@ -26,7 +27,7 @@ use Illuminate\Support\Env;
 Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
-    ->withCommands([RestoreBackupCommand::class])
+    ->withCommands([RestoreBackupCommand::class, SecurityCheckCommand::class])
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',

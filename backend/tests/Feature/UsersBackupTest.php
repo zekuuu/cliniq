@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\BackupVerification\Services\BackupArchive;
 use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\SignOutBackup;
+use App\Modules\BackupVerification\Services\SignOutBackupTicket;
 use App\Modules\UserManagement\Models\User;
 use App\Shared\AuditLog\AuditLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -240,12 +241,27 @@ it('takes issue reports from both roles and serves the reference lists', functio
 });
 
 it('starts the sign-out backup in its own process, so signing out does not wait for it', function () {
-    $this->mock(SignOutBackup::class)->shouldReceive('start')->once()->with($this->staff->id, 'staff');
+    $reference = null;
+    $this->mock(SignOutBackup::class)->shouldReceive('start')->once()->withArgs(function (string $value) use (&$reference): bool {
+        $reference = $value;
+
+        return true;
+    });
     signIn($this->staff);
     $this->postJson('/api/auth/logout')->assertNoContent();
+    expect(DB::table('audit_logs')->where('action_type', 'logout')->where('actor_user_id', $this->staff->id)->value('summary'))
+        ->toBe('Logout reference '.$reference);
+    $ticket = SignOutBackupTicket::issue((string) $reference);
+    expect($ticket)->toBeString()
+        ->and(SignOutBackupTicket::claim((string) $ticket))->toBe($reference)
+        ->and(SignOutBackupTicket::claim((string) $ticket))->toBeNull();
+    $expired = SignOutBackupTicket::issue((string) $reference);
+    $this->travel(6)->minutes();
+    expect(SignOutBackupTicket::claim((string) $expired))->toBeNull()
+        ->and(SignOutBackupTicket::claim('untrusted'))->toBeNull();
 });
 
-it('backs up as the account that signed out, and quietly does nothing when no location is enabled', function () {
+it('links the sign-out fallback backup to the authenticated logout as a system operation', function () {
     prepareBackupKey();
     Process::fake(function (PendingProcess $process) {
         $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
@@ -254,15 +270,15 @@ it('backs up as the account that signed out, and quietly does nothing when no lo
 
         return Process::result('', '', 0);
     });
-    $this->artisan('cliniq:backup', ['--user' => $this->staff->id, '--role' => 'staff'])->assertExitCode(1); // no location
-    expect(DB::table('backup_logs')->count())->toBe(0);
-
     signIn($this->staff);
     $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => tempLocation()])->assertCreated();
-    $this->artisan('cliniq:backup', ['--user' => $this->staff->id, '--role' => 'staff'])->assertExitCode(0);
+    $this->postJson('/api/auth/logout')->assertNoContent();
+    $logout = DB::table('audit_logs')->where('action_type', 'logout')->value('summary');
+    $backupAudit = DB::table('audit_logs')->where('target_type', 'backup')->where('action_type', 'create')->latest('id')->first();
     expect(DB::table('backup_logs')->latest('id')->value('status'))->toBe('ok')
         ->and((int) DB::table('backup_logs')->latest('id')->value('encrypted'))->toBe(1)
-        ->and(DB::table('audit_logs')->where('target_type', 'backup')->latest('id')->value('actor_user_id'))->toBe($this->staff->id);
+        ->and($backupAudit->actor_user_id)->toBeNull()
+        ->and($backupAudit->summary)->toBe('Sign-out backup, '.lcfirst($logout).' (1 location)');
 });
 
 it('fails closed without a public key and restricts the unencrypted command override', function () {
@@ -286,6 +302,9 @@ it('fails closed without a public key and restricts the unencrypted command over
     Process::assertNothingRan();
     app()->instance('env', 'testing');
     Process::fake(function (PendingProcess $process) {
+        if (in_array('/user', (array) $process->command, true)) {
+            return Process::result('"CLINIC\operator","S-1-5-21-1-2-3-1001"');
+        }
         $file = substr((string) collect((array) $process->command)->first(fn ($a) => str_starts_with((string) $a, '--result-file=')), strlen('--result-file='));
         file_put_contents($file, '-- development test dump');
 
@@ -294,4 +313,19 @@ it('fails closed without a public key and restricts the unencrypted command over
     $this->artisan('cliniq:backup', ['--allow-unencrypted' => true])->assertExitCode(0);
     expect((int) DB::table('backup_logs')->latest('id')->value('encrypted'))->toBe(0)
         ->and(is_file($loc.'/.cliniq/backups/2026/11/cliniq-2026-11-10_at_09-00.zip'))->toBeTrue();
+});
+
+it('refuses to dump when Windows backup permissions enforcement is enabled without approved accounts', function () {
+    prepareBackupKey();
+    config()->set('cliniq.enforce_windows_backup_permissions', true);
+    config()->set('cliniq.windows_backup_trusted_sids', '');
+    signIn($this->staff);
+    $this->postJson('/api/backups/locations', ['label' => 'USB', 'path' => tempLocation()])->assertCreated();
+    Process::fake();
+
+    $this->postJson('/api/backups/run')->assertConflict()->assertJsonPath('rule', 'backup_permissions_unverified');
+
+    Process::assertNothingRan();
+    expect(is_dir(storage_path('app/backup-work')))->toBeFalse()
+        ->and(DB::table('backup_logs')->value('status'))->toBe('failed');
 });

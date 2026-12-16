@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\UserManagement\Controllers;
 
 use App\Modules\BackupVerification\Services\SignOutBackup;
+use App\Modules\BackupVerification\Services\SignOutBackupTicket;
 use App\Modules\UserManagement\Models\User;
 use App\Modules\UserManagement\Services\AuthService;
 use App\Shared\AuditLog\AuditAction;
@@ -43,6 +44,7 @@ final class AuthController
     {
         $request->validate(['reason' => ['nullable', 'string', 'in:Signed out (idle)']]);
         $user = self::user($request);
+        $reference = SignOutBackupTicket::reference();
         $audit->record(new AuditEvent(
             actorId: (string) $user->id,
             actorRole: $user->role,
@@ -51,12 +53,13 @@ final class AuthController
             targetId: null,
             targetLabel: $request->filled('reason') ? $request->string('reason')->value() : 'Signed out',
             at: CarbonImmutable::now(),
+            summary: 'Logout reference '.$reference,
         ));
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         // The backup at sign-out (ADR-037, ADR-052) runs in its own process: signing out never waits for it.
-        $backup->start($user->id, $user->role);
+        $backup->start($reference);
 
         return response()->noContent();
     }

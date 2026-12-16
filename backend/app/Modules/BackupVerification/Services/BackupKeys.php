@@ -48,6 +48,7 @@ final class BackupKeys
         BackupArchive::requireSodium();
         $privatePath = self::outsideProtectedFolders($privatePath, $backupLocations);
         $publicPath = self::outsideProtectedFolders($publicPath, []);
+        WindowsBackupPermissions::requirePrivateDirectory(dirname($privatePath));
         $pair = sodium_crypto_box_keypair();
         $secret = sodium_crypto_box_secretkey($pair);
         $public = sodium_crypto_box_publickey($pair);
@@ -75,6 +76,7 @@ final class BackupKeys
             throw new BackupFormatException('A backup key is already installed. Use the rotation procedure to replace it.');
         }
         $privatePath = self::outsideProtectedFolders($privatePath, $backupLocations);
+        WindowsBackupPermissions::requirePrivateDirectory(dirname($privatePath));
         $pair = sodium_crypto_box_keypair();
         $secret = sodium_crypto_box_secretkey($pair);
         $public = sodium_crypto_box_publickey($pair);

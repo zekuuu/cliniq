@@ -101,7 +101,7 @@ final class BackupService
      *
      * @return array<string, mixed>
      */
-    public function run(?int $userId, string $role, bool $allowUnencrypted = false): array
+    public function run(?int $userId, string $role, bool $allowUnencrypted = false, ?string $reason = null): array
     {
         if ($allowUnencrypted && ! app()->environment('local', 'testing')) {
             throw new BusinessRuleViolation('backup_override_forbidden', 'The unencrypted backup override is only available in local development and tests.');
@@ -113,7 +113,7 @@ final class BackupService
             throw new BusinessRuleViolation('backup_running', self::RUNNING_MESSAGE);
         }
         try {
-            return $this->runLocked($locations, $userId, $role, $allowUnencrypted);
+            return $this->runLocked($locations, $userId, $role, $allowUnencrypted, $reason);
         } finally {
             $lock->release();
         }
@@ -129,7 +129,7 @@ final class BackupService
         }
         $latest = DB::table('backup_logs')->latest('id')->first(['id']);
         $previous = $latest === null ? 0 : Row::int($latest, 'id');
-        $this->runLocked($this->enabledDestinations(), null, 'system', false, safety: true);
+        $this->runLocked($this->enabledDestinations(), null, 'system', false, 'Safety backup before database restore');
         $backup = DB::table('backup_logs')->where('id', '>', $previous)->latest('id')->first();
         if ($backup === null || Row::str($backup, 'status') !== 'ok' || Row::int($backup, 'encrypted') !== 1) {
             throw new BackupFormatException('The encrypted safety backup failed. The live database was not replaced.');
@@ -156,7 +156,7 @@ final class BackupService
      * @param  Collection<int, \stdClass>  $locations
      * @return array<string, mixed>
      */
-    private function runLocked(Collection $locations, ?int $userId, string $role, bool $allowUnencrypted, bool $safety = false): array
+    private function runLocked(Collection $locations, ?int $userId, string $role, bool $allowUnencrypted, ?string $reason): array
     {
         $now = CarbonImmutable::now();
         $stamp = $now->format('Y-m-d_Hi');
@@ -172,11 +172,14 @@ final class BackupService
             if ($publicKey !== null) {
                 BackupArchive::requireSodium();
             }
-            $folder = storage_path('app/backup-work/'.Str::random(16));
+            $root = storage_path('app/backup-work');
+            WindowsBackupPermissions::requirePrivateDirectory($root);
+            $folder = $root.'/'.Str::random(16);
             if (! @mkdir($folder, 0700, true)) {
                 throw new BackupFormatException('The backup work folder could not be created.');
             }
             $work = $folder;
+            WindowsBackupPermissions::requirePrivateDirectory($work);
             $dump = $this->dump($work);
             $archive = $this->zip($work, $dump, $now);
             if (! @unlink($dump)) {
@@ -213,7 +216,7 @@ final class BackupService
             $storedFile = null;
         }
 
-        DB::transaction(function () use ($results, $ok, $error, $storedFile, $stamp, $now, $userId, $role, $safety): void {
+        DB::transaction(function () use ($results, $ok, $error, $storedFile, $stamp, $now, $userId, $role, $reason): void {
             $log = DB::table('backup_logs')->insertGetId([
                 'run_key' => $stamp.'-'.Str::lower(Str::random(6)), 'ran_at' => $now, 'file_name' => $storedFile['name'] ?? null,
                 'file_size_bytes' => $storedFile['size'] ?? null, 'sha256' => $storedFile['sha256'] ?? null,
@@ -225,13 +228,16 @@ final class BackupService
                 DB::table('backup_locations')->where('id', $locationId)->update(['last_backup_at' => $now, 'last_result' => $r['ok'] ? 'ok' : 'failed']);
             }
             $count = count($results);
-            $reason = $safety ? 'Safety backup before database restore' : ($userId === null ? 'Nightly backup' : 'Backup started from the Backup page');
+            $reason ??= $userId === null ? 'Nightly backup' : 'Backup started from the Backup page';
             $summary = $reason.' ('.$count.' '.($count === 1 ? 'location' : 'locations').')';
             $this->log($userId, $role, AuditAction::Create, AuditTarget::Backup, (string) $log, $summary, $now);
         });
 
         if ($error === self::KEY_MISSING) {
             throw new BusinessRuleViolation('backup_key_missing', self::KEY_MISSING);
+        }
+        if ($error !== null && str_starts_with($error, WindowsBackupPermissions::ERROR_PREFIX)) {
+            throw new BusinessRuleViolation('backup_permissions_unverified', $error);
         }
 
         return $this->status();
