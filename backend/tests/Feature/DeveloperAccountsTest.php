@@ -40,7 +40,7 @@ beforeEach(function (): void {
 });
 
 it('separates first Admin creation from setup and requires a new Admin to enroll an authenticator', function (): void {
-    $url = 'http://localhost/api/dev/accounts/first-admin';
+    $url = 'http://localhost/cliniq-dev/accounts/first-admin';
     $input = ['name' => 'School Principal', 'username' => 'principal', 'temporaryPassword' => 'Fixture only password 123'];
     $this->postJson($url, $input)->assertUnprocessable();
     expect(User::query()->count())->toBe(0);
@@ -61,7 +61,7 @@ it('keeps a ready oversight reader and records a developer session revocation', 
     $backupReader = User::factory()->admin()->create();
     config(['cliniq.developer_activity_readers' => $reader->id.','.$backupReader->id]);
 
-    $url = 'http://localhost/api/dev/accounts/'.$reader->id;
+    $url = 'http://localhost/cliniq-dev/accounts/'.$reader->id;
     $this->postJson($url.'/disable', ['confirmation' => 'DISABLE ACCOUNT '.$reader->id])->assertConflict();
     expect($reader->fresh()->deactivated_at)->toBeNull();
 
@@ -75,7 +75,7 @@ it('keeps a ready oversight reader and records a developer session revocation', 
 it('masks student LRNs, audits every developer record view and refuses changes in View as', function (): void {
     $staff = User::factory()->create();
     $id = DB::table('students')->insertGetId(['lrn' => '000000991234', 'first_name' => 'Sample', 'last_name' => 'Student']);
-    $base = 'http://localhost/api/dev';
+    $base = 'http://localhost/cliniq-dev';
     $this->getJson($base.'/view-as/students/'.$id)->assertForbidden();
     $this->postJson($base.'/view-as/start', ['userId' => $staff->id, 'reason' => 'Reason text stays private'])->assertOk();
     $this->postJson($base.'/accounts/'.$staff->id.'/unlock', ['confirmation' => 'UNLOCK ACCOUNT '.$staff->id])->assertForbidden();
@@ -112,7 +112,7 @@ it('exports only allow-listed diagnostics and exposes job state without worker c
     DB::table('students')->insert(['lrn' => '000000991234', 'first_name' => $marker, 'last_name' => 'Fixture']);
     File::ensureDirectoryExists(storage_path('logs'));
     File::put(storage_path('logs/laravel.log'), '[2026-12-18 12:00:00] production.ERROR: '.$marker.' token password APP_KEY=fixture-key 000000991234'.PHP_EOL);
-    $base = 'http://localhost/api/dev';
+    $base = 'http://localhost/cliniq-dev';
     $this->getJson($base.'/diagnostics/schema/students')->assertOk()->assertJsonPath('rowCount', 1)->assertJsonPath('rows', null);
     $response = $this->get($base.'/diagnostics/bundle')->assertOk()->assertDownload('cliniq-diagnostics.zip');
     $zip = new ZipArchive;
@@ -134,7 +134,7 @@ it('exports only allow-listed diagnostics and exposes job state without worker c
 });
 
 it('requires a migration login and exactly one encrypted archive source', function (): void {
-    $base = 'http://localhost/api/dev';
+    $base = 'http://localhost/cliniq-dev';
     $this->postJson($base.'/commands/apply-migrations', [
         'confirmation' => 'MIGRATE DATABASE', 'approvedMigrations' => [],
     ])->assertUnprocessable()->assertJsonValidationErrors(['username', 'password']);
@@ -155,7 +155,7 @@ it('keeps restore options readable when the configured database is unavailable',
     config(['database.connections.unavailable_fixture' => $configuration]);
     DB::setDefaultConnection('unavailable_fixture');
     try {
-        $base = 'http://localhost/api/dev';
+        $base = 'http://localhost/cliniq-dev';
         $this->getJson($base.'/restore/archives')->assertOk()->assertJsonPath('historyAvailable', false)->assertJsonPath('data', []);
         $this->getJson($base.'/restore/previous')->assertOk()->assertJsonPath('available', false)->assertJsonPath('live', $missing);
     } finally {

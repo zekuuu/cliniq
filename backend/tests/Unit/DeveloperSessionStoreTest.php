@@ -9,14 +9,14 @@ use Illuminate\Http\Request;
 
 it('restricts requests to direct same-origin localhost browsers', function (): void {
     $direct = ['REMOTE_ADDR' => '::1', 'HTTP_ORIGIN' => 'http://localhost:8080', 'HTTP_SEC_FETCH_SITE' => 'same-origin'];
-    $url = 'http://localhost:8080/api/dev/sign-in';
+    $url = 'http://localhost:8080/cliniq-dev/sign-in';
 
     expect(DeveloperLocalRequest::allows(Request::create($url, 'POST', server: $direct)))->toBeTrue()
         ->and(DeveloperLocalRequest::allows(Request::create($url, 'POST', server: ['REMOTE_ADDR' => '::1'])))->toBeFalse()
         ->and(DeveloperLocalRequest::allows(Request::create($url, 'POST', server: array_replace($direct, ['REMOTE_ADDR' => '192.0.2.1']))))->toBeFalse()
         ->and(DeveloperLocalRequest::allows(Request::create($url, 'POST', server: $direct + ['HTTP_X_FORWARDED_HOST' => 'localhost'])))->toBeFalse()
         ->and(DeveloperLocalRequest::allows(Request::create($url, 'POST', server: array_replace($direct, ['HTTP_ORIGIN' => 'http://localhost:9999']))))->toBeFalse()
-        ->and(DeveloperLocalRequest::allows(Request::create('http://untrusted.test/api/dev/sign-in', 'GET', server: ['REMOTE_ADDR' => '::1'])))->toBeFalse();
+        ->and(DeveloperLocalRequest::allows(Request::create('http://untrusted.test/cliniq-dev/sign-in', 'GET', server: ['REMOTE_ADDR' => '::1'])))->toBeFalse();
 });
 
 it('persists sessions without raw tokens and enforces idle and absolute deadlines', function (): void {

@@ -21,7 +21,7 @@ it('issues a developer-only session and records sign-in and sign-out without usi
     $logger = new InMemoryAuditLogger;
     app()->instance(AuditLogger::class, $logger);
     $installation = app(DeveloperInstallation::class);
-    $url = 'http://localhost/api/dev';
+    $url = 'http://localhost/cliniq-dev';
     $this->withHeader('Origin', 'http://localhost')->withCredentials();
     $this->postJson($url.'/challenge')->assertNotFound();
 

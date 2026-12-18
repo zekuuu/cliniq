@@ -102,7 +102,7 @@ it('guides the first setup and resumes enrollment without overwriting the USB ke
     $retry->setInputs(['yes', '0', $usb, 'PROVISION DEVELOPER', 'yes']);
     expect($retry->execute([]))->toBe(0, $retry->getDisplay())
         ->and(File::get($usb.DIRECTORY_SEPARATOR.'developer-private.pk8'))->toBe($private)
-        ->and($retry->getDisplay())->toContain('http://localhost/api/dev/console', 'cliniq:dev-readers');
+        ->and($retry->getDisplay())->toContain('http://localhost/cliniq-dev', 'cliniq:dev-readers');
     sodium_memzero($private);
 
     Process::assertRan(fn (PendingProcess $process): bool => ($process->environment['CLINIQ_SETUP_DIRECTORY'] ?? null) === app(DeveloperInstallation::class)->runtimeDirectory()
