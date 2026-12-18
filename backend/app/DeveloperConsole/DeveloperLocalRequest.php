@@ -16,7 +16,7 @@ final class DeveloperLocalRequest
     {
         $installation = app(DeveloperInstallation::class);
         if (! self::allows($request)) {
-            if ($installation->ready() && $request->is('api/dev/sign-in')) {
+            if ($installation->ready() && $request->is('cliniq-dev/sign-in')) {
                 try {
                     $installation->activity()->append('sign-in', 'rejected-local-boundary');
                 } catch (\Throwable) {
@@ -28,7 +28,7 @@ final class DeveloperLocalRequest
         abort_unless($installation->ready(), 404);
         $token = $request->cookie(DeveloperAuthenticationController::COOKIE);
         if (! $request->isMethodSafe() && is_string($token)
-            && ! in_array($request->path(), ['api/dev/view-as/end', 'api/dev/sign-out'], true)
+            && ! in_array($request->path(), ['cliniq-dev/view-as/end', 'cliniq-dev/sign-out'], true)
             && $installation->sessions($installation->identity())->viewAs($token, now()->getTimestamp()) !== null) {
             abort(403, 'End View as before making a change.');
         }

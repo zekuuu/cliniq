@@ -15,9 +15,9 @@ use App\DeveloperConsole\DeveloperUiController;
 use App\DeveloperConsole\DeveloperViewAsController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/dev')->middleware(DeveloperLocalRequest::class)->group(function (): void {
+Route::prefix('cliniq-dev')->middleware(DeveloperLocalRequest::class)->group(function (): void {
     Route::post('challenge', [DeveloperAuthenticationController::class, 'challenge']);
-    Route::get('console', [DeveloperUiController::class, 'entry']);
+    Route::get('', [DeveloperUiController::class, 'entry']);
     Route::post('sign-in', [DeveloperAuthenticationController::class, 'login']);
     Route::middleware(DeveloperSessionRequired::class)->group(function (): void {
         Route::match(['GET', 'POST'], 'session', [DeveloperAuthenticationController::class, 'session']);

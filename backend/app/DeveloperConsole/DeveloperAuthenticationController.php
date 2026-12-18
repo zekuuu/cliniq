@@ -145,6 +145,6 @@ final readonly class DeveloperAuthenticationController
 
     private static function cookie(#[\SensitiveParameter] string $value, int $expires): Cookie
     {
-        return new Cookie(self::COOKIE, $value, $expires, '/api/dev', secure: true, sameSite: Cookie::SAMESITE_STRICT);
+        return new Cookie(self::COOKIE, $value, $expires, '/cliniq-dev', secure: true, sameSite: Cookie::SAMESITE_STRICT);
     }
 }

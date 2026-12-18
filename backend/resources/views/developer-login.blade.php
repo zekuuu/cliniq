@@ -54,11 +54,11 @@
             if (!file || file.size !== 48) throw new Error('Choose the developer-private.pk8 key from your USB drive.');
             bytes = new Uint8Array(await file.arrayBuffer());
             const privateKey = await crypto.subtle.importKey('pkcs8', bytes, 'Ed25519', false, ['sign']);
-            const {challenge} = await post('/api/dev/challenge', {});
+            const {challenge} = await post('/cliniq-dev/challenge', {});
             const proof = await crypto.subtle.sign('Ed25519', privateKey, new TextEncoder().encode(challenge));
             const signature = btoa(String.fromCharCode(...new Uint8Array(proof)));
-            await post('/api/dev/sign-in', {challenge, signature, code: codeInput.value});
-            location.replace('/api/dev/ui/');
+            await post('/cliniq-dev/sign-in', {challenge, signature, code: codeInput.value});
+            location.replace('/cliniq-dev/ui/');
         } catch (failure) {
             error.textContent = failure instanceof Error ? failure.message : 'Could not sign in.';
         } finally {

@@ -13,8 +13,8 @@ final class DeveloperMaintenanceBoundary extends PreventRequestsDuringMaintenanc
     public function handle($request, Closure $next): mixed
     {
         if ($this->app->maintenanceMode()->active()
-            && preg_match('/\Aapi\/dev\/(?:session|sign-out|status|view-as|sessions(?:\/[a-f0-9]{64})?|restore\/jobs(?:\/[a-f0-9]{32})?|ui(?:\/assets\/[a-zA-Z0-9][a-zA-Z0-9._-]+)?)\z/', $request->path()) === 1
-            && ($request->path() !== 'api/dev/restore/jobs' || $request->isMethod('GET'))
+            && preg_match('/\Acliniq-dev\/(?:session|sign-out|status|view-as|sessions(?:\/[a-f0-9]{64})?|restore\/jobs(?:\/[a-f0-9]{32})?|ui(?:\/assets\/[a-zA-Z0-9][a-zA-Z0-9._-]+)?)\z/', $request->path()) === 1
+            && ($request->path() !== 'cliniq-dev/restore/jobs' || $request->isMethod('GET'))
             && DeveloperLocalRequest::allows($request)) {
             $installation = app(DeveloperInstallation::class);
             $token = $request->cookie(DeveloperAuthenticationController::COOKIE);
