@@ -1,6 +1,6 @@
 # frontend
 
-Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for the ADR-101 Test toasts removal and ADR-105 requirements.
+Last checked on Friday, December 18, 2026 — 11:24:18 PHT for the ADR-108 feature branch. The private Developer Console has its own build (`npm run build:developer`) and synthetic mock entry (`/developer.html?mock` in Vite development). The normal production packaging step installs it outside the public directory.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT, including the Inventory Actions column; the earlier branch checks are recorded below.
 
