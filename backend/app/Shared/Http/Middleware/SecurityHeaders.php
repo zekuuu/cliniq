@@ -16,7 +16,7 @@ final class SecurityHeaders
     {
         $response = $next($request);
 
-        if ($request->is('api/*', 'sanctum/*')) {
+        if ($request->is('api/*', 'sanctum/*', 'cliniq-dev', 'cliniq-dev/*')) {
             $response->headers->set('X-Content-Type-Options', 'nosniff');
             $response->headers->set('X-Frame-Options', 'DENY');
             $response->headers->set('Referrer-Policy', 'no-referrer');

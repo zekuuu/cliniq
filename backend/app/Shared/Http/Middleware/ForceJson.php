@@ -13,7 +13,7 @@ final class ForceJson
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('api/*', 'sanctum/*')) {
+        if ($request->is('api/*', 'sanctum/*', 'cliniq-dev', 'cliniq-dev/*')) {
             $request->headers->set('Accept', 'application/json');
         }
 

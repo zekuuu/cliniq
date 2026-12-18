@@ -26,7 +26,7 @@ final class ApiExceptionRenderer
 
     public function __invoke(Throwable $e, Request $request): ?JsonResponse
     {
-        if (! $request->is('api/*', 'sanctum/*')) {
+        if (! $request->is('api/*', 'sanctum/*', 'cliniq-dev', 'cliniq-dev/*')) {
             return null;
         }
 
