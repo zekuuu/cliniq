@@ -34,7 +34,15 @@ final readonly class DeveloperRestoreController
     {
         $input = self::validate($request->only(['backupId', 'archivePath', 'mode', 'keyPath', 'databaseName', 'username', 'password', 'confirmation', 'approvedMigrations']));
         $this->audit->record('restore-request', 'started', target: AuditTarget::Backup, targetId: $input['backupId'] === null ? null : (string) $input['backupId']);
-        $job = $this->transport->submit($input);
+        $archive = $input['archivePath'] !== '' ? basename(str_replace('\\', '/', $input['archivePath'])) : null;
+        $label = match ($input['mode']) {
+            'drill' => 'Restore drill',
+            'key-check' => 'Backup key check',
+            'restore' => 'Restore to a new database',
+            'replace' => 'Replace the live database',
+            default => 'Restore',
+        };
+        $job = $this->transport->submit($input, $archive === null ? $label : $label.' · '.$archive);
 
         return response()->json(['job' => $job], 202);
     }

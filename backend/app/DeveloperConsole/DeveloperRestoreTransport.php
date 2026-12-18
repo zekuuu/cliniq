@@ -12,11 +12,18 @@ final readonly class DeveloperRestoreTransport
 {
     public function __construct(private DeveloperInstallation $installation) {}
 
-    /** @param array<string, mixed> $request */
-    public function submit(#[\SensitiveParameter] array $request): string
+    /**
+     * @param  array<string, mixed>  $request
+     * @param  string  $label  What the job does, in plain words, for the console's job list. Never secrets.
+     */
+    public function submit(#[\SensitiveParameter] array $request, string $label = ''): string
     {
         $job = bin2hex(random_bytes(16));
         $this->write($job, ['state' => 'starting']);
+        $label = mb_substr(trim((string) preg_replace('/[\x00-\x1f]+/', ' ', $label)), 0, 120);
+        if ($label !== '') {
+            DeveloperInstallation::writeNew($this->labelPath($job), $label);
+        }
         try {
             $this->launch($job);
             $deadline = microtime(true) + 5;
@@ -178,9 +185,11 @@ final readonly class DeveloperRestoreTransport
 
         return array_map(function (array $job): array {
             $state = $this->read($job['job'])['state'] ?? null;
+            $labelPath = $this->labelPath($job['job']);
+            $label = is_file($labelPath) && ! is_link($labelPath) ? @file_get_contents($labelPath, length: 200) : false;
 
-            return $job + ['state' => is_string($state) ? $state : 'failed'];
-        }, array_slice($jobs, 0, 20));
+            return $job + ['state' => is_string($state) ? $state : 'failed', 'label' => is_string($label) && $label !== '' ? $label : null];
+        }, array_slice($jobs, 0, 100));
     }
 
     /** @param array<string, mixed> $state */
@@ -198,6 +207,11 @@ final readonly class DeveloperRestoreTransport
                 @unlink($pending);
             }
         }
+    }
+
+    private function labelPath(string $job): string
+    {
+        return substr($this->path($job), 0, -5).'.label';
     }
 
     private function path(string $job): string

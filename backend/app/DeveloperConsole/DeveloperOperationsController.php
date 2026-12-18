@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\Validator;
 
 final readonly class DeveloperOperationsController
 {
+    /** What each command is called in the console's job list. */
+    private const LABELS = [
+        'backup-now' => 'Back up now',
+        'sync-holidays' => 'Sync holidays',
+        'close-missed-follow-ups' => 'Close missed follow-ups',
+        'clear-compiled-caches' => 'Clear compiled caches',
+        'apply-migrations' => 'Apply database updates',
+        'setup-backup-key' => 'Set up backup key',
+        'rotate-backup-key' => 'Rotate backup key',
+        'check-backup-readiness' => 'Check backup readiness',
+    ];
+
     public const PHRASES = [
         'backup-now' => 'BACK UP CLINIC',
         'sync-holidays' => 'SYNC HOLIDAYS',
@@ -53,7 +65,7 @@ final readonly class DeveloperOperationsController
             'approvedMigrations' => $request->array('approvedMigrations'),
             'username' => $request->string('username')->value(),
             'password' => $request->string('password')->value(),
-        ]);
+        ], self::LABELS[$command]);
 
         return response()->json(['job' => $id], 202);
     }
