@@ -9,6 +9,7 @@
 
   php.ini      date.timezone=Asia/Manila; extension=intl, sodium, zip; OPcache (ADR-082)
   my.ini       [mysqld] bind-address="127.0.0.1", innodb_buffer_pool_size=256M
+  httpd-xampp  LoadFile libsodium.dll, so Apache's PHP can load sodium
   httpd.conf   Listen 127.0.0.1:80; mod_filter, mod_deflate, mod_headers, mod_rewrite; the vhosts include
   vhosts       One "CLINIQ" block serving <ProjectPath>\backend\public at http://localhost,
                with compression and the asset cache headers (ADR-082, ADR-097)
@@ -86,8 +87,9 @@ $php = Join-Path $XamppPath 'php\php.ini'
 $my = Join-Path $XamppPath 'mysql\bin\my.ini'
 $httpd = Join-Path $XamppPath 'apache\conf\httpd.conf'
 $vhosts = Join-Path $XamppPath 'apache\conf\extra\httpd-vhosts.conf'
+$xamppConf = Join-Path $XamppPath 'apache\conf\extra\httpd-xampp.conf'
 $public = Join-Path $ProjectPath 'backend\public'
-foreach ($path in @($php, $my, $httpd, $vhosts)) { if (-not (Test-Path -LiteralPath $path)) { throw "Not found: $path. Pass -XamppPath." } }
+foreach ($path in @($php, $my, $httpd, $vhosts, $xamppConf)) { if (-not (Test-Path -LiteralPath $path)) { throw "Not found: $path. Pass -XamppPath." } }
 if (-not (Test-Path -LiteralPath (Join-Path $public 'index.php'))) { throw "Not found: $public\index.php. Pass -ProjectPath." }
 if ($ProjectPath -match '"') { throw 'The CLINIQ folder path cannot contain a double quote.' }
 
@@ -118,6 +120,16 @@ if ($text -notmatch '(?m)^[ \t]*Include\s+conf/extra/httpd-vhosts\.conf') { $tex
 $httpdBefore = $before
 Save-Config $httpd $before $text
 
+# Apache's PHP cannot load the sodium extension unless Apache preloads libsodium.dll,
+# as XAMPP already does for php8ts.dll, libpq.dll and libsqlite3.dll.
+$before = [IO.File]::ReadAllText($xamppConf); $text = $before
+$sodium = 'LoadFile "' + ((Join-Path $XamppPath 'php\libsodium.dll') -replace '\\', '/') + '"'
+if ($text -notmatch '(?mi)^[ \t]*LoadFile\s+"?[^"\r\n]*libsodium\.dll') {
+    $text = ([regex]'(?m)^[ \t]*LoadModule\s+php_module\s').Replace($text, "$sodium`r`n`$0", 1)
+}
+$xamppBefore = $before
+Save-Config $xamppConf $before $text
+
 $root = $public -replace '\\', '/'
 $block = @"
 # BEGIN CLINIQ (scripts/xampp-config.ps1; edit the script, not this block)
@@ -135,7 +147,7 @@ $block = @"
         RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
         RewriteCond %{HTTP:x-xsrf-token} .
         RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
-        RewriteCond %{REQUEST_URI} ^/(api|sanctum)(/|$)
+        RewriteCond %{REQUEST_URI} ^/(api|sanctum|cliniq-dev)(/|$)
         RewriteRule ^ index.php [L]
         RewriteCond %{REQUEST_FILENAME} -f
         RewriteRule ^ - [L]
@@ -165,6 +177,7 @@ if (-not $WhatIfPreference -and (Test-Path -LiteralPath $httpdExe)) {
     if ($LASTEXITCODE -ne 0) {
         if ($changed -contains $httpd) { [IO.File]::WriteAllText($httpd, $httpdBefore) }
         if ($changed -contains $vhosts) { [IO.File]::WriteAllText($vhosts, $vhostsBefore) }
+        if ($changed -contains $xamppConf) { [IO.File]::WriteAllText($xamppConf, $xamppBefore) }
         throw "Apache rejected the configuration, so the Apache files were put back:`n$check"
     }
     Write-Host '  httpd -t   Syntax OK'
