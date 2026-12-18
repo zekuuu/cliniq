@@ -55,6 +55,8 @@ The small seed shows realistic fictional labels and varied cases across grades, 
 
 ## MariaDB hardening
 
+**On the clinic PC, use `C:\xampp\php\php.exe artisan cliniq:db-setup` instead of steps 1, 3 and 4** (added Friday, December 18, 2026 — 12:42 PHT). It sets the root password if it is blank, creates the database, `cliniq_migrate` and `cliniq_app`, creates the tables, grants `cliniq_app` its rights and writes `.env`. Step 2, `bind-address`, is still done by hand. The command refuses a database that already has tables. See [INSTALL-COMMANDS.md](../../INSTALL-COMMANDS.md).
+
 Do this once on Zean's own machine. XAMPP's MariaDB ships listening on the network, with a blank `root` password. Run the SQL with `C:\xampp\mysql\bin\mysql.exe -u root`.
 
 1. Set a root password. Keep it out of the repository.
@@ -204,6 +206,8 @@ Rewritten Sunday, November 08, 2026 — 18:35 PHT for ADR-079, which reinforces 
 
 ## Speed and reliability settings for the clinic PC (ADR-082)
 
+**On the clinic PC, `npm run xampp:config` applies items 2 to 4 below, the `php.ini` and `my.ini` settings of "Set up a machine" and "MariaDB hardening", and the vhost of "Serve `backend/public` from Apache"** (added Friday, December 18, 2026 — 13:00 PHT). It backs up each file first and checks the result with `httpd -t`. See [INSTALL-COMMANDS.md](../../INSTALL-COMMANDS.md), step 1.
+
 Added Thursday, November 19, 2026 — 12:18 PHT. Apply these on the clinic PC, **not** on a development machine. They were measured against the five-year load-test school (`backend/tools/load/`, 63 MB of data, about 100,000 audit entries) on Zean's machine. None of them changes what the system does.
 
 Follow-up measurement (Wednesday, November 25, 2026 — 22:54 PHT): the cold Login painted in 2,412 ms through Vite dev and 272 ms through a production preview on this computer, without loading student data. Use the built frontend and the Apache/PHP settings below for the clinic PC; do not judge its page speed from `npm run dev` or `php artisan serve`. The four-size API and browser numbers, with their limits, are in [November 25 performance notes](../08-Logs/Load-Test-Nov25/NOTES.md).
@@ -233,7 +237,7 @@ opcache.revalidate_freq=60
 
 With `validate_timestamps=1`, an update is picked up within a minute. Restart Apache after an update to pick it up at once.
 
-**3. Compression and caching of the built frontend.** In `C:\xampp\apache\conf\httpd.conf`, uncomment `LoadModule deflate_module modules/mod_deflate.so` (`mod_headers` is already loaded). Then add the following inside CLINIQ's `<VirtualHost>`. The `assets/` files carry a content hash in their names, so the browser may keep them for a year. `index.html` is never stored (`no-store`), so an update is seen at once, even in a tab the browser restores at start-up (ADR-097).
+**3. Compression and caching of the built frontend.** In `C:\xampp\apache\conf\httpd.conf`, uncomment `LoadModule filter_module modules/mod_filter.so` and `LoadModule deflate_module modules/mod_deflate.so` (`mod_headers` is already loaded). `AddOutputFilterByType` comes from `mod_filter`; without it Apache refuses to start (found Friday, December 18, 2026 — 13:00 PHT, with `httpd -t`). Then add the following inside CLINIQ's `<VirtualHost>`. The `assets/` files carry a content hash in their names, so the browser may keep them for a year. `index.html` is never stored (`no-store`), so an update is seen at once, even in a tab the browser restores at start-up (ADR-097).
 
 ```apache
 AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
@@ -269,6 +273,37 @@ Added Saturday, November 28, 2026 — 17:23 PHT, after the defense on Friday, No
 6. **The clinic-PC speed settings above** (`optimize` after each update, OPcache, compression, `innodb_buffer_pool_size`).
 7. **After a change of origin or cookie settings, clear the `localhost` cookies once** in the clinic browser. A stale `cliniq-session` or `XSRF-TOKEN` from another port or setup is sent with every call; cookies on `localhost` are shared by every port.
 8. **When a sign-out looks wrong,** check the audit log for "Signed out (idle)". Only the idle sign-out writes that entry; a 401 for any other reason writes nothing. Apache's `access.log` shows the status code of each call.
+
+## Developer Console on the clinic PC
+
+Run the migrations and package the frontend with the normal production build. The production script places the developer UI in `backend/storage/app/developer-ui`, outside Apache's public directory. The authenticated developer API serves it.
+
+Setup is one guided command. Start Apache in XAMPP, plug in the developer's NTFS USB, open PowerShell **as administrator**, and from `backend` run:
+
+```
+C:\xampp\php\php.exe artisan cliniq:dev-setup
+```
+
+The wizard:
+
+1. Shows the current Windows account and asks whether it is the developer's account. Answer No to pick another local account from a list. CLINIQ then prepares the clinic PC only; sign into that account and run the command again.
+2. Detects the Windows account running Apache and asks you to confirm it.
+3. Lists the connected NTFS USB drives and asks for the key folder on the chosen drive (default `<drive>:\DeveloperKeys`). Use a new or empty folder.
+4. Asks for the typed phrase `PROVISION DEVELOPER`. It then creates and protects the server folders (`backend/storage/app/keys/developer`, `developer-machine`, `developer-runtime`, `developer-deployment`, and `backend/storage/logs/developer`). It saves the two Windows account IDs in `developer-deployment/settings.json`.
+5. Generates the key pair on the USB and runs authenticator enrollment.
+6. Prints the console address, `http://localhost/api/dev/console`. Choose `developer-private.pk8` from the USB and enter the authenticator code.
+
+If enrollment fails, the USB keys are kept. Run the command again and choose the same folder; the wizard offers to reuse the matching pair.
+
+Choose the activity readers after the Principal and the privacy officer have accounts, have changed their temporary passwords and have enrolled authenticators. In elevated PowerShell, from `backend`, run `C:\xampp\php\php.exe artisan cliniq:dev-readers`. Pick both accounts from the list and type `SET ACTIVITY READERS`.
+
+To recover a lost key or rotate it, run `C:\xampp\php\php.exe artisan cliniq:dev-setup --replace` from the designated Windows account. Choose a new USB folder and type `PREPARE DEV KEY`, then `REPLACE DEV KEY` at enrollment. Rotation invalidates existing developer sessions.
+
+The environment variables `CLINIQ_DEVELOPER_OPERATOR_SID`, `CLINIQ_DEVELOPER_APACHE_SID` and `CLINIQ_DEVELOPER_ACTIVITY_READERS` are optional. When set, they override the wizard's saved files. Use them only when school IT manages the deployment configuration. Preserve the machine secret, journal and checkpoint under the school's recovery procedure.
+
+The first Admin form is independent of backup and scheduler setup. Cancel it before submission to leave accounts untouched. The new Admin changes the temporary password and enrolls an authenticator on first sign-in. Check the scheduler status in the console and follow the existing elevated installer below.
+
+For Apply pending migrations, review the listed migration names, enter the separate MariaDB migration account login, and type `MIGRATE DATABASE`. The worker uses the login for that run only. If the list changes, review it again before retrying. Leave the restricted application database account in place. For a restore when backup history cannot be read, select Local encrypted archive path and enter the absolute path to an existing CLINIQ `.zip.enc` archive on the clinic PC or a connected local drive. Enter the distinct offline backup key path and the usual typed restore confirmation. A missing live database can be recovered into a new schema; the live-replacement workflow still requires a successful safety backup of the current live database.
 
 ## Scheduler on Windows
 
