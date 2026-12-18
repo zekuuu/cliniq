@@ -537,6 +537,8 @@ erDiagram
         varchar role "staff, admin"
         tinyint is_head_nurse "OPEN D-04"
         tinyint must_change_password
+        tinyint requires_authenticator_setup "ADR-108"
+        bigint session_revocation_version "ADR-108"
         smallint failed_login_count
         datetime locked_until
         datetime deactivated_at
@@ -567,7 +569,8 @@ erDiagram
     audit_logs {
         bigint id PK
         datetime occurred_at
-        bigint actor_user_id FK "null = system"
+        bigint actor_user_id FK "null for system or Developer"
+        tinyint developer_actor "ADR-108, marker for Developer"
         varchar actor_role "snapshot, D-01"
         varchar action_type
         varchar target_type
