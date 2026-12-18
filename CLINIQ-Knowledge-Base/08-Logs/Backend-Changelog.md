@@ -1,5 +1,7 @@
 # Backend Changelog
 
+| Friday, December 18, 2026 — 21:43 PHT | ADR-109: the Developer Console can install the Windows scheduler with the same installer IT runs (`INSTALL SCHEDULER`, optional `DOMAIN\name` account). It needs Apache running as a service. `scheduler.ps1` no longer falls back to the computer account when run as SYSTEM. | [session](Agent-Sessions/2026-12-18-backend-console-scheduler-install.md) |
+
 | Friday, December 18, 2026 — 20:35 PHT | Developer Console backend: `GET /cliniq-dev/setup` checks each item on its own and adds `pendingMigrations`. One failing query had made every item read false. New read-only `GET /cliniq-dev/files` folder browser. Background jobs store a plain label. Opening a console page in the browser shows a page or returns to sign-in instead of JSON. | [session](Agent-Sessions/2026-12-18-developer-console-clarity-pass.md) |
 
 | Friday, December 18, 2026 — 18:13 PHT | The console account list adds `locked`, `authenticator` and `passwordChangePending`. The sign-in page's Content Security Policy allows same-origin images (`img-src 'self'`) for the CLINIQ logo. | [session](Agent-Sessions/2026-12-18-developer-console-redesign.md) |
