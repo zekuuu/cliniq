@@ -38,15 +38,14 @@
     .drop.chosen svg { background: var(--green); color: #fff; }
     @media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
     /* Six boxes drawn over one real input, as the clinic app's CodeInput does: paste and autofill keep working. */
-    .code { position: relative; width: fit-content; margin-top: 0.4rem; }
+    .code { position: relative; width: 100%; margin-top: 0.4rem; }
     .boxes { display: flex; gap: 0.5rem; }
-    .boxes span { display: grid; place-items: center; width: 3rem; height: 3.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #fff; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+    .boxes span { display: grid; place-items: center; flex: 1; min-width: 0; height: 3.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #fff; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
     .boxes span.active { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
     .boxes span.active:empty::after { content: ''; width: 1px; height: 1.6rem; background: var(--text); animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .boxes span.active:empty::after { animation: none; } }
     #code { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: text; font-size: 16px; }
-    .code:has(#code:focus-visible) { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 0.5rem; }
     input:hover { border-color: #bdbdbd; }
     button { display: block; width: 100%; min-height: 2.75rem; margin-top: 1.5rem; font: inherit; font-weight: 600; color: #fff; background: var(--green); border: 0; border-radius: 0.375rem; cursor: pointer; }
     button:hover:not(:disabled) { filter: brightness(1.25); }
