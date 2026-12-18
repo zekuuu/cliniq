@@ -2,9 +2,17 @@
 
 declare(strict_types=1);
 
+use App\DeveloperConsole\DeveloperInstallation;
+use App\DeveloperConsole\DeveloperMaintenanceOperations;
+use App\DeveloperConsole\DeveloperRestoreArchives;
+use App\DeveloperConsole\DeveloperRestoreOutput;
+use App\DeveloperConsole\DeveloperRestoreTransport;
+use App\Modules\BackupVerification\Commands\RestoreBackupCommand;
 use App\Modules\BackupVerification\Services\BackupArchive;
+use App\Modules\BackupVerification\Services\BackupFormatException;
 use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\BackupService;
+use App\Modules\BackupVerification\Services\DeveloperRestoreInput;
 use App\Shared\AuditLog\AuditEvent;
 use App\Shared\AuditLog\AuditLogger;
 use App\Shared\Support\ClinicTime;
@@ -13,6 +21,7 @@ use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
 
 beforeEach(function (): void {
@@ -131,6 +140,82 @@ it('drills successfully and removes the temporary schema', function (): void {
     expect($result->getStatusCode())->toBe(0, $result->getDisplay())
         ->and($result->getDisplay())->toContain('Newest visit date:', 'Temporary drill database removed')
         ->and(restoreTestDatabaseExists($this, $this->restoreTarget))->toBeFalse();
+});
+
+it('runs the same drill from an in-memory developer credential', function (): void {
+    $command = app(Kernel::class)->all()['cliniq:backup-restore'];
+    expect($command)->toBeInstanceOf(RestoreBackupCommand::class);
+    $output = new BufferedOutput;
+    $identity = new DeveloperRestoreInput($this->restoreLogin, $this->restorePassword, '', []);
+    $status = $command->runFromDeveloper([
+        'file' => restoreTestArchive($this), '--private-key' => $this->restoreKey,
+        '--into' => $this->restoreTarget, '--drill' => true,
+    ], $identity, $output);
+    $text = $output->fetch();
+    expect($status)->toBe(0, $text)->and($text)->toContain('Temporary drill database removed:')
+        ->not->toContain($this->restorePassword, 'Privileged MariaDB password');
+    expect(restoreTestDatabaseExists($this, $this->restoreTarget))->toBeFalse();
+});
+
+it('validates an encrypted local archive independently of the backup history and drills it', function (): void {
+    $archive = restoreTestArchive($this);
+    $archives = app(DeveloperRestoreArchives::class);
+    $expected = realpath($archive);
+    DB::setDefaultConnection('unavailable_history_fixture');
+    try {
+        expect($archives->localPath($archive))->toBe($expected);
+        foreach (['\\\\server\\backups\\'.basename($archive), dirname($archive).'/../'.basename($archive), $archive.':alternate'] as $unsafe) {
+            expect(fn () => $archives->localPath($unsafe))->toThrow(BackupFormatException::class);
+        }
+        $plain = dirname($archive).'/cliniq-2026-12-18_at_16-00-99.zip.enc';
+        File::put($plain, 'Not an encrypted backup');
+        expect(fn () => $archives->localPath($plain))->toThrow(BackupFormatException::class);
+    } finally {
+        DB::setDefaultConnection('restore_fixture');
+    }
+    $command = app(Kernel::class)->all()['cliniq:backup-restore'];
+    $output = new BufferedOutput;
+    expect($command->runFromDeveloper([
+        'file' => $archives->localPath($archive), '--private-key' => $this->restoreKey,
+        '--into' => $this->restoreTarget, '--drill' => true,
+    ], new DeveloperRestoreInput($this->restoreLogin, $this->restorePassword, '', []), $output))->toBe(0);
+    expect(restoreTestDatabaseExists($this, $this->restoreTarget))->toBeFalse();
+});
+
+it('applies only reviewed migrations using a separate schema login and restores the ordinary connection', function (): void {
+    $migration = '2026_12_16_220001_add_session_revocation_to_users';
+    DB::statement('ALTER TABLE users DROP COLUMN session_revocation_version, DROP COLUMN requires_authenticator_setup');
+    DB::table('migrations')->where('migration', $migration)->delete();
+    $ordinary = 'fixture_reader_'.bin2hex(random_bytes(5));
+    $ordinaryPassword = bin2hex(random_bytes(16));
+    $account = $this->restoreAdmin->quote($ordinary)."@'127.0.0.1'";
+    $this->restoreAdmin->exec('CREATE USER '.$account.' IDENTIFIED BY '.$this->restoreAdmin->quote($ordinaryPassword));
+    $this->restoreAdmin->exec('GRANT SELECT ON `'.$this->restoreSource.'`.* TO '.$account);
+    $original = config('database.connections.restore_fixture');
+    config(['database.connections.restore_fixture.username' => $ordinary, 'database.connections.restore_fixture.password' => $ordinaryPassword]);
+    DB::purge('restore_fixture');
+    $installation = app(DeveloperInstallation::class);
+    File::ensureDirectoryExists($installation->runtimeDirectory());
+    $transport = app(DeveloperRestoreTransport::class);
+    $job = bin2hex(random_bytes(16));
+    $output = new DeveloperRestoreOutput($transport, $job);
+    $operations = app(DeveloperMaintenanceOperations::class);
+    $input = ['confirmation' => 'MIGRATE DATABASE', 'username' => $this->restoreLogin, 'password' => $this->restorePassword];
+    try {
+        expect($operations->run('apply-migrations', $input + ['approvedMigrations' => []], $output))->toBe(1);
+        expect(DB::getDefaultConnection())->toBe('restore_fixture');
+        expect(DB::table('migrations')->where('migration', $migration)->exists())->toBeFalse();
+        expect($operations->run('apply-migrations', $input + ['approvedMigrations' => [$migration]], $output))->toBe(0);
+        expect(DB::table('migrations')->where('migration', $migration)->exists())->toBeTrue();
+        expect(DB::getDefaultConnection())->toBe('restore_fixture');
+        expect(DB::connection()->getConfig('username'))->toBe($ordinary);
+        expect(config('database.connections.cliniq_developer_migration'))->toBeNull();
+        expect(json_encode($transport->read($job)))->not->toContain($this->restorePassword, $ordinaryPassword);
+    } finally {
+        DB::purge('restore_fixture');
+        config(['database.connections.restore_fixture' => $original]);
+        $this->restoreAdmin->exec('DROP USER '.$account);
+    }
 });
 
 it('refuses unsafe destinations, failed logins and concurrent backups without creating files or schemas', function (): void {
