@@ -112,7 +112,7 @@ export function DeveloperConsole() {
         <InlineError error={error} />
         {!session ? (
           error ? (
-            <a className="underline" href="/api/dev/console">
+            <a className="underline" href="/cliniq-dev">
               Back to developer sign-in
             </a>
           ) : (

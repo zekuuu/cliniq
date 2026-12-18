@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 import packageJson from './package.json' with { type: 'json' }
 
 export default defineConfig({
-  base: '/api/dev/ui/',
+  base: '/cliniq-dev/ui/',
   publicDir: false,
   plugins: [react(), tailwindcss()],
   define: { __APP_VERSION__: JSON.stringify(packageJson.version) },

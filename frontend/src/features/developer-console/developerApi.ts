@@ -72,7 +72,7 @@ export async function developerRequest<T>(path: string, method = 'GET', body?: o
     return (await mockDeveloperRequest(path, method, body)) as T
   }
 
-  const response = await fetch(`/api/dev/${path}`, {
+  const response = await fetch(`/cliniq-dev/${path}`, {
     method,
     credentials: 'same-origin',
     cache: 'no-store',

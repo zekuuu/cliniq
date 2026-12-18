@@ -247,7 +247,7 @@ export function DiagnosticsPanel() {
               ))}
             </ul>
             {!mockConsole && (
-              <a className="font-medium underline" href="/api/dev/diagnostics/bundle">
+              <a className="font-medium underline" href="/cliniq-dev/diagnostics/bundle">
                 Download reviewed ZIP
               </a>
             )}
