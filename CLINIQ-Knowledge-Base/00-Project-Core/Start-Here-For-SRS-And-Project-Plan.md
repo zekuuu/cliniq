@@ -293,7 +293,7 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 | [`03-Design`](../03-Design/) | Design system, screen inventory, [screenshots](../03-Design/assets/screens/) |
 | [`04-Development`](../04-Development/) | Phases, API contract, set-up, the build manuals |
 | [`05-Testing`](../05-Testing/) | Test strategy and where the tests are |
-| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-105 (105 records) and their indexes |
+| [`06-Decisions`](../06-Decisions/) | ADR-001 to ADR-108 (108 records) and their indexes |
 | [`09-References`](../09-References/) | Canonical documents, Privacy Policy |
 | `frontend/`, `backend/` | The code: the frontend and the backend, both on `main` (see [Where things live](#where-things-live)) |
 
@@ -354,9 +354,9 @@ Unchanged then: 131 API routes, 128 contract entries naming 129 endpoints (count
 
 ## Decided but not built, and built but not tested on real hardware
 
-**Built:** every screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend, phases B0 to B10, on `main`: real sign-in with lock-out and password recovery, saving to the database, the audit log in the database, real backups and three scheduled jobs; 142 routes (since Tuesday, December 01, 2026); 288 backend tests and 1,328 frontend tests pass in the current full run. A deterministic 900-student test school and a load bench (`backend/tools/load/`, on `feat/connect-frontend`); the measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). The migrations run on MariaDB and match the approved schema; its 255 constraint tests pass. Numbers: [Facts sheet](Facts-Sheet.md).
+**Built:** every numbered clinic screen ([screenshots](../03-Design/assets/screens/)), on sample data by default and on the real API behind a mock/API switch (ADR-080; each module checked in a real browser). The backend phases B0 to B10 include real sign-in with lock-out and password recovery, persistence, the audit log, real backups and three scheduled jobs. The ADR-108 working branch adds the Developer Console and now registers 179 routes. The full disposable backend run passed 335 tests (one skipped), the additional unavailable-database test passed separately, and 1,334 frontend tests passed. A deterministic 900-student test school and a load bench (`backend/tools/load/`); measurements are in [the performance notes](../08-Logs/Load-Test-Nov25/NOTES.md). Numbers: [Facts sheet](Facts-Sheet.md).
 
-**Decided, not built:** a written restore procedure.
+**Pending:** actual clinic-PC acceptance of the Developer Console. GUI migrations use the separate migration account login for each run, and encrypted archives can be selected by validated local path if backup history is unavailable (ADR-108). The recovery procedure is in [Backup and Recovery Flow](../02-Architecture/Backup-And-Recovery-Flow.md).
 
 **Never tried on the clinic PC:** no install, no real data, no performance measurement on the 4 GB workstation, no backup to a real drive. The non-functional numbers are targets until then.
 
