@@ -35,7 +35,7 @@ it('keeps the section in the address so a reload returns to it', async () => {
 it('runs a command only after the exact phrase is typed, with a separate migration login', async () => {
   render(<DeveloperConsole />)
   const user = await openSection('Commands')
-  const card = (await screen.findByRole('heading', { name: 'Apply pending migrations' })).closest(
+  const card = (await screen.findByRole('heading', { name: /^Apply pending migrations/ })).closest(
     'li',
   )!
   await user.click(within(card).getByRole('button', { name: 'Run' }))
@@ -87,10 +87,17 @@ it('uses the local archive path when backup history is unavailable', async () =>
     render(<DeveloperConsole />)
     const user = await openSection('Backup & restore')
     await screen.findByText(/Backup history is unavailable/)
-    const archive = 'E:\\backups\\cliniq-2026-12-18_at_16-00.zip.enc'
+    const archive = 'E:\\cliniq-2026-12-18_at_16-00.zip.enc'
     await user.click(screen.getByRole('radio', { name: /Check backup key/ }))
-    await user.type(screen.getByLabelText(/Encrypted backup file/), archive)
-    await user.type(screen.getByLabelText(/Offline backup key file/), 'E:\\fixture.key')
+    // Both paths are chosen by browsing this PC's folders, not typed.
+    await user.click(screen.getAllByRole('button', { name: 'Browse' })[0])
+    await user.click(await screen.findByRole('button', { name: /^E:/ }))
+    await user.click(
+      await screen.findByRole('button', { name: /cliniq-2026-12-18_at_16-00\.zip\.enc/ }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Browse' }))
+    await user.click(await screen.findByRole('button', { name: /^E:/ }))
+    await user.click(await screen.findByRole('button', { name: /backup-private\.key/ }))
     await user.click(screen.getByRole('button', { name: 'Review and confirm' }))
     const dialog = screen.getByRole('dialog')
     await user.type(
@@ -104,7 +111,7 @@ it('uses the local archive path when backup history is unavailable', async () =>
       expect.objectContaining({
         archivePath: archive,
         mode: 'key-check',
-        keyPath: 'E:\\fixture.key',
+        keyPath: 'E:\\backup-private.key',
         confirmation: 'CHECK KEY cliniq-2026-12-18_at_16-00',
       }),
     )
@@ -126,12 +133,24 @@ it('opens a read-only view with a warning banner, shows the masked LRN and ends 
   await user.click(await screen.findByRole('button', { name: /Account/ }))
   await user.click(await screen.findByRole('option', { name: /Sample Clinician/ }))
   await user.click(screen.getByRole('button', { name: 'Start read-only view' }))
-  expect(await screen.findByText('Read-only View as')).toBeVisible()
+  expect(await screen.findByText(/Viewing as Sample Clinician/)).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Open records' }))
   await user.click(await screen.findByRole('button', { name: /^Open$/ }))
   expect(await screen.findByText('●●●●●●●●1234')).toBeVisible()
-  await user.click(screen.getAllByRole('button', { name: 'End View as' })[0])
+  await user.click(screen.getByRole('button', { name: 'End View as' }))
   await screen.findByRole('button', { name: 'Start read-only view' })
   expect(screen.queryByText('●●●●●●●●1234')).not.toBeInTheDocument()
-  expect(screen.queryByText('Read-only View as')).not.toBeInTheDocument()
+  expect(screen.queryByText(/Viewing as Sample Clinician/)).not.toBeInTheDocument()
+})
+
+it('sorts accounts from the table header and pages the list', async () => {
+  render(<DeveloperConsole />)
+  const user = await openSection('Accounts')
+  await screen.findByText('Sample Clinician')
+  const firstName = () => screen.getAllByRole('row')[1].textContent ?? ''
+  expect(firstName()).toContain('Sample Clinician')
+  await user.click(screen.getByRole('button', { name: 'Sort by Name' }))
+  await user.click(screen.getByRole('button', { name: /Sort by Name, currently ascending/ }))
+  expect(firstName()).toContain('Sample Principal')
+  expect(screen.getByLabelText('Page number')).toHaveValue('1')
 })

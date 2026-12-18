@@ -86,10 +86,11 @@ export async function mockDeveloperRequest(
         sodium: true,
         zip: true,
         connected: true,
+        pendingMigrations: 1,
         admin: true,
         location: true,
         backupKey: false,
-        backup: false,
+        backup: null,
         scheduler: false,
       }
     case 'restore/locations':
@@ -112,6 +113,7 @@ export async function mockDeveloperRequest(
                 {
                   job: 'sample-job',
                   updatedAt: Math.floor(jobStarted / 1000),
+                  label: 'Back up now',
                   state: Date.now() - jobStarted > 2000 ? 'succeeded' : 'running',
                 },
               ]
@@ -128,6 +130,10 @@ export async function mockDeveloperRequest(
       return {
         commands: {
           'backup-now': 'BACK UP CLINIC',
+          'check-backup-readiness': 'CHECK BACKUP READINESS',
+          'setup-backup-key': 'SET UP BACKUP KEY',
+          'rotate-backup-key': 'ROTATE BACKUP KEY',
+          'clear-compiled-caches': 'CLEAR COMPILED CACHES',
           'sync-holidays': 'SYNC HOLIDAYS',
           'close-missed-follow-ups': 'CLOSE MISSED FOLLOW-UPS',
           'apply-migrations': 'MIGRATE DATABASE',
@@ -168,6 +174,50 @@ export async function mockDeveloperRequest(
       viewAs = null
       return { viewAs }
     default:
+      if (path.startsWith('files?')) {
+        const query = new URLSearchParams(path.slice(6))
+        const at = query.get('path')
+        if (!at)
+          return {
+            path: null,
+            parent: null,
+            entries: [
+              { name: 'C:', path: 'C:\\', type: 'drive' },
+              { name: 'E:', path: 'E:\\', type: 'drive' },
+            ],
+          }
+        return {
+          path: at,
+          parent: /^[A-Z]:\\$/.test(at) ? null : at.replace(/\\[^\\]+$/, '') || null,
+          entries: [
+            {
+              name: 'CliniqBackups',
+              path: `${at.replace(/\\$/, '')}\\CliniqBackups`,
+              type: 'folder',
+            },
+            ...(query.get('kind') === 'archive'
+              ? [
+                  {
+                    name: 'cliniq-2026-12-18_at_16-00.zip.enc',
+                    path: `${at.replace(/\\$/, '')}\\cliniq-2026-12-18_at_16-00.zip.enc`,
+                    type: 'file',
+                    size: 64000,
+                  },
+                ]
+              : []),
+            ...(query.get('kind') === 'key'
+              ? [
+                  {
+                    name: 'backup-private.key',
+                    path: `${at.replace(/\\$/, '')}\\backup-private.key`,
+                    type: 'file',
+                    size: 32,
+                  },
+                ]
+              : []),
+          ],
+        }
+      }
       if (path.endsWith('/security'))
         return {
           failedAttempts: 0,
