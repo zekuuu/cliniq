@@ -8,6 +8,7 @@ use App\Modules\BackupVerification\Services\WindowsBackupPermissions;
 use App\Modules\UserManagement\Services\Totp;
 use App\Shared\AuditLog\AuditAction;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use Symfony\Component\Console\Question\Question;
 
@@ -76,19 +77,19 @@ final class InstallDeveloperKeyCommand extends Command
 
         $secret = Totp::secret();
         try {
-            $this->line('Enter this setup key in your authenticator: '.$secret);
+            $this->showAuthenticatorSetup($secret);
             while (true) {
                 $proof = $this->output->askQuestion((new Question('Current authenticator code'))->setHidden(true)->setHiddenFallback(false));
                 if (is_string($proof) && Totp::matchStep($secret, trim($proof), now()->getTimestamp()) !== null) {
                     break;
                 }
                 $this->warn('The authenticator code did not match. Type the newest 6-digit code, and check that the phone sets its time automatically.');
-                $next = $this->choice('What would you like to do?', ['Try another code', 'Show the setup key again', 'Cancel enrollment'], 0);
+                $next = $this->choice('What would you like to do?', ['Try another code', 'Show the QR code and setup key again', 'Cancel enrollment'], 0);
                 if ($next === 'Cancel enrollment') {
                     throw new RuntimeException('Enrollment cancelled.');
                 }
-                if ($next === 'Show the setup key again') {
-                    $this->line('Setup key: '.$secret);
+                if ($next === 'Show the QR code and setup key again') {
+                    $this->showAuthenticatorSetup($secret);
                 }
             }
 
@@ -120,5 +121,27 @@ final class InstallDeveloperKeyCommand extends Command
                 @unlink($pending);
             }
         }
+    }
+
+    private function showAuthenticatorSetup(#[\SensitiveParameter] string $secret): void
+    {
+        $this->newLine();
+        $this->line('Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator, and scan this QR code:');
+        // The secret goes to the script on stdin, so it never appears in a command line.
+        $script = base_path('../scripts/terminal-qr.mjs');
+        $qr = is_file($script) ? Process::timeout(10)->input(Totp::uri('Developer', $secret))->run(['node', $script]) : null;
+        if ($qr !== null && $qr->successful() && trim($qr->output()) !== '') {
+            // The compact QR uses half-block characters, which the Windows console shows only in UTF-8.
+            if (function_exists('sapi_windows_cp_set')) {
+                sapi_windows_cp_set(65001);
+            }
+            $this->output->write($qr->output());
+        } else {
+            $this->warn('The QR code could not be shown here (Node.js and the frontend packages are needed). Use the setup key below instead.');
+        }
+        $this->line('If you cannot scan it, choose "Enter a setup key" in the app and type this key:');
+        $this->line('Setup key: '.$secret);
+        $this->line('Then type the 6-digit code the app shows for CLINIQ.');
+        $this->newLine();
     }
 }

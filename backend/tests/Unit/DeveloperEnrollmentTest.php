@@ -29,9 +29,9 @@ it('lets the operator retry a wrong authenticator code, see the setup key again,
 
     $this->artisan('cliniq:dev-key-install', ['public-key' => $public])
         ->expectsQuestion('Current authenticator code', '000000')
-        ->expectsChoice('What would you like to do?', 'Show the setup key again', ['Try another code', 'Show the setup key again', 'Cancel enrollment'])
+        ->expectsChoice('What would you like to do?', 'Show the QR code and setup key again', ['Try another code', 'Show the QR code and setup key again', 'Cancel enrollment'])
         ->expectsQuestion('Current authenticator code', '111111')
-        ->expectsChoice('What would you like to do?', 'Cancel enrollment', ['Try another code', 'Show the setup key again', 'Cancel enrollment'])
+        ->expectsChoice('What would you like to do?', 'Cancel enrollment', ['Try another code', 'Show the QR code and setup key again', 'Cancel enrollment'])
         ->expectsOutputToContain('Setup key: ')
         ->expectsOutputToContain('Enrollment cancelled.')
         ->assertFailed();
