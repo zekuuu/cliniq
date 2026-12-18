@@ -1,5 +1,7 @@
 # Backend Changelog
 
+| Friday, December 18, 2026 — 18:13 PHT | The console account list adds `locked`, `authenticator` and `passwordChangePending`. The sign-in page's Content Security Policy allows same-origin images (`img-src 'self'`) for the CLINIQ logo. | [session](Agent-Sessions/2026-12-18-developer-console-redesign.md) |
+
 | Friday, December 18, 2026 — 16:24 PHT | `xampp:config` now preloads `libsodium.dll` in `httpd-xampp.conf`. XAMPP's Apache could not load the `sodium` extension without it ("Unable to load dynamic library 'sodium'"), so the Developer Console answered 404 under Apache while the command line worked. | [session](Agent-Sessions/2026-12-18-backend-apache-sodium.md) |
 
 | Friday, December 18, 2026 — 16:11 PHT | The Developer Console moved from `/api/dev` to `/cliniq-dev`: sign-in at `http://localhost/cliniq-dev`, console at `/cliniq-dev/ui/`, with the session cookie limited to `/cliniq-dev`. The security headers, JSON errors and Apache rule now cover `cliniq-dev`. The enrollment QR is compact. Two access tests no longer read a real enrollment in `storage/`. | [session](Agent-Sessions/2026-12-18-backend-cliniq-dev-path.md) |
