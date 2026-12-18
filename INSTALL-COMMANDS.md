@@ -126,6 +126,8 @@ Each step says where to do it:
 
 ## D. Turn on automatic jobs
 
+You can skip steps 22 and 23 and install the scheduler later from the Developer Console: after step 28, open Commands → **Install the Windows scheduler** (ADR-109). That works because Apache runs as a service (step 8). Steps 24 and 25 still apply.
+
 22. **Preview the scheduler task** (root, Admin). It prints the account, `php.exe` and `artisan` paths, and changes nothing.
     ```powershell
     npm run scheduler:install -- -WhatIf
