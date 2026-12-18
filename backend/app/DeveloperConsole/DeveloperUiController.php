@@ -14,7 +14,7 @@ final class DeveloperUiController
         $nonce = base64_encode(random_bytes(24));
 
         return response()->view('developer-login', ['nonce' => $nonce])->header('Content-Security-Policy',
-            "default-src 'none'; script-src 'nonce-{$nonce}'; style-src 'nonce-{$nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'");
+            "default-src 'none'; script-src 'nonce-{$nonce}'; style-src 'nonce-{$nonce}'; img-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'");
     }
 
     public function console(): BinaryFileResponse
