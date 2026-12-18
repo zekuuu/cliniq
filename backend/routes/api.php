@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\DeveloperConsole\DeveloperActivityController;
 use App\Modules\BackupVerification\Controllers\BackupController;
 use App\Modules\BackupVerification\Controllers\BackupSettingsController;
 use App\Modules\ClinicVisits\Controllers\VisitController;
@@ -51,9 +52,9 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
         Route::post('auth/password', [AuthController::class, 'password'])->name('auth.password');
         Route::get('auth/profile', [ProfileController::class, 'show']);
         Route::put('auth/profile', [ProfileController::class, 'update']);
-        Route::get('auth/authenticator', [AuthenticatorController::class, 'status']);
-        Route::post('auth/authenticator/setup', [AuthenticatorController::class, 'setup']);
-        Route::post('auth/authenticator/confirm', [AuthenticatorController::class, 'confirm']);
+        Route::get('auth/authenticator', [AuthenticatorController::class, 'status'])->name('auth.authenticator.status');
+        Route::post('auth/authenticator/setup', [AuthenticatorController::class, 'setup'])->name('auth.authenticator.setup');
+        Route::post('auth/authenticator/confirm', [AuthenticatorController::class, 'confirm'])->name('auth.authenticator.confirm');
         Route::delete('auth/authenticator', [AuthenticatorController::class, 'turnOff']);
 
         Route::get('settings/idle-signout', [IdleSignoutSettingsController::class, 'show']);
@@ -67,6 +68,9 @@ Route::middleware(['auth:sanctum', 'session.fixed', 'session.idle', 'account.act
 
         Route::get('audit-log', [AuditLogController::class, 'index']);
         Route::post('audit/views', [AuditLogController::class, 'view']);
+        Route::get('audit/developer-activity', [DeveloperActivityController::class, 'index']);
+        Route::post('audit/developer-activity/authorize', [DeveloperActivityController::class, 'authorize'])->middleware('throttle:5,1');
+        Route::post('audit/developer-activity/export', [DeveloperActivityController::class, 'export'])->middleware('throttle:5,1');
 
         Route::post('students/query', [StudentController::class, 'query']);
         Route::get('students/{id}', [StudentController::class, 'show'])->whereNumber('id');

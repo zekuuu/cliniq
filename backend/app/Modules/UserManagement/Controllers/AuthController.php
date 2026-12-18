@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\UserManagement\Controllers;
 
+use App\DeveloperConsole\DeveloperActivityReaders;
 use App\Modules\BackupVerification\Services\SignOutBackup;
 use App\Modules\BackupVerification\Services\SignOutBackupTicket;
 use App\Modules\UserManagement\Models\User;
@@ -34,10 +35,15 @@ final class AuthController
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->put(FixedSessionLifetime::KEY, now()->getTimestamp());
+        $request->session()->put(FixedSessionLifetime::REVOCATION_VERSION, $user->session_revocation_version ?? 0);
         $request->session()->put(IdleSignOut::LAST, now()->getTimestamp());
         $request->session()->put(IdleSignOut::LIMIT, IdleSignOut::minutesFor($user));
 
-        return response()->json(['data' => ['user' => self::sessionUser($user), 'mustChangePassword' => $user->must_change_password]]);
+        return response()->json(['data' => [
+            'user' => self::sessionUser($user),
+            'mustChangePassword' => $user->must_change_password,
+            ...($user->requires_authenticator_setup ? ['requiresAuthenticatorSetup' => true] : []),
+        ]]);
     }
 
     public function logout(Request $request, AuditLogger $audit, SignOutBackup $backup): Response
@@ -71,6 +77,7 @@ final class AuthController
         return response()->json(['data' => [
             'user' => self::sessionUser($user),
             'mustChangePassword' => $user->must_change_password,
+            ...($user->requires_authenticator_setup ? ['requiresAuthenticatorSetup' => true] : []),
             'idleSignoutMinutes' => IdleSignOut::minutesFor($user),
             'idleSecondsLeft' => IdleSignOut::secondsLeft($request),
         ]]);
@@ -86,10 +93,16 @@ final class AuthController
     }
 
     /** `SessionUser` in the frontend types. */
-    /** @return array{id: string, name: string, role: string} */
+    /** @return array{id: string, name: string, role: string, requiresAuthenticatorSetup?: true, developerActivityReader?: true} */
     public static function sessionUser(User $user): array
     {
-        return ['id' => (string) $user->id, 'name' => $user->name, 'role' => $user->role];
+        return [
+            'id' => (string) $user->id,
+            'name' => $user->name,
+            'role' => $user->role,
+            ...($user->requires_authenticator_setup ? ['requiresAuthenticatorSetup' => true] : []),
+            ...(app(DeveloperActivityReaders::class)->allows($user) ? ['developerActivityReader' => true] : []),
+        ];
     }
 
     public static function user(Request $request): User
