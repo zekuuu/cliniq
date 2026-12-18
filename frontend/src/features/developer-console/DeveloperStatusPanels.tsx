@@ -6,6 +6,7 @@ import {
   EmptyState,
   Icon,
   Input,
+  Pagination,
   Select,
   type BadgeTone,
   type DataTableColumn,
@@ -25,6 +26,8 @@ import {
   SectionHeading,
 } from './DeveloperPanel'
 import type { Section } from './DeveloperConsole'
+import { setupSteps, stepBadge, type SetupState } from './developerSetup'
+import { useTable } from './developerTable'
 
 interface Check {
   label: string
@@ -42,24 +45,44 @@ function statusGroups(data: TechnicalStatus): { title: string; checks: Check[] }
       title: 'Clinic app',
       checks: [
         data.maintenance
-          ? {
-              label: 'Clinic pages',
-              value: 'Paused for maintenance',
-              tone: 'warning',
-              state: 'Paused',
-            }
-          : { label: 'Clinic pages', value: 'Open to staff', tone: 'success', state: 'Open' },
-        { label: 'Application build', value: APP_VERSION },
-        { label: 'Laravel', value: data.laravelVersion },
+          ? { label: 'Staff access', value: '', tone: 'warning', state: 'Paused for maintenance' }
+          : { label: 'Staff access', value: '', tone: 'success', state: 'Open' },
+        data.databaseVersion
+          ? { label: 'Database', value: '', tone: 'success', state: 'Connected' }
+          : { label: 'Database', value: '', tone: 'error', state: 'Not reachable' },
+        {
+          label: 'Free disk space',
+          value: bytes(free),
+          ...(lowDisk ? { tone: 'warning' as const, state: 'Low' } : {}),
+        },
       ],
     },
     {
-      title: 'Server',
+      title: 'Backups',
       checks: [
-        { label: 'PHP', value: `${data.phpVersion} · ${data.phpCliPath}` },
-        data.databaseVersion
-          ? { label: 'MariaDB', value: data.databaseVersion, tone: 'success', state: 'Connected' }
-          : { label: 'MariaDB', value: 'Not reachable', tone: 'error', state: 'Down' },
+        !schedule
+          ? { label: 'Automatic backups', value: '', tone: 'neutral', state: 'Unknown' }
+          : schedule.schedulerRunning
+            ? { label: 'Automatic backups', value: '', tone: 'success', state: 'Running' }
+            : { label: 'Automatic backups', value: '', tone: 'error', state: 'Not running' },
+        { label: 'Scheduler last ran', value: when(schedule?.schedulerLastSeenAt, 'Never') },
+        {
+          label: 'Next backup',
+          value: when(schedule?.nextAt),
+          ...(schedule?.missed ? { tone: 'warning' as const, state: 'Missed' } : {}),
+        },
+        data.backupKey.fingerprint
+          ? { label: 'Backup key', value: '', tone: 'success', state: 'Installed' }
+          : { label: 'Backup key', value: '', tone: 'warning', state: 'Not installed' },
+      ],
+    },
+    {
+      title: 'Software',
+      checks: [
+        { label: 'CLINIQ', value: APP_VERSION },
+        { label: 'Laravel', value: data.laravelVersion },
+        { label: 'PHP', value: data.phpVersion },
+        { label: 'MariaDB', value: data.databaseVersion ?? 'Unavailable' },
         {
           label: 'Sodium extension',
           value: '',
@@ -72,40 +95,6 @@ function statusGroups(data: TechnicalStatus): { title: string; checks: Check[] }
           tone: data.zip ? 'success' : 'error',
           state: data.zip ? 'Loaded' : 'Missing',
         },
-        {
-          label: 'Free storage',
-          value: bytes(free),
-          ...(lowDisk ? { tone: 'warning' as const, state: 'Low' } : {}),
-        },
-      ],
-    },
-    {
-      title: 'Backups',
-      checks: [
-        !schedule
-          ? { label: 'Scheduler', value: 'Unavailable', tone: 'warning', state: 'Unknown' }
-          : schedule.schedulerRunning
-            ? { label: 'Scheduler', value: '', tone: 'success', state: 'Running' }
-            : { label: 'Scheduler', value: 'No recent heartbeat', tone: 'error', state: 'Stopped' },
-        { label: 'Last scheduler heartbeat', value: when(schedule?.schedulerLastSeenAt) },
-        {
-          label: 'Next backup',
-          value: when(schedule?.nextAt),
-          ...(schedule?.missed ? { tone: 'warning' as const, state: 'Missed' } : {}),
-        },
-        data.backupKey.fingerprint
-          ? {
-              label: 'Public backup key',
-              value: data.backupKey.fingerprint,
-              tone: 'success',
-              state: 'Installed',
-            }
-          : {
-              label: 'Public backup key',
-              value: humanize(data.backupKey.state),
-              tone: 'warning',
-              state: 'Not installed',
-            },
       ],
     },
   ]
@@ -121,7 +110,7 @@ export function TechnicalPanel({ open }: { open: (section: Section) => void }) {
     <>
       <SectionHeading
         title="Status"
-        description="The health of this clinic PC: the app, the server and the automatic backups."
+        description="Is the clinic app working, and are backups being made?"
       />
       <InlineError error={error} onRetry={reload} />
       {loading && !data && <LoadingRows rows={6} />}
@@ -168,71 +157,48 @@ export function TechnicalPanel({ open }: { open: (section: Section) => void }) {
   )
 }
 
-type SetupState = Record<
-  | 'phpCli'
-  | 'sodium'
-  | 'zip'
-  | 'connected'
-  | 'admin'
-  | 'location'
-  | 'backupKey'
-  | 'backup'
-  | 'scheduler',
-  boolean
->
+function CopyCommand({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <span className="mt-1.5 inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-surface py-1 pr-1 pl-3">
+      <code className="truncate text-xs">{command}</code>
+      <Button
+        size="sm"
+        variant="neutral"
+        done={copied}
+        doneText="Copied"
+        onClick={() => {
+          void navigator.clipboard?.writeText(command).then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1500)
+          })
+        }}
+      >
+        Copy
+      </Button>
+    </span>
+  )
+}
 
 export function SetupPanel({ open }: { open: (section: Section) => void }) {
   const { data, error, loading, reload } = useRead<SetupState>('setup')
-  const steps = data
-    ? [
-        {
-          label: 'PHP, sodium, ZIP and MariaDB',
-          done: data.phpCli && data.sodium && data.zip && data.connected,
-          help: 'Run npm run xampp:config as administrator, then restart Apache and MySQL (INSTALL-COMMANDS.md, section B).',
-        },
-        {
-          label: 'First Admin account',
-          done: data.admin,
-          action: { label: 'Create the first Admin', section: 'accounts' as const },
-        },
-        {
-          label: 'Backup location enabled',
-          done: data.location,
-          action: { label: 'Add a backup location', section: 'backups' as const },
-        },
-        {
-          label: 'Public backup key installed',
-          done: data.backupKey,
-          action: { label: 'Set up the backup key', section: 'commands' as const },
-        },
-        {
-          label: 'Scheduler running',
-          done: data.scheduler,
-          help: 'IT runs npm run scheduler:install in an administrator terminal from the CLINIQ folder.',
-        },
-        {
-          label: 'First encrypted backup made',
-          done: data.backup,
-          action: { label: 'Back up now', section: 'commands' as const },
-        },
-      ]
-    : []
-  const done = steps.filter((step) => step.done).length
+  const steps = data ? setupSteps(data) : []
+  const done = steps.filter((step) => step.state === 'done').length
   return (
     <>
       <SectionHeading
         title="Setup"
-        description="What a new installation needs before the clinic uses it. Each step links to the place that finishes it."
+        description="What this PC needs before the clinic uses it, in order."
       />
       <InlineError error={error} onRetry={reload} />
-      {loading && !data && <LoadingRows rows={6} />}
+      {loading && !data && <LoadingRows rows={7} />}
       {data && (
         <Panel
-          title={`${done} of ${steps.length} ready`}
+          title={done === steps.length ? 'Setup is complete' : `${done} of ${steps.length} done`}
           description={
             done === steps.length
-              ? 'Setup is complete. Real student records can be imported after the school signs the data privacy agreement.'
-              : 'Finish the remaining steps in order.'
+              ? 'Real student records can be imported after the school signs the data privacy agreement.'
+              : undefined
           }
           actions={
             <Button size="sm" icon="refresh" onClick={reload} loading={loading}>
@@ -241,7 +207,7 @@ export function SetupPanel({ open }: { open: (section: Section) => void }) {
           }
         >
           <div
-            className="mb-4 h-2 overflow-hidden rounded-full bg-surface"
+            className="mb-2 h-1.5 overflow-hidden rounded-full bg-surface"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={steps.length}
@@ -254,35 +220,65 @@ export function SetupPanel({ open }: { open: (section: Section) => void }) {
             />
           </div>
           <ol className="divide-y divide-border">
-            {steps.map((step, index) => (
-              <li key={step.label} className="flex flex-wrap items-start gap-3 py-3">
-                <span
-                  className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                    step.done
-                      ? 'bg-success text-white'
-                      : 'border border-border text-text-secondary',
+            {steps.map((step, index) => {
+              const badge = stepBadge[step.state]
+              return (
+                <li key={step.label} className="flex flex-wrap items-start gap-3 py-4">
+                  <span
+                    className={cn(
+                      'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                      step.state === 'done'
+                        ? 'bg-success text-white'
+                        : step.state === 'problem'
+                          ? 'bg-error text-white'
+                          : 'border border-border text-text-secondary',
+                    )}
+                    aria-hidden="true"
+                  >
+                    {step.state === 'done' ? (
+                      <Icon name="check" size={16} />
+                    ) : step.state === 'problem' ? (
+                      <Icon name="x" size={16} />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-text-primary">
+                      {step.label}
+                      <Badge tone={badge.tone} variant="soft">
+                        {badge.label}
+                      </Badge>
+                    </p>
+                    <p className="mt-0.5 text-sm text-text-secondary">{step.detail}</p>
+                    {step.checks && step.state !== 'done' && (
+                      <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+                        {step.checks.map((check) => (
+                          <li key={check.label} className="flex items-center gap-1.5">
+                            <Icon
+                              name={check.ok ? 'checkCircle' : 'xCircle'}
+                              size={16}
+                              className={check.ok ? 'text-success' : 'text-error'}
+                            />
+                            {check.label}
+                            <span className="sr-only">
+                              {check.ok ? ', working' : ', not working'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {step.help && <p className="mt-2 text-sm text-text-primary">{step.help}</p>}
+                    {step.command && <CopyCommand command={step.command} />}
+                  </div>
+                  {step.action && (
+                    <Button size="sm" variant="primary" onClick={() => open(step.action!.section)}>
+                      {step.action.label}
+                    </Button>
                   )}
-                  aria-hidden="true"
-                >
-                  {step.done ? <Icon name="check" size={16} /> : index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-text-primary">
-                    {step.label}
-                    <span className="sr-only">{step.done ? ', ready' : ', needs setup'}</span>
-                  </p>
-                  {!step.done && step.help && (
-                    <p className="mt-0.5 text-sm text-text-secondary">{step.help}</p>
-                  )}
-                </div>
-                {!step.done && step.action && (
-                  <Button size="sm" variant="primary" onClick={() => open(step.action.section)}>
-                    {step.action.label}
-                  </Button>
-                )}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ol>
         </Panel>
       )}
@@ -311,6 +307,49 @@ const outcomeTone: Record<string, BadgeTone> = {
   completed: 'success',
   ok: 'success',
   started: 'info',
+}
+
+/** What each recorded developer action means, in plain words. Unknown codes fall back to the code. */
+const eventLabels: Record<string, string> = {
+  'sign-in': 'Signed in',
+  'sign-out': 'Signed out',
+  'technical-status': 'Opened Status',
+  'first-install': 'Opened Setup',
+  accounts: 'Opened the account list',
+  'account-security': 'Opened an account’s security details',
+  'create-first-admin': 'Created the first Admin',
+  'configure-activity-readers': 'Chose the activity readers',
+  'developer-sessions': 'Opened Developer sessions',
+  'revoke-developer-session': 'Signed out a developer session',
+  'view-as': 'Used View as',
+  diagnostics: 'Opened Diagnostics',
+  'diagnostics-export': 'Downloaded the diagnostic ZIP',
+  'database-schema': 'Looked at a database table',
+  'developer-self-check': 'Ran the self-check',
+  'test-toasts-flag': 'Changed the test-toast setting',
+  'maintenance-commands': 'Opened Commands',
+  'operation-history': 'Opened the job list',
+  'backup-locations': 'Opened the backup locations',
+  'add-backup-location': 'Added a backup location',
+  'change-backup-location': 'Turned a backup location on or off',
+  'restore-options': 'Opened Backup & restore',
+  'restore-request': 'Started a restore job',
+  'previous-databases': 'Looked at kept databases',
+  'browse-folders': 'Browsed folders on this PC',
+  'backup-now': 'Ran Back up now',
+  'sync-holidays': 'Ran Sync holidays',
+  'close-missed-follow-ups': 'Ran Close missed follow-ups',
+  'clear-compiled-caches': 'Ran Clear compiled caches',
+  'apply-migrations': 'Ran Apply database updates',
+  'setup-backup-key': 'Ran Set up backup key',
+  'rotate-backup-key': 'Ran Rotate backup key',
+  'check-backup-readiness': 'Ran Check backup readiness',
+}
+
+function eventLabel(action: string) {
+  if (action.startsWith('view-as-'))
+    return `View as: opened ${humanize(action.slice(8)).toLowerCase()}`
+  return eventLabels[action] ?? humanize(action)
 }
 
 function cellText(value: unknown) {
@@ -383,19 +422,46 @@ export function DiagnosticsPanel({ readOnly }: { readOnly: boolean }) {
       (data?.recentTechnicalEvents ?? []).filter(
         (event) =>
           (!eventOutcome || event.outcome === eventOutcome) &&
-          `${event.action} ${event.outcome}`
+          `${eventLabel(event.action)} ${event.action} ${event.outcome}`
             .toLowerCase()
             .includes(eventSearch.toLowerCase().trim()),
       ),
     [data, eventOutcome, eventSearch],
   )
+  const eventTable = useTable<
+    Diagnostics['recentTechnicalEvents'][number],
+    'time' | 'action' | 'outcome'
+  >(events, { key: 'time', direction: 'descending' }, (event, key) =>
+    key === 'time'
+      ? Date.parse(event.time)
+      : key === 'action'
+        ? eventLabel(event.action)
+        : humanize(event.outcome),
+  )
+  const columnTable = useTable<TableDetails['columns'][number], 'name' | 'type'>(
+    details?.columns ?? [],
+    { key: 'name', direction: 'ascending' },
+    (column, key) => (key === 'name' ? column.name : column.type),
+  )
   const eventColumns: DataTableColumn<Diagnostics['recentTechnicalEvents'][number]>[] = [
-    { key: 'time', header: 'Time', cell: (event) => when(event.time), width: '14rem' },
-    { key: 'action', header: 'Action', cell: (event) => humanize(event.action) },
+    {
+      key: 'time',
+      header: 'Time',
+      cell: (event) => when(event.time),
+      width: '14rem',
+      sort: eventTable.sortColumn('time', 'Time'),
+    },
+    {
+      key: 'action',
+      header: 'What happened',
+      cell: (event) => eventLabel(event.action),
+      sort: eventTable.sortColumn('action', 'What happened'),
+    },
     {
       key: 'outcome',
-      header: 'Outcome',
-      width: '9rem',
+      header: 'Result',
+      width: '10rem',
+      sort: eventTable.sortColumn('outcome', 'Result'),
       cell: (event) => (
         <Badge tone={outcomeTone[event.outcome] ?? 'neutral'} variant="soft">
           {humanize(event.outcome)}
@@ -499,17 +565,24 @@ export function DiagnosticsPanel({ readOnly }: { readOnly: boolean }) {
                       header: 'Column',
                       cell: (column) => <code>{column.name}</code>,
                       rowHeader: true,
+                      sort: columnTable.sortColumn('name', 'Column'),
                     },
-                    { key: 'type', header: 'Type', cell: (column) => column.type },
+                    {
+                      key: 'type',
+                      header: 'Type',
+                      cell: (column) => column.type,
+                      sort: columnTable.sortColumn('type', 'Type'),
+                    },
                     {
                       key: 'nullable',
                       header: 'Empty allowed',
                       cell: (column) => (column.nullable ? 'Yes' : 'No'),
                     },
                   ]}
-                  rows={details.columns}
+                  rows={columnTable.pageRows}
                   rowKey={(column) => column.name}
                 />
+                <Pagination {...columnTable.pagination} itemLabel="columns" />
                 {details.indexes.length > 0 && (
                   <DataTable
                     caption={`Indexes of ${table}`}
@@ -558,7 +631,10 @@ export function DiagnosticsPanel({ readOnly }: { readOnly: boolean }) {
                   label="Search"
                   icon="search"
                   value={eventSearch}
-                  onChange={(event) => setEventSearch(event.target.value)}
+                  onChange={(event) => {
+                    setEventSearch(event.target.value)
+                    eventTable.resetPage()
+                  }}
                 />
               </div>
               <div className="w-48">
@@ -572,7 +648,10 @@ export function DiagnosticsPanel({ readOnly }: { readOnly: boolean }) {
                     { value: 'completed', label: 'Completed' },
                     { value: 'ok', label: 'OK' },
                   ]}
-                  onChange={setEventOutcome}
+                  onChange={(value) => {
+                    setEventOutcome(value)
+                    eventTable.resetPage()
+                  }}
                 />
               </div>
             </div>
@@ -581,9 +660,14 @@ export function DiagnosticsPanel({ readOnly }: { readOnly: boolean }) {
                 caption="Recent technical events"
                 hideCaption
                 columns={eventColumns}
-                rows={events}
+                rows={eventTable.pageRows}
                 rowKey={(event) => `${event.time}-${event.action}-${event.outcome}`}
               />
+            ) : null}
+            {events.length ? (
+              <div className="mt-4">
+                <Pagination {...eventTable.pagination} itemLabel="events" />
+              </div>
             ) : (
               <EmptyState
                 icon="inbox"
