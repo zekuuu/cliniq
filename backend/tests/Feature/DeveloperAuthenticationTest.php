@@ -85,3 +85,28 @@ it('issues a developer-only session and records sign-in and sign-out without usi
     }
     expect(File::get($installation->activityPath()))->not->toContain($token, $signature, $secret);
 });
+
+it('sends a browser back to sign-in or shows a page instead of JSON when a console page fails', function (): void {
+    $fixture = sys_get_temp_dir().'/cliniq-dev-pages-'.bin2hex(random_bytes(12));
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($fixture));
+    app()->useStoragePath($fixture);
+    $url = 'http://localhost/cliniq-dev';
+    $browser = ['Sec-Fetch-Mode' => 'navigate', 'Accept' => 'text/html'];
+
+    // Not set up yet: a page, not JSON.
+    $this->withHeaders($browser)->get($url)->assertNotFound()->assertSee('This page isn’t available')->assertSee('Go to developer sign-in');
+    $this->withHeaders(['Sec-Fetch-Mode' => 'cors'])->getJson($url.'/status')->assertNotFound()->assertJsonStructure(['message']);
+
+    $installation = app(DeveloperInstallation::class);
+    foreach ([$installation->runtimeDirectory(), dirname($installation->identityPath()), dirname($installation->machineKeyPath()), dirname($installation->activityPath())] as $dir) {
+        File::ensureDirectoryExists($dir, 0700);
+    }
+    $machineKey = random_bytes(32);
+    File::put($installation->identityPath(), DeveloperIdentity::provision(base64_encode(random_bytes(32)), Totp::secret(), $machineKey)->contents());
+    File::put($installation->machineKeyPath(), $machineKey);
+
+    // Set up, but not signed in: back to sign-in with a notice.
+    $this->withHeaders($browser)->get($url.'/ui')->assertRedirect('/cliniq-dev?signin=required');
+    $this->withHeaders(['Sec-Fetch-Mode' => 'cors'])->getJson($url.'/status')->assertUnauthorized()->assertJsonStructure(['message']);
+    $this->withHeaders($browser)->get($url)->assertOk()->assertSee('signin');
+});

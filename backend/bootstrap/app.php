@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\DeveloperConsole\DeveloperMaintenanceBoundary;
+use App\DeveloperConsole\DeveloperPageErrorRenderer;
 use App\DeveloperConsole\DeveloperReadersCommand;
 use App\DeveloperConsole\DeveloperRestoreWorkerCommand;
 use App\DeveloperConsole\DeveloperSetupCommand;
@@ -57,5 +58,6 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReport([ApiError::class, BusinessRuleViolation::class]);
+        $exceptions->render(new DeveloperPageErrorRenderer);
         $exceptions->render(new ApiExceptionRenderer);
     })->create();
