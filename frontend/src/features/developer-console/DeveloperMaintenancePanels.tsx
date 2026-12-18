@@ -1,5 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { Badge, Button, EmptyState, Icon, Input, Select, type IconName } from '../../components'
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Icon,
+  Input,
+  Select,
+  type BadgeTone,
+  type IconName,
+} from '../../components'
 import { notify } from '../../lib/notify'
 import { cn } from '../../lib/cn'
 import { developerRequest, type BackupArchive } from './developerApi'
@@ -16,6 +25,8 @@ import {
   type JobSummary,
 } from './DeveloperPanel'
 import { isFinished, useJob } from './developerJobs'
+import { NewFileField, PathField, PathPicker } from './DeveloperPathPicker'
+import type { SetupState } from './developerSetup'
 
 const commandInfo: Record<string, { label: string; description: string; icon: IconName }> = {
   'backup-now': {
@@ -61,6 +72,51 @@ const commandInfo: Record<string, { label: string; description: string; icon: Ic
   },
 }
 
+const order = [
+  'backup-now',
+  'check-backup-readiness',
+  'apply-migrations',
+  'setup-backup-key',
+  'rotate-backup-key',
+  'sync-holidays',
+  'close-missed-follow-ups',
+  'clear-compiled-caches',
+]
+
+function commandOrder(keys: string[]) {
+  const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length)
+  return [...keys].sort((a, b) => rank(a) - rank(b))
+}
+
+/** A status label and, when the command cannot run yet, the plain reason why. */
+function commandState(
+  key: string,
+  pending: number,
+  setup?: SetupState,
+): { badge?: { label: string; tone: BadgeTone }; blocked?: string } {
+  switch (key) {
+    case 'apply-migrations':
+      return pending
+        ? { badge: { label: `${pending} waiting`, tone: 'warning' } }
+        : { badge: { label: 'Up to date', tone: 'success' }, blocked: 'Nothing to apply.' }
+    case 'setup-backup-key':
+      return setup?.backupKey
+        ? {
+            badge: { label: 'Installed', tone: 'success' },
+            blocked: 'A key is already installed. Use Rotate backup key to replace it.',
+          }
+        : { badge: { label: 'Not installed', tone: 'warning' } }
+    case 'rotate-backup-key':
+      return setup && !setup.backupKey ? { blocked: 'Set up a backup key first.' } : {}
+    case 'backup-now':
+      if (setup && !setup.location) return { blocked: 'Add a backup location first.' }
+      if (setup && !setup.backupKey) return { blocked: 'Set up the backup key first.' }
+      return {}
+    default:
+      return {}
+  }
+}
+
 function useJobs(refresh: number) {
   return useRead<{ jobs: JobSummary[] }>('restore/jobs', refresh).data?.jobs ?? []
 }
@@ -78,6 +134,7 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
   const [failure, setFailure] = useState('')
   const { status, error: jobError } = useJob(job, () => setRefresh((value) => value + 1))
   const jobs = useJobs(refresh)
+  const setup = useRead<SetupState>('setup', refresh).data
   const running = Boolean(job) && !isFinished(status)
 
   async function run(fields: Record<string, string>) {
@@ -105,7 +162,7 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
     <>
       <SectionHeading
         title="Commands"
-        description="Maintenance jobs that run in the background on this PC. One job runs at a time."
+        description="Jobs that run in the background on this PC, one at a time. Each one asks you to type a confirmation first."
       />
       <InlineError error={error} onRetry={reload} />
       {job && (
@@ -121,13 +178,18 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
       {loading && !data && <LoadingRows rows={4} />}
       {data && (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Object.keys(data.commands).map((key) => {
+          {commandOrder(Object.keys(data.commands)).map((key) => {
             const command = commandInfo[key] ?? {
               label: humanize(key),
               description: '',
               icon: 'refresh',
             }
-            const pending = key === 'apply-migrations' ? data.pendingMigrations.length : null
+            const { badge, blocked } = commandState(key, data.pendingMigrations.length, setup)
+            const reason = readOnly
+              ? 'End View as first.'
+              : running
+                ? 'Wait for the running job to finish.'
+                : blocked
             return (
               <li
                 key={key}
@@ -137,29 +199,24 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand-green-fill text-brand-green-dark">
                     <Icon name={command.icon} size={18} />
                   </span>
-                  <div className="min-w-0">
-                    <h2 className="font-semibold text-text-primary">{command.label}</h2>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="flex flex-wrap items-center gap-2 font-semibold text-text-primary">
+                      {command.label}
+                      {badge && (
+                        <Badge tone={badge.tone} variant="soft">
+                          {badge.label}
+                        </Badge>
+                      )}
+                    </h2>
                     <p className="mt-0.5 text-sm text-text-secondary">{command.description}</p>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-1 items-end justify-between gap-2">
-                  {pending !== null ? (
-                    <Badge tone={pending ? 'warning' : 'success'} variant="soft">
-                      {pending ? `${pending} pending` : 'Up to date'}
-                    </Badge>
-                  ) : (
-                    <span />
-                  )}
+                <div className="mt-4 flex flex-1 items-end justify-between gap-3">
+                  <p className="text-xs text-text-secondary">{reason}</p>
                   <Button
                     size="sm"
-                    disabled={readOnly || running || pending === 0}
-                    title={
-                      readOnly
-                        ? 'End View as first'
-                        : running
-                          ? 'Wait for the running job'
-                          : undefined
-                    }
+                    className="shrink-0"
+                    disabled={Boolean(reason)}
                     onClick={() => {
                       setFailure('')
                       setOperation(key)
@@ -181,11 +238,6 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
           setJob(id)
         }}
       />
-      <p className="mt-6 text-sm text-text-secondary">
-        The Windows scheduler is installed from a terminal, not here: IT runs{' '}
-        <code className="rounded bg-surface px-1">npm run scheduler:install</code> as administrator
-        in the CLINIQ folder.
-      </p>
 
       <ConfirmDialog
         open={Boolean(operation)}
@@ -226,13 +278,10 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
           </>
         )}
         {(operation === 'setup-backup-key' || operation === 'rotate-backup-key') && (
-          <Input
-            data-autofocus
-            label="New private key file on the offline USB"
+          <NewFileField
             name="keyPath"
-            required
-            autoComplete="off"
-            placeholder="F:\backup-private.key"
+            label="Folder on the offline USB for the new private key"
+            defaultName="backup-private.key"
           />
         )}
       </ConfirmDialog>
@@ -384,12 +433,11 @@ export function BackupLocationsPanel({ readOnly }: { readOnly: boolean }) {
               maxLength={80}
               placeholder="Backup USB drive"
             />
-            <Input
-              label="Drive or folder"
+            <PathField
+              label="Folder"
+              kind="folder"
               name="path"
               required
-              maxLength={240}
-              placeholder="E:\CliniqBackups"
               hint="A drive on this PC or plugged into it. Network shares are not supported."
             />
           </>
@@ -434,6 +482,7 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
   const [backup, setBackup] = useState('')
   const [source, setSource] = useState<'history' | 'path'>('history')
   const [archivePath, setArchivePath] = useState('')
+  const [keyPath, setKeyPath] = useState('')
   const [mode, setMode] = useState<Mode>('drill')
   const [job, setJob] = useState('')
   const [refresh, setRefresh] = useState(0)
@@ -466,6 +515,10 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
     setError('')
     if (!archiveTarget) {
       setError('Choose a CLINIQ backup that ends in .zip.enc.')
+      return
+    }
+    if (!keyPath) {
+      setError('Choose the offline backup key file.')
       return
     }
     const fields: Record<string, string> = {}
@@ -591,15 +644,14 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
             }}
           />
           {usePath ? (
-            <Input
+            <PathPicker
               label="Encrypted backup file"
+              kind="archive"
               value={archivePath}
-              onChange={(event) => {
-                setArchivePath(event.target.value)
+              onChange={(path) => {
+                setArchivePath(path)
                 setApproved([])
               }}
-              placeholder="E:\CliniqBackups\cliniq-2026-12-18_at_16-00.zip.enc"
-              autoComplete="off"
               required
               disabled={running || readOnly}
             />
@@ -626,11 +678,12 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
             Made with the backup key <code>{archive.fingerprint}</code>
           </p>
         )}
-        <Input
+        <PathPicker
           label="Offline backup key file"
+          kind="key"
           name="keyPath"
-          placeholder="F:\backup-private.key"
-          autoComplete="off"
+          value={keyPath}
+          onChange={setKeyPath}
           required
           disabled={running || readOnly}
         />
