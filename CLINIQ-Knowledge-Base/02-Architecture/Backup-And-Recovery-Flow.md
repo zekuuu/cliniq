@@ -24,6 +24,12 @@ The three checklist steps are the ones on the Backup screen today. Production ba
 
 ## Restore on the clinic PC
 
+[ADR-108](../06-Decisions/ADR-108-Audited-Developer-Console.md) amends the CLI-only rule for the Developer Console. The developer is an additional authorized offline backup-key custodian. The other custodians can still use the CLI. The signing USB and the backup-key USB contain different keys.
+
+From the Developer Console, choose an encrypted backup and a mode, enter the path to the offline backup key on the attached removable drive, and type the confirmation shown. The privileged MariaDB password goes to the local worker in memory. Review pending migrations before approving a retry. In live replacement, ordinary clinic routes remain offline and the signed-in developer can follow the job. Keep maintenance mode in place after a failed swap and use the CLI recovery procedure below with IT.
+
+If backup history is unavailable, choose Local encrypted archive path. The worker validates the absolute path, local drive, regular file, CLINIQ archive name and encrypted header before entering the existing restore pipeline. A recovery into a new schema or drill can proceed when the live schema is unavailable. Live replacement retains its safety-backup requirement.
+
 [ADR-105](../06-Decisions/ADR-105-Encrypted-Backups-And-Command-Line-Restore.md) covers key custody. [ADR-106](../06-Decisions/ADR-106-Restore-Into-A-New-Database.md) covers the restore command. The figure above shows daily backup verification.
 
 1. On a fresh clinic PC, reinstall CLINIQ and restore the original `APP_KEY` from its separately protected copy. A new key cannot read the existing authenticator secrets. See [Authenticator recovery](../04-Development/Environment-Setup.md#authenticator-recovery-the-encryption-key-and-the-administrators-break-glass).
@@ -50,6 +56,8 @@ C:\xampp\php\php.exe artisan cliniq:backup-restore "D:\.cliniq\backups\2026\12\c
 Rehearse on a spare installation first. Close the clinic browser and finish any work. Repeat the restore with `--replace-live`. For the example backup, type `REPLACE cliniq WITH cliniq-2026-12-14_at_16-00` if the configured live database is `cliniq`. IT can enter maintenance mode in advance with `php artisan down`, or agree when prompted. The command holds the backup lock across staging and cutover, verifies the restored tables, and requires a successful encrypted safety backup. The swap is limited to InnoDB tables and rejects views, triggers, routines, events and cross-database foreign keys.
 
 The previous tables stay in `cliniq_before_restore_YYYYMMDD_HHMM` on the same MariaDB server. Keep that database until IT verifies the replacement. The command clears sessions and tokens and appends a restore audit row. The outside log is `backend\storage\logs\restore.log` and records the Windows process account and SID when available. Successful inspection restores and drills also write to that log. If cutover fails, leave maintenance mode on and have IT use the displayed rollback SQL. Sign in again after reopening and verify the backup destination settings.
+
+ADR-108 permits the separately authenticated Developer Console to run this same workflow locally. Choose an archive and an offline backup key by its protected removable-drive path, enter the privileged MariaDB login for that operation, and type the same live-replacement phrase as in the CLI. The worker reports safe progress and retains recent status outside the replaced database. The developer session and authorized job polling survive maintenance while clinic requests are blocked. A failed cutover retains the CLI-generated rollback guidance in job output; verify the previous database and staging state with IT before running it. The ordinary clinic Backup page remains a verification and backup interface. The developer is also an authorized offline backup-key custodian.
 
 ## When it fails
 

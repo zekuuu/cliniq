@@ -350,6 +350,12 @@ A dedicated screen to review the Audit Trail (below), not just write to it — a
 
 ---
 
+## Developer Console (ADR-108)
+
+The clinic PC has a separate Developer Console at `http://localhost/api/dev/console`. The designated developer signs in with an offline signing key and an authenticator. Use it for technical status, backups and restore, the approved maintenance commands, first Admin setup, and account security. Clinical records open only in five-minute, read-only View as sessions with masking. Sign-in, operations, and record access are audited. Designated Principal and privacy officer accounts read and export the journal from Audit Log after fresh authenticator verification.
+
+The developer enters the separate migration account login before applying a reviewed migration list. If backup history is unavailable, the developer may select a validated local encrypted archive by path and run the approved restore workflow using the offline backup key.
+
 ## Audit Trail (Cross-Cutting — Expanded Per September 19 Meeting)
 Applies to every module above. Every one of the following gets logged with **who** performed it and **when**:
 - Login and logout (Module 1)

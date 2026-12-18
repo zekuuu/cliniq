@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host localhost --port 5173",
     "build": "tsc -b && vite build",
+    "build:developer": "vite build --config vite.developer.config.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write .",

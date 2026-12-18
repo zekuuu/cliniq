@@ -1,5 +1,7 @@
 # Non-Functional Requirements — Full Detail
 
+**NFR-02 Developer Console (ADR-108).** The Windows clinic PC provisions the developer identity outside the clinic database. Direct localhost requests, browser-side key signing, authenticator verification, a separate short-lived session, and an authenticated file journal protect developer access. A read-only five-minute View as session masks LRNs and audits each clinical screen. Privileged restore and migration credentials stay in memory on the clinic PC for each run. Local archive selection rejects network paths and reparse points and verifies the encrypted CLINIQ format. Diagnostic downloads contain allow-listed technical fields and omit clinical records and secret values.
+
 > Updated Tuesday, November 10, 2026 — 17:27 PHT for ADR-056 to ADR-079 and the code at `b51166a`: requirement IDs added (NFR-01 to NFR-08 are the existing bullets in order; new ones are appended), the session and recovery line corrected (ADR-073, ADR-078), deployment and backup rules added.
 
 Kept in sync with the canonical Project Plan, Section 5.1. If you edit one, edit both.

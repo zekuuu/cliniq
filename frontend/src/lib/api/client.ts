@@ -192,6 +192,19 @@ export async function request<T>(method: Method, path: string, options: RequestO
   return (await call<T>(method, path, options)).data
 }
 
+/** An authenticated file export with the same CSRF retry as other API writes. */
+export async function download(path: string, body: unknown): Promise<Blob> {
+  await ensureCsrf()
+  let response = await send('POST', path, { body })
+  if (response.status === 419) {
+    await ensureCsrf(true)
+    response = await send('POST', path, { body })
+  }
+  if (!response.ok)
+    throw new ApiError(response.status, (await response.json().catch(() => ({}))) as ApiErrorBody)
+  return response.blob()
+}
+
 /** A paged list read: `data` with the contract's `meta` (Q19, ADR-082). The student search is a POST. */
 export function requestPage<T>(
   path: string,

@@ -356,7 +356,7 @@ final class BackupService
     }
 
     /** @return array<string, mixed> `BackupLocation`; a location is never edited (add a new one, disable the old) */
-    public function addLocation(string $label, string $path, int $userId, string $role): array
+    public function addLocation(string $label, string $path, ?int $userId, string $role): array
     {
         $label = trim($label);
         $path = trim($path);
@@ -393,7 +393,7 @@ final class BackupService
     }
 
     /** @return array<string, mixed> never deleted; the last enabled location cannot be disabled (R32) */
-    public function setEnabled(int $id, bool $enabled, int $userId, string $role): array
+    public function setEnabled(int $id, bool $enabled, ?int $userId, string $role): array
     {
         $location = $this->location($id);
         if ($location['enabled'] === $enabled) {
@@ -489,7 +489,7 @@ final class BackupService
         return $path;
     }
 
-    private static function backupFolder(string $location, CarbonImmutable $now): string
+    public static function backupFolder(string $location, CarbonImmutable $now): string
     {
         return rtrim($location, '\\/').DIRECTORY_SEPARATOR.'.cliniq'.DIRECTORY_SEPARATOR.'backups'.DIRECTORY_SEPARATOR.$now->format('Y').DIRECTORY_SEPARATOR.$now->format('m');
     }
@@ -580,6 +580,7 @@ final class BackupService
         $this->audit->record(new AuditEvent(
             actorId: $userId === null ? null : (string) $userId, actorRole: $userId === null ? null : $role, action: $action,
             targetType: $target, targetId: $id, targetLabel: null, at: $now, summary: $summary,
+            developerActor: $userId === null && $role === 'developer',
         ));
     }
 }

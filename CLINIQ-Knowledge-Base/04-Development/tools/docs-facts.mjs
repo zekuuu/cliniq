@@ -157,7 +157,7 @@ export function computeFacts() {
       const p = (r.action || '').split('\\')
       const i = p.indexOf('Modules')
       const j = p.indexOf('Shared')
-      const k = i >= 0 ? p[i + 1] : j >= 0 ? `Shared/${p[j + 1]}` : 'Laravel/Sanctum'
+      const k = i >= 0 ? p[i + 1] : j >= 0 ? `Shared/${p[j + 1]}` : p.includes('DeveloperConsole') ? 'DeveloperConsole' : 'Laravel/Sanctum'
       f.routesByModule[k] = (f.routesByModule[k] || 0) + 1
     }
   } catch {

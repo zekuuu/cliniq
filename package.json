@@ -9,6 +9,7 @@
         "scheduler:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 install",
         "scheduler:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 status",
         "scheduler:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 remove",
+        "xampp:config": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/xampp-config.ps1",
         "scheduler:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.test.ps1",
         "docs:facts": "node CLINIQ-Knowledge-Base/04-Development/tools/docs-facts.mjs",
         "docs:check": "node CLINIQ-Knowledge-Base/04-Development/tools/docs-check.mjs",

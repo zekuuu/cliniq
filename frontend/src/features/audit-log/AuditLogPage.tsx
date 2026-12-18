@@ -40,6 +40,7 @@ import {
 } from '../../lib/data'
 import type { AuditActionType } from '../../types/entities'
 import { paths } from '../../routes/paths'
+import { DeveloperActivityPanel } from './DeveloperActivityPanel'
 import {
   AUDIT_SORT_KEYS,
   auditLogPrintUrl,
@@ -549,6 +550,7 @@ export function AuditLogPage({
       </Card>
 
       {entries}
+      {viewer.developerActivityReader && <DeveloperActivityPanel />}
       <AuditLogPrint
         rows={printRows ?? data.rows}
         onePage={

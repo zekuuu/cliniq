@@ -1,7 +1,7 @@
 # Facts sheet
 
-**Last regenerated:** Wednesday, December 16, 2026 — 10:00 PHT
-**From commit:** `028db6de` on `feat/backup-encryption-security` (documents); frontend numbers from this working tree; backend numbers from this working tree
+**Last regenerated:** Friday, December 18, 2026 — 13:01 PHT
+**From commit:** `7f3c57ca` on `feat/developer-console` (documents); frontend numbers from this working tree; backend numbers from this working tree
 **Regenerate with:** `npm run docs:facts` from the repository root (add `-- --tests` to rerun both test suites). The script is [`docs-facts.mjs`](../04-Development/tools/docs-facts.mjs).
 
 Every README, requirement document, diagram caption, and the Project Plan and SRS quote their numbers from this sheet. If a document disagrees with this sheet, the document is wrong. If this sheet disagrees with the repository, regenerate it: the script reads the repository and nothing else. Do not edit the numbers by hand.
@@ -10,7 +10,7 @@ Every README, requirement document, diagram caption, and the Project Plan and SR
 
 | Fact | Value | Source |
 |---|---|---|
-| Decision records (ADRs) | **105** (ADR-001 to ADR-105) | [`06-Decisions/`](../06-Decisions/), template not counted |
+| Decision records (ADRs) | **108** (ADR-001 to ADR-108) | [`06-Decisions/`](../06-Decisions/), template not counted |
 | Screens in the inventory | **33** numbered entries (numbers 1 to 42; removed numbers are not reused) | [Screen Inventory](../03-Design/Screen-Inventory.md) |
 | Frontend routes | **46** (44 signed-in routes plus Login and Force Password Change): 27 Staff only, 3 Admin only, 14 both | [`AppRoutes.tsx`](../../frontend/src/routes/AppRoutes.tsx) |
 | Roles | **2**: Staff (the School Clinician), Admin (the Principal) | `chk_users_role` in the schema; ADR-029, ADR-038 |
@@ -19,17 +19,17 @@ Every README, requirement document, diagram caption, and the Project Plan and SR
 | Mock API (sample data layer) | **145** functions, **21** constants, **22** error classes | [`mock-db/api.ts`](../../frontend/src/lib/mock-db/api.ts) |
 | Mock entity types | **36** | [`mock-db/types.ts`](../../frontend/src/lib/mock-db/types.ts) |
 | Database tables (approved schema) | **46** | [`Reference-Schema.sql`](../02-Architecture/Database/Reference-Schema.sql); ADR-057 |
-| Database columns | **443** | same |
+| Database columns | **446** | same |
 | `CHECK` / `UNIQUE` / foreign keys | **89** / **36** / **88** | same |
 | Constraint test cases | **255** | [`Checks/constraint-tests.sql`](../02-Architecture/Database/Checks/constraint-tests.sql) |
-| Laravel migrations on disk | **57**: 48 create a table, 5 alter the schema, 4 ship or change product data | `backend/app/**/Database/Migrations/` |
+| Laravel migrations on disk | **59**: 48 create a table, 7 alter the schema, 4 ship or change product data | `backend/app/**/Database/Migrations/` |
 | API contract entries | **137** headings naming **140** endpoints | [API Contract](../04-Development/API-Contract.md) (`####` endpoint headings) |
-| API routes live in the backend | **142**: BackupVerification 9, ClinicVisits 13, Dashboard 11, EmergencyResponse 11, InventoryTracker 11, Laravel/Sanctum 1, ReportsGeneration 9, Shared/AuditLog 4, Shared/Feedback 2, Shared/FollowUps 4, Shared/Http 2, Shared/Settings 14, StaffPatients 12, StudentRecords 19, UserManagement 20 | `php artisan route:list` |
+| API routes live in the backend | **179**: BackupVerification 9, ClinicVisits 13, Dashboard 11, DeveloperConsole 37, EmergencyResponse 11, InventoryTracker 11, Laravel/Sanctum 1, ReportsGeneration 9, Shared/AuditLog 4, Shared/Feedback 2, Shared/FollowUps 4, Shared/Http 2, Shared/Settings 14, StaffPatients 12, StudentRecords 19, UserManagement 20 | `php artisan route:list` |
 | Scheduled jobs | **3**: `cliniq:close-missed-follow-ups` daily at 00:15; `cliniq:backup --if-due` every minute->withoutOverlapping(10); `cliniq:sync-holidays` ->cron('0 7-17 * * *')->withoutOverlapping(10) | [`backend/routes/console.php`](../../backend/routes/console.php); Windows Task Scheduler runs `php artisan schedule:run` every minute |
-| Frontend test files | **163** | `frontend/src/**/*.test.ts(x)` |
-| Backend test files | **33** | `backend/tests/**/*Test.php` |
+| Frontend test files | **164** | `frontend/src/**/*.test.ts(x)` |
+| Backend test files | **45** | `backend/tests/**/*Test.php` |
 | Last recorded test run | Thursday, December 03, 2026 — 07:06 PHT at `6d3cb1a5` | [Test runs](#test-runs) below |
-| Lines of code (non-blank) | frontend **74062** (`src`, tests included); backend **19940** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
+| Lines of code (non-blank) | frontend **76199** (`src`, tests included); backend **26079** (`app`, `config`, `routes`, `database`, `tests`, `bootstrap`) | counted by the script |
 
 ## Test runs
 

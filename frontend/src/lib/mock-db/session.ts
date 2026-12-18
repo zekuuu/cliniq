@@ -12,7 +12,10 @@ import { db } from './store'
  *
  * Every account in `mock-db.json` is fictional (see the file's `meta.notice`).
  */
-export type SessionUser = Pick<User, 'id' | 'name' | 'role'>
+export type SessionUser = Pick<User, 'id' | 'name' | 'role'> & {
+  requiresAuthenticatorSetup?: boolean
+  developerActivityReader?: boolean
+}
 
 const SESSION_KEY = 'cliniq.session'
 const PENDING_PASSWORD_KEY = 'cliniq.pendingPasswordChange'

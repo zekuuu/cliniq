@@ -10,6 +10,7 @@ use App\Shared\Http\ApiError;
 use App\Shared\Http\BusinessRuleViolation;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -74,7 +75,7 @@ final class AuthenticatorService
             DB::table('recovery_codes')->insert(array_map(fn (string $c): array => [
                 'user_id' => $user->id, 'code_hash' => Hash::make(Totp::normalizeRecoveryCode($c)), 'created_at' => $now,
             ], $codes));
-            $user->forceFill(['totp_secret' => $secret, 'totp_confirmed_at' => $now, 'last_totp_step' => $step])->save();
+            $user->forceFill(['totp_secret' => $secret, 'totp_confirmed_at' => $now, 'last_totp_step' => $step, 'requires_authenticator_setup' => false])->save();
             $this->auth->record($user, AuditAction::Update, $replacing ? 'Replaced authenticator' : 'Set up authenticator');
         });
         $session->forget(self::PENDING);
@@ -148,12 +149,7 @@ final class AuthenticatorService
         }
         $step = Totp::matchStep($secret, $proof, CarbonImmutable::now()->getTimestamp());
         if ($step !== null) {
-            if ($user->last_totp_step !== null && $step <= $user->last_totp_step) {
-                return false;
-            }
-            $user->forceFill(['last_totp_step' => $step])->save();
-
-            return true;
+            return $this->consumeAuthenticatorStep($user, $step);
         }
         $typed = Totp::normalizeRecoveryCode($proof);
         if (strlen($typed) !== 8) {
@@ -171,6 +167,32 @@ final class AuthenticatorService
         }
 
         return false;
+    }
+
+    public function proveFreshCode(User $user, #[\SensitiveParameter] string $code): bool
+    {
+        $secret = $user->totp_secret;
+        if ($secret === null || $user->totp_confirmed_at === null || preg_match('/\A[0-9]{6}\z/', $code) !== 1) {
+            return false;
+        }
+        $step = Totp::matchStep($secret, $code, CarbonImmutable::now()->getTimestamp());
+
+        return $step !== null && $this->consumeAuthenticatorStep($user, $step);
+    }
+
+    private function consumeAuthenticatorStep(User $user, int $step): bool
+    {
+        $consumed = DB::table('users')->where('id', $user->id)
+            ->where('totp_secret', $user->getRawOriginal('totp_secret'))
+            ->whereNull('deactivated_at')
+            ->where(fn (Builder $query) => $query->whereNull('last_totp_step')->orWhere('last_totp_step', '<', $step))
+            ->update(['last_totp_step' => $step, 'updated_at' => CarbonImmutable::now()]) === 1;
+        if ($consumed) {
+            $user->setAttribute('last_totp_step', $step);
+            $user->syncOriginalAttribute('last_totp_step');
+        }
+
+        return $consumed;
     }
 
     /** @return Collection<int, object{id: int, code_hash: string}> */

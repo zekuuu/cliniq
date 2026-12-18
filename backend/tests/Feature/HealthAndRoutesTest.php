@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\DeveloperConsole\DeveloperLocalRequest;
+use App\DeveloperConsole\DeveloperSessionRequired;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -31,7 +33,7 @@ it('fails when an undocumented route appears', function () {
         ->map(fn (RoutingRoute $route): string => implode('|', $route->methods()).' '.$route->uri())
         ->sort()->values()->all();
 
-    expect($routes)->toBe([
+    $expected = [
         'DELETE api/auth/authenticator',
         'DELETE api/calendar/events/{id}',
         'GET|HEAD api/archive/staff',
@@ -174,7 +176,46 @@ it('fails when an undocumented route appears', function () {
         'PUT api/users/{id}',
         'PUT api/users/{id}/active',
         'PUT api/visits/{id}',
-    ]);
+        'GET|HEAD api/audit/developer-activity',
+        'POST api/audit/developer-activity/authorize',
+        'POST api/audit/developer-activity/export',
+        'POST api/dev/challenge',
+        'GET|HEAD api/dev/console',
+        'POST api/dev/sign-in',
+        'GET|POST|HEAD api/dev/session',
+        'POST api/dev/sign-out',
+        'GET|HEAD api/dev/sessions',
+        'DELETE api/dev/sessions/{session}',
+        'GET|HEAD api/dev/status',
+        'GET|HEAD api/dev/ui',
+        'GET|HEAD api/dev/ui/assets/{asset}',
+        'GET|HEAD api/dev/accounts',
+        'GET|HEAD api/dev/accounts/{id}/security',
+        'GET|HEAD api/dev/setup',
+        'POST api/dev/accounts/first-admin',
+        'POST api/dev/accounts/{id}/{operation}',
+        'POST api/dev/view-as/start',
+        'GET|HEAD api/dev/view-as',
+        'POST api/dev/view-as/end',
+        'GET|HEAD api/dev/view-as/{resource}/{id?}',
+        'GET|HEAD api/dev/restore/archives',
+        'GET|HEAD api/dev/restore/previous',
+        'GET|HEAD api/dev/restore/locations',
+        'POST api/dev/restore/locations',
+        'PUT api/dev/restore/locations/{id}',
+        'POST api/dev/restore/jobs',
+        'GET|HEAD api/dev/restore/jobs',
+        'GET|HEAD api/dev/restore/jobs/{job}',
+        'GET|HEAD api/dev/commands',
+        'POST api/dev/commands/{command}',
+        'GET|HEAD api/dev/diagnostics',
+        'GET|HEAD api/dev/diagnostics/schema/{table}',
+        'GET|HEAD api/dev/diagnostics/bundle',
+        'GET|HEAD api/dev/diagnostics/self-check',
+        'PUT api/dev/diagnostics/flags/test-toasts',
+    ];
+    sort($expected);
+    expect($routes)->toBe($expected);
 });
 
 it('puts sign-in, both session checks, the account check and a role rule on every route but the public ones', function () {
@@ -183,6 +224,12 @@ it('puts sign-in, both session checks, the account check and a role rule on ever
         ->reject(fn (RoutingRoute $route): bool => in_array($route->uri(), $public, true))
         ->filter(function (RoutingRoute $route): bool {
             $m = $route->gatherMiddleware();
+            if (str_starts_with($route->uri(), 'api/dev/')) {
+                $entry = in_array($route->uri(), ['api/dev/challenge', 'api/dev/sign-in', 'api/dev/console'], true);
+
+                return ! in_array(DeveloperLocalRequest::class, $m, true)
+                    || (! $entry && ! in_array(DeveloperSessionRequired::class, $m, true));
+            }
 
             return ! in_array('auth:sanctum', $m, true) || ! in_array('session.fixed', $m, true)
                 || ! in_array('session.idle', $m, true) || ! in_array('account.active', $m, true)

@@ -35,6 +35,9 @@ final class EnsureActiveAccount
         if ($user->must_change_password && ! $request->routeIs(...self::ALLOWED_DURING_CHANGE)) {
             throw ApiError::passwordChangeRequired();
         }
+        if ($user->requires_authenticator_setup && ! $request->routeIs(...[...self::ALLOWED_DURING_CHANGE, 'auth.authenticator.status', 'auth.authenticator.setup', 'auth.authenticator.confirm'])) {
+            throw new ApiError(403, 'authenticator_setup_required', 'Set up your authenticator before continuing.');
+        }
 
         return $next($request);
     }

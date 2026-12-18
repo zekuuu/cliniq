@@ -25,7 +25,11 @@ final readonly class AuditEvent
         public ?string $subjectStudentId = null,
         public ?string $subjectPersonnelId = null,
         public ?string $summary = null,
+        public bool $developerActor = false,
     ) {
+        if ($developerActor && ($actorId !== null || $actorRole !== null)) {
+            throw new InvalidAuditEvent('A developer audit actor must be independent of user accounts.');
+        }
         foreach ($fields as $field) {
             if (preg_match('/\A[a-z][a-zA-Z]{0,39}\z/', $field) !== 1) {
                 throw new InvalidAuditEvent('An audit field must be a field name, never a value.');

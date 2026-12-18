@@ -421,3 +421,9 @@ Restore defaults to a new database for inspection. IT can run a drill that clean
 ### ADR-107 Backup operator attribution and Windows permissions
 
 Manual commands record the Windows process account and SID where available. A system backup triggered by sign-out links to the authenticated logout. IT can enforce Windows access checks before CLINIQ writes sensitive backup or restore files. Wednesday, December 16, 2026 — 16:30:47 PHT. [ADR-107](ADR-107-Backup-Operator-Attribution-And-Windows-Permissions.md)
+
+### ADR-108 Audited Developer Console
+
+Approve a separate localhost developer identity with USB key signing and an authenticator, developer-only GUI restore, audited account controls, and Principal and privacy officer oversight. The developer joins offline backup-key custody. First Admin creation and cancellation are separate from Windows scheduler and backup setup. Implementation is on the feature branch; clinic-PC acceptance remains pending. Wednesday, December 16, 2026 — 22:49:13 PHT. [ADR-108](ADR-108-Audited-Developer-Console.md)
+
+Update Friday, December 18, 2026 — 11:34:33 PHT: GUI migrations use an entered migration-account login for each run through the in-memory worker. Restore accepts a validated local encrypted archive path when the backup history is unavailable.

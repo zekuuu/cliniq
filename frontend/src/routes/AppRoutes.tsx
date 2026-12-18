@@ -9,6 +9,7 @@ import { paths } from './paths'
 import { Card, Skeleton } from '../components'
 import { LoginPage } from '../features/auth/LoginPage'
 import { ForcePasswordChangePage } from '../features/auth/ForcePasswordChangePage'
+import { RequiredAuthenticatorSetup } from '../features/auth/RequiredAuthenticatorSetup'
 
 /**
  * The route table (Development-Phases.md §0: path-based routes, React Router).
@@ -610,6 +611,9 @@ export function AppRoutes({
   onLogout: (idleMinutes?: number) => void
   onLogin?: (user: SessionUser) => void
 }) {
+  if (user?.requiresAuthenticatorSetup) {
+    return <RequiredAuthenticatorSetup user={user} onComplete={onLogin} onLogout={onLogout} />
+  }
   return (
     <Routes>
       <Route

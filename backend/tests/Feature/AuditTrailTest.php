@@ -51,6 +51,23 @@ it('writes an entry with field names only and a summary built from them', functi
         ->and(json_encode($row))->not->toContain('000000250009');
 });
 
+it('records the developer independently of users and excludes those events from the ordinary audit feed', function () {
+    app(AuditLogger::class)->record(new AuditEvent(
+        actorId: null,
+        actorRole: null,
+        action: AuditAction::View,
+        targetType: AuditTarget::Student,
+        targetId: (string) $this->studentId,
+        targetLabel: null,
+        at: CarbonImmutable::parse('2026-11-10 09:00:00'),
+        developerActor: true,
+    ));
+
+    $row = DB::table('audit_logs')->sole();
+    expect((int) $row->developer_actor)->toBe(1)->and($row->actor_user_id)->toBeNull()->and($row->actor_role)->toBeNull();
+    signIn($this->admin)->getJson(auditLog())->assertOk()->assertJsonCount(0, 'data.rows');
+});
+
 it('lists newest first with the actor, a masked LRN for students and the Staff No. for staff patients', function () {
     logAt('2026-11-05 10:00:00', $this->staff, AuditAction::Update, AuditTarget::Student, (string) $this->studentId,
         ['fields' => ['allergies'], 'student' => (string) $this->studentId]);

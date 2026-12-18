@@ -10,11 +10,13 @@ npm run docs:diagrams
 
 It needs Chrome or Chromium for Mermaid (`PUPPETEER_EXECUTABLE_PATH`, never Microsoft Edge) and Graphviz `dot` for the ERD overview (or `GRAPHVIZ_WASM`; see the top of [`docs-diagrams.mjs`](../../../04-Development/tools/docs-diagrams.mjs)). `npm run docs:check -- --mermaid` proves every Mermaid block renders. One look throughout: Mermaid's neutral theme, Arial, white background; Staff green and Admin blue where roles are coloured.
 
+Updated Friday, December 18, 2026 — 11:20:24 PHT for ADR-108: the use-case, role matrix, and ERD 3.6 exports were rendered from their updated Mermaid source using Chrome.
+
 | Diagram | Shows | Source | Exports | Supports |
 |---|---|---|---|---|
 | Context | CLINIQ and everything around it | [Context-Diagram.md](../../Context-Diagram.md) | `Context.svg`, `.png` | SRS 2.1, Plan scope |
 | Deployment | Clinic PC, Apache, API, MariaDB, scheduler, backup drive, PDF | [Deployment-Diagram.md](../../Deployment-Diagram.md) | `Deployment.svg`, `.png` | SRS 2.1, 3.3; Plan deployment |
-| Use cases | Both roles' use cases | [Use-Case-Diagram.md](../Use-Case-Diagram.md) | `Use-Case.svg`, `.png` | SRS 2.2, 3.1 |
+| Use cases | Clinic roles, Developer and designated activity readers | [Use-Case-Diagram.md](../Use-Case-Diagram.md) | `Use-Case.svg`, `.png` | SRS 2.2, 3.1 |
 | Role matrix | What each role may do | [Role-Permission-Matrix.md](../../Role-Permission-Matrix.md) | `Role-Permissions.svg`, `.png` | SRS 2.3 |
 | Screen flow | Navigation by role, from the router | [Screen-Flow-Map.md](../../Screen-Flow-Map.md) | `Screen-Flow-Staff`, `Screen-Flow-Admin` | SRS 3.2 |
 | Data flow, levels 0 and 1 | External entities; processes and stores | [Data-Flow-Diagram.md](../Data-Flow-Diagram.md) | `DFD-Level-0`, `DFD-Level-1` | SRS 2.1, 3.1 |
