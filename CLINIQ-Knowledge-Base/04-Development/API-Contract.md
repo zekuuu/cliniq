@@ -305,7 +305,7 @@ The developer identity is provisioned from the designated Windows account. It ha
 | `GET /cliniq-dev/status` | Returns allow-listed PHP and Laravel versions, the configured PHP CLI path, extension availability, storage capacity, maintenance state, MariaDB version, backup scheduler status, and public backup-key status. |
 | `GET /cliniq-dev` | Sign-in document. Successful browser proof opens the authenticated console. |
 | `GET /cliniq-dev/ui`, `GET /cliniq-dev/ui/assets/{asset}` | Protected console document and build assets. Asset names must match the build's safe filename pattern. |
-| `GET /cliniq-dev/accounts` | Lists ordinary clinic accounts, including disabled ones. |
+| `GET /cliniq-dev/accounts` | Lists ordinary clinic accounts, including disabled ones. Each row also carries `locked`, `authenticator` and `passwordChangePending` (booleans), so the console offers only the actions that apply. |
 | `GET /cliniq-dev/accounts/{id}/security` | Current failed attempts, lockout and authenticator state, recent lockout times, and session/token timestamps. Secrets and session/token identifiers are omitted. |
 | `POST /cliniq-dev/accounts/{id}/{operation}` | `unlock`, `reset-password`, `reset-authenticator`, `disable`, `enable`, or `force-sign-out`. Requires the exact displayed confirmation and a temporary password for a password reset. Returns 204. A reader safety conflict returns 409. |
 | `GET /cliniq-dev/setup` | Readiness checks and first-install step state. |
