@@ -21,14 +21,22 @@ final class FixedSessionLifetime
 
     public const KEY = 'cliniq.signed_in_at';
 
+    public const REVOCATION_VERSION = 'cliniq.session_revocation_version';
+
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() === null) {
+        $user = $request->user();
+        if ($user === null) {
             throw new AuthenticationException;
         }
 
         $session = $request->session();
+        if ($session->get(self::REVOCATION_VERSION, 0) !== ($user->session_revocation_version ?? 0)) {
+            $this->endSession($request);
+
+            throw new AuthenticationException;
+        }
         $now = now()->getTimestamp();
         $signedIn = $session->get(self::KEY);
 
