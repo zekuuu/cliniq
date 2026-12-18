@@ -8,6 +8,8 @@
 flowchart LR
     STAFF(["👤 Staff"])
     ADMIN(["👤 Admin/Principal"])
+    DEV(["Developer"])
+    READER(["Designated Principal / privacy officer"])
 
     subgraph System["CLINIQ"]
         UC1(["Manage User Accounts"])
@@ -32,10 +34,16 @@ flowchart LR
         UC21(["Read settings"])
         UC22(["View monthly reports<br/>(view only)"])
         UC23(["Read students<br/>and incidents"])
+        UC24(["Developer sign-in<br/>USB key and authenticator"])
+        UC25(["Run maintenance, account security,<br/>backups and restore"])
+        UC26(["View as<br/>read-only and audited"])
+        UC27(["Read and export<br/>Developer activity"])
     end
 
     STAFF --> UC2 & UC3 & UC4 & UC5 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC17 & UC18 & UC19 & UC20
     ADMIN --> UC1 & UC9 & UC10 & UC12 & UC14 & UC15 & UC16 & UC19 & UC21 & UC22 & UC23
+    DEV --> UC24 & UC25 & UC26
+    READER --> UC27
 ```
 
 Updated Tuesday, November 10, 2026 — 17:27 PHT for ADR-066 to ADR-079: the account menu and own profile (ADR-066), staff import (ADR-069), authenticator recovery (ADR-073, no email reset), Archive and school years (ADR-072, ADR-075), the Admin's view-only monthly reports (ADR-077) and the idle settings (ADR-078). Exports: `Diagrams/Use-Case.svg` and `.png`.
@@ -89,6 +97,16 @@ Updated Tuesday, November 10, 2026 — 17:27 PHT for ADR-066 to ADR-079: the acc
 | View the audit log, never print (ADR-038) | Audit Log Viewer |
 
 PE/Sports Instructors are not actors: they have no account (ADR-029). An instructor asks the clinician, who decides what to share.
+
+### Developer and designated activity readers (ADR-108)
+
+| Use Case | Actor |
+|---|---|
+| Sign in with offline USB signing key and authenticator | Developer |
+| Run approved maintenance, backup/restore, first Admin creation and account security operations | Developer |
+| Inspect redacted diagnostics and non-health schema information | Developer |
+| Read clinical records through timed, audited View as | Developer |
+| Read and export Developer activity after fresh authenticator proof | Designated Principal or privacy officer |
 
 ## Notes
 
