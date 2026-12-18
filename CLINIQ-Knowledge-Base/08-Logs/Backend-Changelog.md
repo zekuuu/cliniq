@@ -1,5 +1,17 @@
 # Backend Changelog
 
+| Friday, December 18, 2026 — 13:00 PHT | Added `npm run xampp:config` (`scripts/xampp-config.ps1`), which backs up and applies the clinic `php.ini`, `my.ini`, `httpd.conf` and vhost settings and checks them with `httpd -t`. Reorganized `INSTALL-COMMANDS.md` into ten ordered steps with the `.env` lines, Windows settings and firewall rules. Fixed Environment-Setup's ADR-082 snippet, which needs `mod_filter`. | [session](Agent-Sessions/2026-12-18-backend-xampp-config-script.md) |
+
+| Friday, December 18, 2026 — 12:42 PHT | Added `cliniq:db-setup`: one guided first-installation command that secures a blank root, creates the database and both MariaDB accounts, migrates with `cliniq_migrate`, grants `cliniq_app` its restricted rights and writes `.env`. It refuses a database with tables. Tested end to end on a disposable MariaDB. | [session](Agent-Sessions/2026-12-18-backend-db-setup-command.md) |
+
+| Friday, December 18, 2026 — 12:26 PHT | Added `INSTALL-COMMANDS.md`: the terminal-only commands for a first clinic-PC installation, in order, plus key replacement and break-glass recovery. Commands the Developer Console covers are left out. | [session](Agent-Sessions/2026-12-18-backend-install-commands-sheet.md) |
+
+| Friday, December 18, 2026 — 12:21 PHT | ADR-108 guided setup: `cliniq:dev-setup` detects the Windows and Apache accounts, lets the operator choose the USB folder, protects the server folders and enrolls the key; `cliniq:dev-readers` picks the activity readers from a list. The SID and reader environment variables become optional overrides. Developer diagnostics now list only the app database's tables. | [session](Agent-Sessions/2026-12-18-backend-developer-guided-setup.md) |
+
+| Friday, December 18, 2026 — 11:37:57 PHT | ADR-108 recovery follow-up: approved migration list applied with a separate per-run in-memory schema login; encrypted archive recovery accepts a validated local path when backup history is unavailable. | [session](Agent-Sessions/2026-12-18-backend-developer-recovery-choices.md) |
+
+| Friday, December 18, 2026 — 11:14:30 PHT | ADR-108 adds a separately provisioned localhost Developer identity, audit journal and oversight API, account security and first-install tools, redacted diagnostics, background maintenance and developer-only restore. Clinic-PC acceptance remains pending. | [session](Agent-Sessions/2026-12-18-backend-developer-console.md) |
+
 | Wednesday, December 16, 2026 — 16:30:47 PHT | Manual backup and restore record the Windows process account. Sign-out backups use a single-use ticket and link to the authenticated logout. Optional NTFS checks protect backup and restore work folders and private-key creation. | [session](Agent-Sessions/2026-12-16-backup-operator-and-permissions.md) |
 
 | Wednesday, December 16, 2026 — 16:09:09 PHT | Added the read-only Windows readiness command under ADR-105. Kept manual USB restore drills and closed the automatic-restore proposal. | [session](Agent-Sessions/2026-12-16-windows-readiness-and-backup-review.md) |
