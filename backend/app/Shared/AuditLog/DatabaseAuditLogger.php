@@ -54,6 +54,7 @@ final class DatabaseAuditLogger implements AuditLogger
             'occurred_at' => $event->at->setTimezone(config()->string('app.timezone'))->format('Y-m-d H:i:s'),
             'actor_user_id' => $event->actorId,
             'actor_role' => $event->actorId === null ? null : $event->actorRole,
+            ...($event->developerActor ? ['developer_actor' => true] : []),
             'action_type' => $event->action->value,
             'target_type' => $event->targetType?->value,
             'target_id' => $numericId ? $event->targetId : null,
