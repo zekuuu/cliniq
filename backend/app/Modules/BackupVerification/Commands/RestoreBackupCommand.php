@@ -8,6 +8,7 @@ use App\Modules\BackupVerification\Services\BackupArchive;
 use App\Modules\BackupVerification\Services\BackupFormatException;
 use App\Modules\BackupVerification\Services\BackupKeys;
 use App\Modules\BackupVerification\Services\BackupService;
+use App\Modules\BackupVerification\Services\DeveloperRestoreInput;
 use App\Modules\BackupVerification\Services\RestoreDatabase;
 use App\Modules\BackupVerification\Services\RestoreFiles;
 use App\Modules\BackupVerification\Services\RestoreImport;
@@ -31,6 +32,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use PDOException;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Throwable;
 
@@ -47,6 +50,22 @@ final class RestoreBackupCommand extends Command
 
     /** @var array{staging: string, before: string, sql: string}|null */
     private ?array $rollback = null;
+
+    private ?DeveloperRestoreInput $developer = null;
+
+    /** @param array<string, string|bool> $arguments */
+    public function runFromDeveloper(array $arguments, DeveloperRestoreInput $operator, OutputInterface $output): int
+    {
+        $input = new ArrayInput($arguments);
+        $input->setInteractive(false);
+        $this->developer = $operator;
+        try {
+            return $this->run($input, $output);
+        } finally {
+            $operator->clearPassword();
+            $this->developer = null;
+        }
+    }
 
     public function handle(BackupService $backups, BackupKeys $keys, RestoreImport $import, Migrator $migrator, AuditLogger $audit): int
     {
@@ -69,7 +88,7 @@ final class RestoreBackupCommand extends Command
             if ($replace && $this->option('drill')) {
                 throw new BackupFormatException('Choose either a drill or live replacement.');
             }
-            if (! $this->input->isInteractive()) {
+            if (! $this->input->isInteractive() && $this->developer === null) {
                 throw new BackupFormatException('Run restore interactively on the clinic PC to enter the privileged database login.');
             }
             $client = config()->string('cliniq.mysql_path');
@@ -142,6 +161,9 @@ final class RestoreBackupCommand extends Command
 
     private function login(string $host, int $port, string $live): RestoreDatabase
     {
+        if ($this->developer !== null) {
+            return $this->developer->connect($host, $port, $live);
+        }
         $username = $this->ask('Privileged MariaDB username');
         $password = $this->output->askQuestion((new Question('Privileged MariaDB password'))->setHidden(true)->setHiddenFallback(false)->setTrimmable(false));
         if (! is_string($username) || $username === '' || ! is_string($password)) {
@@ -243,7 +265,8 @@ final class RestoreBackupCommand extends Command
         foreach ($pending as $migration) {
             $this->line($migration);
         }
-        if (! $this->confirm('Apply these migrations to the new database?')) {
+        $approved = $this->developer === null ? $this->confirm('Apply these migrations to the new database?') : $this->developer->approvedMigrations === $pending;
+        if (! $approved) {
             throw new BackupFormatException('Restore stopped because the migrations were declined.');
         }
         $connection = 'cliniq_restore_import';
@@ -303,7 +326,8 @@ final class RestoreBackupCommand extends Command
             throw new BackupFormatException('Install the public backup key before replacing the live database.');
         }
         $phrase = 'REPLACE '.$live.' WITH '.substr($filename, 0, -8);
-        if ($this->ask('Type '.$phrase.' to confirm') !== $phrase) {
+        $confirmation = $this->developer === null ? $this->ask('Type '.$phrase.' to confirm') : $this->developer->confirmation;
+        if ($confirmation !== $phrase) {
             throw new BackupFormatException('The confirmation did not match. The live database was not replaced.');
         }
     }
@@ -324,8 +348,8 @@ final class RestoreBackupCommand extends Command
                 || config('session.table') !== 'sessions'))) {
             throw new BackupFormatException('The configured session store cannot be cleared by live replacement.');
         }
-        $event = new AuditEvent(null, null, AuditAction::Update, AuditTarget::Backup, null, 'Database restore', ClinicTime::now(), summary: 'Database restored from '.$filename);
-        if (! app()->isDownForMaintenance() && (! $this->confirm('Put CLINIQ into maintenance mode now?') || $this->callSilent('down') !== self::SUCCESS)) {
+        $event = new AuditEvent(null, null, AuditAction::Update, AuditTarget::Backup, null, 'Database restore', ClinicTime::now(), summary: 'Database restored from '.$filename, developerActor: $this->developer !== null);
+        if (! app()->isDownForMaintenance() && (($this->developer === null && ! $this->confirm('Put CLINIQ into maintenance mode now?')) || $this->callSilent('down') !== self::SUCCESS)) {
             throw new BackupFormatException('Live replacement requires maintenance mode. The live database was not replaced.');
         }
         $this->requireCutoverProtection($lock);
@@ -385,7 +409,7 @@ final class RestoreBackupCommand extends Command
             }
             $audit->record(new AuditEvent(
                 $event->actorId, $event->actorRole, $event->action, $event->targetType, $event->targetId,
-                $event->targetLabel, ClinicTime::now(), summary: $event->summary,
+                $event->targetLabel, ClinicTime::now(), summary: $event->summary, developerActor: $event->developerActor,
             ));
         });
         if ($driver === 'file') {
