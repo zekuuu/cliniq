@@ -26,10 +26,13 @@ Added Tuesday, November 10, 2026 — 17:27 PHT. Sources: the router's role list 
 | Authenticator, own profile, password | Own | Own |
 | Print anything | Yes | Never |
 
+ADR-108 adds a separately provisioned Developer outside the clinic user table. The Developer may run the approved operational commands, manage account security, read technical diagnostics, and restore encrypted backups. Clinical records are accessible through audited, masked, read-only View as sessions. Only designated Principal and privacy officer accounts can view and export Developer activity after authenticator proof.
+
 ```mermaid
 flowchart LR
     S["Staff<br/>School Clinician"]:::staff
     A["Admin<br/>Principal"]:::admin
+    D["Developer<br/>USB key + authenticator"]:::staff
     W["Clinic work<br/>visits, incidents, follow-ups,<br/>inventory, staff patients"]
     R["Records to read<br/>students, incidents,<br/>archive, audit log"]
     P["Printouts<br/>monthly reports, letters"]
@@ -37,6 +40,9 @@ flowchart LR
     U["Accounts"]
     B["Backup"]
     T["Settings"]
+    O["Maintenance, diagnostics,<br/>account security, restore"]
+    V["Read-only View as<br/>masked and audited"]
+    J["Developer activity<br/>designated readers only"]
     S -->|full| W
     S -->|full| R
     S -->|print, PDF| P
@@ -47,6 +53,11 @@ flowchart LR
     A -->|manage| U
     A -->|run| B
     A -->|read; backup settings edit, holiday sync| T
+    D -->|operate| O
+    D -->|read| V
+    O -->|audit| J
+    V -->|audit| J
+    A -->|designated and fresh code| J
     classDef staff fill:#E8F5E9,stroke:#1B5E20,color:#1B5E20
     classDef admin fill:#E3F2FD,stroke:#0D47A1,color:#0D47A1
 ```
