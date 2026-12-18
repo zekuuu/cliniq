@@ -47,6 +47,7 @@ Each step says where to do it:
    | `php\php.ini` | `date.timezone=Asia/Manila`; `extension=intl`, `sodium`, `zip`; under `[opcache]`: `opcache.enable=1`, `memory_consumption=128`, `interned_strings_buffer=16`, `max_accelerated_files=20000`, `validate_timestamps=1`, `revalidate_freq=60` |
    | `mysql\bin\my.ini` | Under `[mysqld]`: `bind-address="127.0.0.1"`, `innodb_buffer_pool_size=256M` |
    | `apache\conf\httpd.conf` | `Listen 127.0.0.1:80`; loads `mod_filter`, `mod_deflate`, `mod_headers`, `mod_rewrite`; includes `conf/extra/httpd-vhosts.conf` |
+   | `apache\conf\extra\httpd-xampp.conf` | `LoadFile "C:/xampp/php/libsodium.dll"` before PHP loads. Without it, Apache's PHP cannot load `sodium`, and the Developer Console answers 404. |
    | `apache\conf\extra\httpd-vhosts.conf` | A `# BEGIN CLINIQ` … `# END CLINIQ` block that serves `<CLINIQ folder>\backend\public` at `http://localhost`, with compression and cache headers (ADR-082, ADR-097) |
 
 8. **Run Apache and MySQL as Windows services.** Open the XAMPP Control Panel **as administrator**, tick **Svc** next to Apache and MySQL, then start both. They now start with the PC.
@@ -142,11 +143,11 @@ Each step says where to do it:
 ## E. Set up the Developer Console and the first accounts
 
 26. **Plug in the developer's NTFS USB.**
-27. **Run the guided setup** (backend, Admin). Choose the developer's Windows account, the Apache account and the USB key folder, then type `PROVISION DEVELOPER`. It protects the server folders, creates the key on the USB, enrolls the authenticator and prints the console address. It does not exit on a mistake: if no NTFS USB or running Apache is found it offers **Scan again**, an unusable folder offers **Choose another folder**, and a wrong authenticator code offers **Try another code** or **Show the setup key again**. **Cancel** is always one of the choices.
+27. **Run the guided setup** (backend, Admin). Choose the developer's Windows account, the Apache account and the USB key folder, then type `PROVISION DEVELOPER`. It protects the server folders and creates the key on the USB. For the authenticator it shows a QR code to scan with an authenticator app, such as Google Authenticator or Microsoft Authenticator, and the setup key to type if scanning does not work. Then it prints the console address. It does not exit on a mistake: if no NTFS USB or running Apache is found it offers **Scan again**, an unusable folder offers **Choose another folder**, and a wrong authenticator code offers **Try another code** or **Show the QR code and setup key again**. **Cancel** is always one of the choices.
     ```powershell
     C:\xampp\php\php.exe artisan cliniq:dev-setup
     ```
-28. **Sign in to the Developer Console** at `http://localhost/api/dev/console`. Choose `developer-private.pk8` from the USB and enter the authenticator code.
+28. **Sign in to the Developer Console** at `http://localhost/cliniq-dev`. Choose `developer-private.pk8` from the USB and enter the authenticator code.
 29. **Create the first Admin (the Principal)** in the console. At their first sign-in they change the temporary password and enroll an authenticator.
 30. **Set up the backup key** in the console, on its own USB drive. Write down the fingerprint.
 31. **Run a backup, then check backup readiness** in the console. Give the backup key USB to the Principal.
