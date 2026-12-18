@@ -149,3 +149,50 @@ it('prepares the clinic for a separate designated account without generating a s
     expect($retry->execute([]))->toBe(1)
         ->and($retry->getDisplay())->toContain('designated Windows account');
 });
+
+it('keeps asking instead of exiting when the USB is missing, the folder is wrong or the phrase is mistyped', function (): void {
+    if (PHP_OS_FAMILY !== 'Windows') {
+        $this->markTestSkipped('The guided setup is a Windows clinic PC command.');
+    }
+    $sid = 'S-1-5-21-1-2-3-1001';
+    $apache = 'S-1-5-21-1-2-3-1002';
+    $usb = $this->setupFixture.DIRECTORY_SEPARATOR.'SigningUSB';
+    $drive = substr($usb, 0, 3);
+    $scans = 0;
+    Process::fake(function (PendingProcess $process) use ($sid, $apache, $drive, &$scans) {
+        $command = implode(' ', (array) $process->command);
+        if (str_contains($command, 'whoami.exe')) {
+            return Process::result(output: '"CLINIC\Developer","'.$sid.'"');
+        }
+        if (str_contains($command, 'Get-CimInstance')) {
+            return Process::result(output: json_encode([['sid' => $apache, 'name' => 'CLINIC\Apache']]));
+        }
+        if (str_contains($command, 'GetDrives')) {
+            return Process::result(output: json_encode(++$scans === 1 ? [] : [$drive]));
+        }
+        if (isset($process->environment['CLINIQ_SETUP_DIRECTORY'])) {
+            File::ensureDirectoryExists($process->environment['CLINIQ_SETUP_DIRECTORY']);
+
+            return Process::result(output: 'verified');
+        }
+
+        return Process::result(output: 'verified');
+    });
+    $enrollment = new class extends Command
+    {
+        protected $signature = 'cliniq:dev-key-install {public-key} {--replace}';
+
+        public function handle(): int
+        {
+            return self::SUCCESS;
+        }
+    };
+    $kernel = app(Kernel::class);
+    $kernel->registerCommand($enrollment);
+    $tester = new CommandTester($kernel->all()['cliniq:dev-setup']);
+    $tester->setInputs(['yes', '0', 'Scan again', '0', 'Z:\\Elsewhere', $usb, 'provision developer', 'PROVISION DEVELOPER']);
+    expect($tester->execute([]))->toBe(0, $tester->getDisplay())
+        ->and($scans)->toBe(2)
+        ->and($tester->getDisplay())->toContain('No NTFS USB drive was found', 'Choose a folder inside', 'That did not match')
+        ->and(File::exists($usb.DIRECTORY_SEPARATOR.'developer-private.pk8'))->toBeTrue();
+});

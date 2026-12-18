@@ -51,9 +51,7 @@ final class DeveloperSetupCommand extends Command
             }
             $apache = $this->chooseApache($windows);
             if ($operator !== $current) {
-                if ($this->ask('Type PROVISION DEVELOPER to prepare the clinic PC for the chosen Windows account') !== 'PROVISION DEVELOPER') {
-                    throw new RuntimeException('Setup cancelled.');
-                }
+                $this->confirmPhrase('PROVISION DEVELOPER', 'to prepare the clinic PC for the chosen Windows account');
                 $this->prepareServer($installation, $windows, $operator, $apache);
                 $this->info('Clinic PC prepared. Sign into the chosen developer Windows account and run cliniq:dev-setup again to select the USB and enroll the authenticator.');
 
@@ -62,15 +60,12 @@ final class DeveloperSetupCommand extends Command
             $directory = $this->chooseUsb($windows);
             $this->line('USB signing key folder: '.$directory);
             $this->line('CLINIQ will prepare its own protected identity, machine secret, session and journal folders.');
-            if ($this->ask('Type '.($replacing ? 'PREPARE DEV KEY' : 'PROVISION DEVELOPER').' to continue') !== ($replacing ? 'PREPARE DEV KEY' : 'PROVISION DEVELOPER')) {
-                throw new RuntimeException('Setup cancelled.');
-            }
+            $this->confirmPhrase($replacing ? 'PREPARE DEV KEY' : 'PROVISION DEVELOPER', 'to continue');
 
             $this->prepareServer($installation, $windows, $operator, $apache);
-            $windows->prepareDirectory($directory, $operator, null, removable: true);
-            $public = $this->prepareKey($directory, $installation, $replacing);
-            if ($public === null) {
-                return self::FAILURE;
+            while (($public = $this->prepareUsb($windows, $installation, $directory, $operator, $replacing)) === null) {
+                $directory = $this->chooseUsb($windows);
+                $this->line('USB signing key folder: '.$directory);
             }
             if ($this->call('cliniq:dev-key-install', ['public-key' => $public, '--replace' => $replacing]) !== self::SUCCESS) {
                 $this->line('Your USB key files were kept. Run the same setup command and choose that folder to retry enrollment.');
@@ -98,12 +93,12 @@ final class DeveloperSetupCommand extends Command
         if ($this->confirm('Use this Windows account for Developer key setup and recovery?', true)) {
             return $current;
         }
-        $choices = [];
-        foreach ($windows->localAccounts() as $sid => $name) {
-            $choices[$name.' ('.$sid.')'] = $sid;
+        while (($accounts = $windows->localAccounts()) === []) {
+            $this->retryOrCancel('No active local Windows accounts were found. Create the developer\'s Windows account first.');
         }
-        if ($choices === []) {
-            throw new RuntimeException('No active local Windows accounts were detected.');
+        $choices = [];
+        foreach ($accounts as $sid => $name) {
+            $choices[$name.' ('.$sid.')'] = $sid;
         }
         $selected = $this->choice('Choose the developer’s designated Windows account', array_keys($choices));
 
@@ -139,9 +134,8 @@ final class DeveloperSetupCommand extends Command
         if (config()->string('cliniq.developer_apache_sid') !== '' || file_exists(DeveloperDeploymentSettings::identitySettingsPath())) {
             throw new RuntimeException('The saved Apache account is invalid. Ask clinic IT to verify the existing configuration.');
         }
-        $accounts = $windows->apacheAccounts();
-        if ($accounts === []) {
-            throw new RuntimeException('Start Apache in XAMPP first, then run setup again so CLINIQ can detect its Windows account.');
+        while (($accounts = $windows->apacheAccounts()) === []) {
+            $this->retryOrCancel('Apache is not running, so CLINIQ cannot find its Windows account. Start Apache in the XAMPP Control Panel.');
         }
         $choices = [];
         foreach ($accounts as $sid => $name) {
@@ -154,20 +148,64 @@ final class DeveloperSetupCommand extends Command
 
     private function chooseUsb(WindowsDeveloperSetup $windows): string
     {
-        $drives = $windows->usbDrives();
-        if ($drives === []) {
-            throw new RuntimeException('Connect your NTFS signing USB first, then run setup again.');
+        $scan = 'Scan again';
+        while (true) {
+            $drives = $windows->usbDrives();
+            if ($drives === []) {
+                $this->retryOrCancel('No NTFS USB drive was found. Plug in the signing USB. A FAT32 or exFAT drive must be formatted as NTFS first.');
+
+                continue;
+            }
+            $drive = $this->choice('Select your signing USB drive', [...$drives, $scan], count($drives) === 1 ? 0 : null);
+            if (! is_string($drive) || $drive === $scan) {
+                continue;
+            }
+            while (true) {
+                $directory = $this->ask('Full path of the dedicated folder on this USB', $drive.'DeveloperKeys');
+                $directory = is_string($directory) ? rtrim(str_replace('/', '\\', trim($directory)), '\\') : '';
+                if (str_starts_with(strtolower($directory.'\\'), strtolower($drive)) && strlen($directory) > strlen(rtrim($drive, '\\'))) {
+                    return $directory;
+                }
+                $this->warn('Choose a folder inside '.$drive.', for example '.$drive.'DeveloperKeys.');
+            }
         }
-        $drive = $this->choice('Select your signing USB drive', $drives, count($drives) === 1 ? 0 : null);
-        if (! is_string($drive)) {
-            throw new RuntimeException('Choose a signing USB drive.');
+    }
+
+    /** Null means the folder could not be used and the operator chose another one. */
+    private function prepareUsb(WindowsDeveloperSetup $windows, DeveloperInstallation $installation, string $directory, string $operator, bool $replacing): ?string
+    {
+        try {
+            $windows->prepareDirectory($directory, $operator, null, removable: true);
+            $public = $this->prepareKey($directory, $installation, $replacing);
+        } catch (RuntimeException $error) {
+            $this->retryOrCancel($error->getMessage(), 'Choose another folder');
+
+            return null;
         }
-        $directory = $this->ask('Choose the full path of the dedicated folder on this USB', $drive.'DeveloperKeys');
-        if (! is_string($directory) || ! str_starts_with(strtolower(str_replace('/', '\\', $directory)), strtolower($drive))) {
-            throw new RuntimeException('Choose a folder on the selected USB drive.');
+        if ($public === null) {
+            $this->retryOrCancel('The key was not prepared in '.$directory.'.', 'Choose another folder');
         }
 
-        return rtrim(str_replace('/', '\\', $directory), '\\');
+        return $public;
+    }
+
+    /** Returns when the operator chooses to retry; throws when they cancel. */
+    private function retryOrCancel(string $problem, string $retry = 'Scan again'): void
+    {
+        $this->warn($problem);
+        if ($this->choice('What would you like to do?', [$retry, 'Cancel setup'], 0) !== $retry) {
+            throw new RuntimeException('Setup cancelled. Nothing else was changed.');
+        }
+    }
+
+    private function confirmPhrase(string $phrase, string $purpose): void
+    {
+        while (($typed = $this->ask('Type '.$phrase.' '.$purpose.' (leave empty to cancel)')) !== $phrase) {
+            if (! is_string($typed) || trim($typed) === '') {
+                throw new RuntimeException('Setup cancelled.');
+            }
+            $this->warn('That did not match. Type '.$phrase.' exactly, in capital letters.');
+        }
     }
 
     private function prepareKey(string $directory, DeveloperInstallation $installation, bool $replacing): ?string
