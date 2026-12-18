@@ -27,6 +27,11 @@ export interface Account {
   username: string
   role: 'staff' | 'admin'
   deactivatedAt: string | null
+  lastLogin?: string | null
+  /** Security state the console needs to offer only the actions that apply. */
+  locked?: boolean
+  authenticator?: boolean
+  passwordChangePending?: boolean
 }
 
 export interface DeveloperSession {

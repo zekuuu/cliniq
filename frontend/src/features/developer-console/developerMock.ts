@@ -7,6 +7,10 @@ const accounts: Account[] = [
     username: 'sample.clinician',
     role: 'staff',
     deactivatedAt: null,
+    lastLogin: new Date().toISOString(),
+    locked: true,
+    authenticator: false,
+    passwordChangePending: false,
   },
   {
     id: '2',
@@ -14,6 +18,10 @@ const accounts: Account[] = [
     username: 'sample.principal',
     role: 'admin',
     deactivatedAt: null,
+    lastLogin: null,
+    locked: false,
+    authenticator: true,
+    passwordChangePending: true,
   },
 ]
 const started = Math.floor(Date.now() / 1000)
@@ -124,7 +132,7 @@ export async function mockDeveloperRequest(
           'close-missed-follow-ups': 'CLOSE MISSED FOLLOW-UPS',
           'apply-migrations': 'MIGRATE DATABASE',
         },
-        pendingMigrations: [],
+        pendingMigrations: ['2026_12_18_000000_sample_change'],
       }
     case 'diagnostics':
       return {
