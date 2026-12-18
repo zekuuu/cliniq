@@ -142,7 +142,7 @@ Each step says where to do it:
 ## E. Set up the Developer Console and the first accounts
 
 26. **Plug in the developer's NTFS USB.**
-27. **Run the guided setup** (backend, Admin). Choose the developer's Windows account, the Apache account and the USB key folder, then type `PROVISION DEVELOPER`. It protects the server folders, creates the key on the USB, enrolls the authenticator and prints the console address.
+27. **Run the guided setup** (backend, Admin). Choose the developer's Windows account, the Apache account and the USB key folder, then type `PROVISION DEVELOPER`. It protects the server folders, creates the key on the USB, enrolls the authenticator and prints the console address. It does not exit on a mistake: if no NTFS USB or running Apache is found it offers **Scan again**, an unusable folder offers **Choose another folder**, and a wrong authenticator code offers **Try another code** or **Show the setup key again**. **Cancel** is always one of the choices.
     ```powershell
     C:\xampp\php\php.exe artisan cliniq:dev-setup
     ```
