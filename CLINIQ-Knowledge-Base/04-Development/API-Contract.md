@@ -295,34 +295,34 @@ The developer identity is provisioned from the designated Windows account. It ha
 
 | Method and path | Request and response |
 |---|---|
-| `POST /api/dev/challenge` | Returns `challenge`, which expires after 90 seconds. A locked sign-in returns 429. |
-| `POST /api/dev/sign-in` | Accepts `challenge`, a base64 Ed25519 `signature`, and a six-digit `code`. Returns `idleExpiresAt` and `maximumExpiresAt` as Unix seconds. The response sets a Secure, HttpOnly, SameSite=Strict developer cookie. |
-| `GET /api/dev/session` | Returns the current deadlines without extending the idle limit. |
-| `POST /api/dev/session` | Records activity and returns updated deadlines. Idle expiry is five minutes and absolute expiry is 30 minutes after sign-in. |
-| `POST /api/dev/sign-out` | Revokes the developer session and clears its cookie. Returns 204. |
-| `GET /api/dev/sessions` | Returns `sessions` with public session IDs, start and last-activity times, and a `current` flag. |
-| `DELETE /api/dev/sessions/{session}` | Takes `confirmation` set to `SIGN OUT SESSION <first 12 characters of the public ID>`. Returns 204 after revocation. |
-| `GET /api/dev/status` | Returns allow-listed PHP and Laravel versions, the configured PHP CLI path, extension availability, storage capacity, maintenance state, MariaDB version, backup scheduler status, and public backup-key status. |
-| `GET /api/dev/console` | Sign-in document. Successful browser proof opens the authenticated console. |
-| `GET /api/dev/ui`, `GET /api/dev/ui/assets/{asset}` | Protected console document and build assets. Asset names must match the build's safe filename pattern. |
-| `GET /api/dev/accounts` | Lists ordinary clinic accounts, including disabled ones. |
-| `GET /api/dev/accounts/{id}/security` | Current failed attempts, lockout and authenticator state, recent lockout times, and session/token timestamps. Secrets and session/token identifiers are omitted. |
-| `POST /api/dev/accounts/{id}/{operation}` | `unlock`, `reset-password`, `reset-authenticator`, `disable`, `enable`, or `force-sign-out`. Requires the exact displayed confirmation and a temporary password for a password reset. Returns 204. A reader safety conflict returns 409. |
-| `GET /api/dev/setup` | Readiness checks and first-install step state. |
-| `POST /api/dev/accounts/first-admin` | `name`, `username`, `temporaryPassword`, and `confirmation: CREATE FIRST ADMIN`. Returns 204 or 409 when an Admin already exists. First sign-in requires password change and authenticator enrollment. |
-| `POST /api/dev/view-as/start`, `GET /api/dev/view-as`, `POST /api/dev/view-as/end` | Start with `userId`, inspect or finish a read-only view. Returns `viewAs` with `userId` and `expiresAt`, or null. |
-| `GET /api/dev/view-as/{resource}/{id?}` | Read `students`, `visits`, `incidents`, `letters`, or `student-letters` within the selected account's permissions. Returns masked clinical records, with each access audited. |
-| `GET /api/dev/restore/archives` | Available encrypted backup IDs, names, sizes and fingerprints, with `historyAvailable`. An unavailable database returns an empty list and false so the console can offer a local archive path. |
-| `GET /api/dev/restore/previous` | Configured live schema, visible previous database names matching the restore naming convention, and `available` for the schema lookup. |
-| `GET /api/dev/restore/locations` | Backup destination list. |
-| `POST /api/dev/restore/locations`, `PUT /api/dev/restore/locations/{id}` | Add an existing local path with a label and `ADD BACKUP LOCATION`, or enable/disable by ID with the displayed phrase. |
-| `POST /api/dev/restore/jobs` | Exactly one of `backupId` or `archivePath` (a validated local encrypted CLINIQ archive), `mode` (`key-check`, `drill`, `restore`, `replace`), removable `keyPath`, optional `databaseName`, privileged `username` and `password` when applicable, `confirmation`, and optional exact `approvedMigrations` list. Returns 202 and `job`. The local worker checks the file name, drive type, absence of reparse points, and encrypted header before using it. |
-| `GET /api/dev/restore/jobs`, `GET /api/dev/restore/jobs/{job}` | Recent job IDs, timestamps and states, or one job's state, safe progress, exit code and duration. The authenticated polling routes remain available during maintenance. |
-| `GET /api/dev/commands`, `POST /api/dev/commands/{command}` | Lists the fixed command/confirmation map and pending migrations. Run with the displayed `confirmation`, plus `keyPath` for backup-key setup/rotation. For `apply-migrations`, submit the exact `approvedMigrations` list and the separate migration account's `username` and `password`. The credentials are used in memory in the local worker. Returns 202 and `job`. |
-| `GET /api/dev/diagnostics` | Structured technical events, schema table names, permitted browsing tables, safe configuration values and ZIP contents. |
-| `GET /api/dev/diagnostics/schema/{table}` | Columns, indexes, count, and up to 100 rows only for explicitly allowed non-health tables. |
-| `GET /api/dev/diagnostics/bundle` | Downloads a reviewed ZIP of versions/configuration, schema/counts and technical events. |
-| `GET /api/dev/diagnostics/self-check`, `PUT /api/dev/diagnostics/flags/test-toasts` | Protected-directory checks and provisioning state, or sets `enabled` with the displayed typed confirmation. |
+| `POST /cliniq-dev/challenge` | Returns `challenge`, which expires after 90 seconds. A locked sign-in returns 429. |
+| `POST /cliniq-dev/sign-in` | Accepts `challenge`, a base64 Ed25519 `signature`, and a six-digit `code`. Returns `idleExpiresAt` and `maximumExpiresAt` as Unix seconds. The response sets a Secure, HttpOnly, SameSite=Strict developer cookie. |
+| `GET /cliniq-dev/session` | Returns the current deadlines without extending the idle limit. |
+| `POST /cliniq-dev/session` | Records activity and returns updated deadlines. Idle expiry is five minutes and absolute expiry is 30 minutes after sign-in. |
+| `POST /cliniq-dev/sign-out` | Revokes the developer session and clears its cookie. Returns 204. |
+| `GET /cliniq-dev/sessions` | Returns `sessions` with public session IDs, start and last-activity times, and a `current` flag. |
+| `DELETE /cliniq-dev/sessions/{session}` | Takes `confirmation` set to `SIGN OUT SESSION <first 12 characters of the public ID>`. Returns 204 after revocation. |
+| `GET /cliniq-dev/status` | Returns allow-listed PHP and Laravel versions, the configured PHP CLI path, extension availability, storage capacity, maintenance state, MariaDB version, backup scheduler status, and public backup-key status. |
+| `GET /cliniq-dev` | Sign-in document. Successful browser proof opens the authenticated console. |
+| `GET /cliniq-dev/ui`, `GET /cliniq-dev/ui/assets/{asset}` | Protected console document and build assets. Asset names must match the build's safe filename pattern. |
+| `GET /cliniq-dev/accounts` | Lists ordinary clinic accounts, including disabled ones. |
+| `GET /cliniq-dev/accounts/{id}/security` | Current failed attempts, lockout and authenticator state, recent lockout times, and session/token timestamps. Secrets and session/token identifiers are omitted. |
+| `POST /cliniq-dev/accounts/{id}/{operation}` | `unlock`, `reset-password`, `reset-authenticator`, `disable`, `enable`, or `force-sign-out`. Requires the exact displayed confirmation and a temporary password for a password reset. Returns 204. A reader safety conflict returns 409. |
+| `GET /cliniq-dev/setup` | Readiness checks and first-install step state. |
+| `POST /cliniq-dev/accounts/first-admin` | `name`, `username`, `temporaryPassword`, and `confirmation: CREATE FIRST ADMIN`. Returns 204 or 409 when an Admin already exists. First sign-in requires password change and authenticator enrollment. |
+| `POST /cliniq-dev/view-as/start`, `GET /cliniq-dev/view-as`, `POST /cliniq-dev/view-as/end` | Start with `userId`, inspect or finish a read-only view. Returns `viewAs` with `userId` and `expiresAt`, or null. |
+| `GET /cliniq-dev/view-as/{resource}/{id?}` | Read `students`, `visits`, `incidents`, `letters`, or `student-letters` within the selected account's permissions. Returns masked clinical records, with each access audited. |
+| `GET /cliniq-dev/restore/archives` | Available encrypted backup IDs, names, sizes and fingerprints, with `historyAvailable`. An unavailable database returns an empty list and false so the console can offer a local archive path. |
+| `GET /cliniq-dev/restore/previous` | Configured live schema, visible previous database names matching the restore naming convention, and `available` for the schema lookup. |
+| `GET /cliniq-dev/restore/locations` | Backup destination list. |
+| `POST /cliniq-dev/restore/locations`, `PUT /cliniq-dev/restore/locations/{id}` | Add an existing local path with a label and `ADD BACKUP LOCATION`, or enable/disable by ID with the displayed phrase. |
+| `POST /cliniq-dev/restore/jobs` | Exactly one of `backupId` or `archivePath` (a validated local encrypted CLINIQ archive), `mode` (`key-check`, `drill`, `restore`, `replace`), removable `keyPath`, optional `databaseName`, privileged `username` and `password` when applicable, `confirmation`, and optional exact `approvedMigrations` list. Returns 202 and `job`. The local worker checks the file name, drive type, absence of reparse points, and encrypted header before using it. |
+| `GET /cliniq-dev/restore/jobs`, `GET /cliniq-dev/restore/jobs/{job}` | Recent job IDs, timestamps and states, or one job's state, safe progress, exit code and duration. The authenticated polling routes remain available during maintenance. |
+| `GET /cliniq-dev/commands`, `POST /cliniq-dev/commands/{command}` | Lists the fixed command/confirmation map and pending migrations. Run with the displayed `confirmation`, plus `keyPath` for backup-key setup/rotation. For `apply-migrations`, submit the exact `approvedMigrations` list and the separate migration account's `username` and `password`. The credentials are used in memory in the local worker. Returns 202 and `job`. |
+| `GET /cliniq-dev/diagnostics` | Structured technical events, schema table names, permitted browsing tables, safe configuration values and ZIP contents. |
+| `GET /cliniq-dev/diagnostics/schema/{table}` | Columns, indexes, count, and up to 100 rows only for explicitly allowed non-health tables. |
+| `GET /cliniq-dev/diagnostics/bundle` | Downloads a reviewed ZIP of versions/configuration, schema/counts and technical events. |
+| `GET /cliniq-dev/diagnostics/self-check`, `PUT /cliniq-dev/diagnostics/flags/test-toasts` | Protected-directory checks and provisioning state, or sets `enabled` with the displayed typed confirmation. |
 | `POST /api/audit/developer-activity/authorize` | Designated clinic reader supplies a fresh six-digit `code`. Returns 204 and grants five minutes of access in the clinic session. |
 | `GET /api/audit/developer-activity` | Designated reader with a valid grant requests `action`, `outcome`, `from`, `to`, and optional `before` cursor. Returns up to 100 verified journal rows and next cursor. |
 | `POST /api/audit/developer-activity/export` | Same filters and a fresh `code`; streams a CSV of verified activity. |
