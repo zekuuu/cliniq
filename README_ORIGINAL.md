@@ -1,4 +1,4 @@
-Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for the ADR-105 documentation check.
+Last checked for the ADR-108 feature-branch scope on Friday, December 18, 2026 — 11:24:18 PHT. See [ADR-108](CLINIQ-Knowledge-Base/06-Decisions/ADR-108-Audited-Developer-Console.md) for the separately provisioned Developer Console and its remaining clinic-PC acceptance.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:13 PHT; the earlier branch checks are recorded below.
 

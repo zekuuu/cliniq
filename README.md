@@ -1,6 +1,6 @@
 # CLINIQ
 
-Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for the approved ADR-105 scope and backup cleanup.
+Last checked against the working tree on Friday, December 18, 2026 — 11:34:33 PHT for ADR-108. The Developer Console is on the uncommitted feature branch, with clinic-PC acceptance pending. See [Developer Console setup](CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md#developer-console-on-the-clinic-pc).
 
 Earlier checked against the local working tree of `feat/session-stability` (at `main` `960db50c` plus uncommitted changes) on Saturday, November 28, 2026 — 19:14 PHT for the `.env` thread fix, the start-up retry and 429 wait, the load-error lines, `cliniq_dev`, `npm run prod`, the code-split build and the Facts sheet.
 
