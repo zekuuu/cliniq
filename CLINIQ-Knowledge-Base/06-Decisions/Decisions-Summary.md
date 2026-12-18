@@ -427,3 +427,7 @@ Manual commands record the Windows process account and SID where available. A sy
 Approve a separate localhost developer identity with USB key signing and an authenticator, developer-only GUI restore, audited account controls, and Principal and privacy officer oversight. The developer joins offline backup-key custody. First Admin creation and cancellation are separate from Windows scheduler and backup setup. Implementation is on the feature branch; clinic-PC acceptance remains pending. Wednesday, December 16, 2026 — 22:49:13 PHT. [ADR-108](ADR-108-Audited-Developer-Console.md)
 
 Update Friday, December 18, 2026 — 11:34:33 PHT: GUI migrations use an entered migration-account login for each run through the in-memory worker. Restore accepts a validated local encrypted archive path when the backup history is unavailable.
+
+### ADR-109 Developer Console Installs the Scheduler
+
+The Developer Console can install the Windows scheduler task with the same installer IT runs (ADR-103), under the typed phrase INSTALL SCHEDULER. It needs Apache running as a Windows service; otherwise IT uses `npm run scheduler:install` as before. [ADR](ADR-109-Developer-Console-Installs-The-Scheduler.md)
