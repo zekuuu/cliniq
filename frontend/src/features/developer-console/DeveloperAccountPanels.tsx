@@ -9,11 +9,13 @@ import {
   Modal,
   Select,
   type ActionMenuItem,
+  Pagination,
   type DataTableColumn,
 } from '../../components'
+import { useTable } from './developerTable'
 import { notify } from '../../lib/notify'
 import { developerRequest, type Account, type DeveloperSession, type ViewAs } from './developerApi'
-import { humanize, message, remaining, useRead, when } from './developerDisplay'
+import { humanize, message, useRead, when } from './developerDisplay'
 import {
   ConfirmDialog,
   Fact,
@@ -91,6 +93,15 @@ function roleLabel(account: Account) {
   return account.role === 'admin' ? 'Admin / Principal' : 'Staff'
 }
 
+/** Sorts accounts that need attention first: locked, then no authenticator, then pending, then fine. */
+function attention(account: Account) {
+  if (account.deactivatedAt) return 5
+  if (account.locked) return 1
+  if (account.authenticator === false) return 2
+  if (account.passwordChangePending) return 3
+  return 4
+}
+
 function AccountStatus({ account }: { account: Account }) {
   return (
     <span className="flex flex-wrap gap-1.5">
@@ -131,6 +142,25 @@ export function AccountsPanel({ readOnly }: { readOnly: boolean }) {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const accounts = data?.data ?? []
+  const [search, setSearch] = useState('')
+  const needle = search.trim().toLowerCase()
+  const shown = needle
+    ? accounts.filter((account) =>
+        `${account.name} ${account.username}`.toLowerCase().includes(needle),
+      )
+    : accounts
+  const table = useTable<Account, 'name' | 'role' | 'status' | 'lastLogin'>(
+    shown,
+    { key: 'lastLogin', direction: 'descending' },
+    (account, key) =>
+      key === 'name'
+        ? account.name
+        : key === 'role'
+          ? roleLabel(account)
+          : key === 'status'
+            ? attention(account)
+            : account.lastLogin,
+  )
   const hasAdmin = accounts.some((account) => account.role === 'admin')
 
   async function submit(path: string, fields: Record<string, string>, done: string) {
@@ -192,6 +222,7 @@ export function AccountsPanel({ readOnly }: { readOnly: boolean }) {
       key: 'name',
       header: 'Name',
       rowHeader: true,
+      sort: table.sortColumn('name', 'Name'),
       cell: (account) => (
         <span className="flex flex-col">
           <span className="font-medium text-text-primary">{account.name}</span>
@@ -201,12 +232,24 @@ export function AccountsPanel({ readOnly }: { readOnly: boolean }) {
         </span>
       ),
     },
-    { key: 'role', header: 'Role', cell: roleLabel, width: '10rem' },
-    { key: 'status', header: 'Status', cell: (account) => <AccountStatus account={account} /> },
+    {
+      key: 'role',
+      header: 'Role',
+      cell: roleLabel,
+      width: '11rem',
+      sort: table.sortColumn('role', 'Role'),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      cell: (account) => <AccountStatus account={account} />,
+      sort: table.sortColumn('status', 'Status'),
+    },
     {
       key: 'lastLogin',
       header: 'Last sign-in',
-      width: '12rem',
+      width: '13rem',
+      sort: table.sortColumn('lastLogin', 'Last sign-in'),
       cell: (account) => when(account.lastLogin, 'Never'),
     },
     {
@@ -226,7 +269,7 @@ export function AccountsPanel({ readOnly }: { readOnly: boolean }) {
     <>
       <SectionHeading
         title="Accounts"
-        description="Clinic accounts and their sign-in security. Every change asks for a typed confirmation and is recorded in the developer activity log."
+        description="Unlock, reset or disable clinic accounts. Use the menu at the end of each row."
       />
       <InlineError error={error} onRetry={reload} />
       {loading && !data && <LoadingRows rows={4} />}
@@ -256,13 +299,34 @@ export function AccountsPanel({ readOnly }: { readOnly: boolean }) {
       {data &&
         (accounts.length ? (
           <Panel title={`${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}`}>
-            <DataTable
-              caption="Clinic accounts"
-              hideCaption
-              columns={columns}
-              rows={accounts}
-              rowKey={(account) => account.id}
-            />
+            <div className="mb-4 max-w-sm">
+              <Input
+                label="Search accounts"
+                icon="search"
+                value={search}
+                placeholder="Name or username"
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  table.resetPage()
+                }}
+              />
+            </div>
+            {shown.length ? (
+              <>
+                <DataTable
+                  caption="Clinic accounts"
+                  hideCaption
+                  columns={columns}
+                  rows={table.pageRows}
+                  rowKey={(account) => account.id}
+                />
+                <div className="mt-4">
+                  <Pagination {...table.pagination} itemLabel="accounts" />
+                </div>
+              </>
+            ) : (
+              <EmptyState icon="search" title="No account matches that search" />
+            )}
           </Panel>
         ) : (
           <EmptyState icon="users" title="No clinic accounts yet" />
@@ -426,6 +490,11 @@ export function SessionsPanel({
     'sessions',
     refresh,
   )
+  const table = useTable<DeveloperSession, 'started' | 'active'>(
+    data?.sessions ?? [],
+    { key: 'started', direction: 'descending' },
+    (session, key) => (key === 'started' ? session.startedAt : session.lastActivityAt),
+  )
 
   async function revoke(fields: Record<string, string>) {
     if (!selected) return
@@ -460,8 +529,18 @@ export function SessionsPanel({
           <code className="text-sm">{session.id.slice(0, 12)}</code>
         ),
     },
-    { key: 'started', header: 'Signed in', cell: (session) => when(session.startedAt) },
-    { key: 'active', header: 'Last active', cell: (session) => when(session.lastActivityAt) },
+    {
+      key: 'started',
+      header: 'Signed in',
+      cell: (session) => when(session.startedAt),
+      sort: table.sortColumn('started', 'Signed in'),
+    },
+    {
+      key: 'active',
+      header: 'Last active',
+      cell: (session) => when(session.lastActivityAt),
+      sort: table.sortColumn('active', 'Last active'),
+    },
     {
       key: 'action',
       header: <span className="sr-only">Actions</span>,
@@ -487,7 +566,7 @@ export function SessionsPanel({
     <>
       <SectionHeading
         title="Developer sessions"
-        description="Browsers signed in to this console. Sign out any you do not recognise."
+        description="Browsers signed in to this console. Sign out any you do not recognize."
       />
       <InlineError error={error} onRetry={reload} />
       {loading && !data && <LoadingRows rows={2} />}
@@ -497,9 +576,12 @@ export function SessionsPanel({
             caption="Developer sessions"
             hideCaption
             columns={columns}
-            rows={data.sessions}
+            rows={table.pageRows}
             rowKey={(session) => session.id}
           />
+          <div className="mt-4">
+            <Pagination {...table.pagination} itemLabel="sessions" />
+          </div>
         </Panel>
       )}
       <ConfirmDialog
@@ -578,16 +660,6 @@ export function ViewAsPanel({
     }
   }
 
-  async function end() {
-    try {
-      await developerRequest('view-as/end', 'POST')
-      setRecords(undefined)
-      setView(null)
-    } catch (failure) {
-      setError(message(failure))
-    }
-  }
-
   const options = resources
     .filter((item) => !(item.staffOnly && viewing?.role === 'admin'))
     .map(({ value, label }) => ({ value, label }))
@@ -596,6 +668,11 @@ export function ViewAsPanel({
         (row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object',
       )
     : undefined
+  const recordTable = useTable<Record<string, unknown>, 'record'>(
+    list ?? [],
+    { key: 'record', direction: 'ascending' },
+    (row) => recordLabel(row, 0),
+  )
   const record =
     records && !Array.isArray(records) && typeof records === 'object'
       ? (records as Record<string, unknown>)
@@ -605,7 +682,7 @@ export function ViewAsPanel({
     <>
       <SectionHeading
         title="View as"
-        description="See what one clinic account sees, read-only, for at most five minutes. Student LRNs stay masked, and every record you open is recorded."
+        description="Check what one clinic account can see, without signing in as them. It is read-only, lasts at most five minutes, and keeps student LRNs masked."
       />
       <InlineError error={error || accountError} onRetry={accountError ? reload : undefined} />
       {!view ? (
@@ -635,13 +712,8 @@ export function ViewAsPanel({
         </Panel>
       ) : (
         <Panel
-          title={`Viewing as ${viewing?.name ?? 'the selected account'}`}
-          description={`Ends in ${remaining(view.expiresAt)}. Changes are blocked everywhere in the console until it ends.`}
-          actions={
-            <Button size="sm" onClick={() => void end()}>
-              End View as
-            </Button>
-          }
+          title={`What ${viewing?.name ?? 'this account'} can see`}
+          description="Pick a list, then open a record. Nothing here can be changed."
         >
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-56">
@@ -667,28 +739,42 @@ export function ViewAsPanel({
           <div className="mt-5">
             {list &&
               (list.length ? (
-                <ul className="divide-y divide-border rounded-md border border-border">
-                  {list.map((row, index) => {
-                    const id = row.id
-                    return (
-                      <li
-                        key={String(id ?? index)}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                      >
-                        <span className="text-sm text-text-primary">{recordLabel(row, index)}</span>
-                        {typeof id === 'string' && /^\d+$/.test(id) && (
-                          <Button
-                            size="sm"
-                            variant="neutral"
-                            onClick={() => void read(`${resource}/${id}`)}
-                          >
-                            Open
-                          </Button>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                <>
+                  <DataTable
+                    caption="Records this account can see"
+                    hideCaption
+                    rows={recordTable.pageRows}
+                    rowKey={(row) => String(row.id ?? recordLabel(row, 0))}
+                    columns={[
+                      {
+                        key: 'record',
+                        header: 'Record',
+                        rowHeader: true,
+                        cell: (row) => recordLabel(row, 0),
+                        sort: recordTable.sortColumn('record', 'Record'),
+                      },
+                      {
+                        key: 'open',
+                        header: <span className="sr-only">Actions</span>,
+                        width: '6rem',
+                        align: 'right',
+                        cell: (row) =>
+                          typeof row.id === 'string' && /^\d+$/.test(row.id) ? (
+                            <Button
+                              size="sm"
+                              variant="neutral"
+                              onClick={() => void read(`${resource}/${String(row.id)}`)}
+                            >
+                              Open
+                            </Button>
+                          ) : null,
+                      },
+                    ]}
+                  />
+                  <div className="mt-4">
+                    <Pagination {...recordTable.pagination} itemLabel="records" />
+                  </div>
+                </>
               ) : (
                 <EmptyState icon="inbox" title="No records for this account" />
               ))}
