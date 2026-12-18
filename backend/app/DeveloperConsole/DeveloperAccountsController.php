@@ -42,7 +42,18 @@ final readonly class DeveloperAccountsController
     {
         $this->activity->record('accounts', 'viewed', AuditAction::View, AuditTarget::User);
 
-        return response()->json(['data' => $this->users->list(true)]);
+        // Security state only, so the console can offer the actions that apply to each account.
+        $security = User::query()->get(['id', 'locked_until', 'totp_confirmed_at', 'must_change_password'])->keyBy('id');
+
+        return response()->json(['data' => array_map(static function (array $row) use ($security): array {
+            $user = $security->get(is_string($row['id'] ?? null) ? (int) $row['id'] : 0);
+
+            return $row + [
+                'locked' => $user?->locked_until !== null && $user->locked_until->isFuture(),
+                'authenticator' => $user?->totp_confirmed_at !== null,
+                'passwordChangePending' => (bool) $user?->must_change_password,
+            ];
+        }, $this->users->list(true))]);
     }
 
     public function security(int $id, DeveloperClinicSessions $sessions): JsonResponse

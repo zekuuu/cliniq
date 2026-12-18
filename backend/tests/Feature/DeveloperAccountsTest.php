@@ -61,6 +61,12 @@ it('keeps a ready oversight reader and records a developer session revocation', 
     $backupReader = User::factory()->admin()->create();
     config(['cliniq.developer_activity_readers' => $reader->id.','.$backupReader->id]);
 
+    $backupReader->forceFill(['locked_until' => now()->addMinutes(10), 'must_change_password' => true])->save();
+    $listed = collect($this->getJson('http://localhost/cliniq-dev/accounts')->assertOk()->json('data'))->keyBy('id');
+    expect($listed[(string) $reader->id])->toMatchArray(['locked' => false, 'authenticator' => true, 'passwordChangePending' => false])
+        ->and($listed[(string) $backupReader->id])->toMatchArray(['locked' => true, 'authenticator' => false, 'passwordChangePending' => true]);
+    $backupReader->forceFill(['locked_until' => null, 'must_change_password' => false])->save();
+
     $url = 'http://localhost/cliniq-dev/accounts/'.$reader->id;
     $this->postJson($url.'/disable', ['confirmation' => 'DISABLE ACCOUNT '.$reader->id])->assertConflict();
     expect($reader->fresh()->deactivated_at)->toBeNull();
