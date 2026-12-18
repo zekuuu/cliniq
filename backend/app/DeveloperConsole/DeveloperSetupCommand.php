@@ -75,7 +75,7 @@ final class DeveloperSetupCommand extends Command
             if (! is_file(storage_path('app/developer-ui/developer.html'))) {
                 $this->warn('The Developer Console build is not installed yet. Run the normal npm run prod packaging step on the clinic PC before opening it.');
             }
-            $this->info('Open http://localhost/api/dev/console in your browser.');
+            $this->info('Open http://localhost/cliniq-dev in your browser.');
             $this->line('Select '.$directory.DIRECTORY_SEPARATOR.'developer-private.pk8 and enter your authenticator code.');
             $this->line('After the Principal and privacy officer enroll authenticators, the school administrator runs cliniq:dev-readers to choose their accounts.');
 
