@@ -187,6 +187,7 @@ it('fails when an undocumented route appears', function () {
         'GET|HEAD cliniq-dev/sessions',
         'DELETE cliniq-dev/sessions/{session}',
         'GET|HEAD cliniq-dev/status',
+        'GET|HEAD cliniq-dev/files',
         'GET|HEAD cliniq-dev/ui',
         'GET|HEAD cliniq-dev/ui/assets/{asset}',
         'GET|HEAD cliniq-dev/accounts',

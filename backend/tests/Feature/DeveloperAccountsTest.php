@@ -195,3 +195,37 @@ it('lets the school select two enrolled activity readers without exposing or sto
     signIn($principal)->getJson('/api/audit/developer-activity')->assertForbidden()->assertJsonPath('code', 'developer_activity_proof_required');
     expect(DB::table('audit_logs')->where('developer_actor', true)->where('summary', 'configure-activity-readers completed')->count())->toBe(2);
 });
+
+it('browses local folders and shows only the kind of file being picked', function (): void {
+    $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cliniq-browse-'.bin2hex(random_bytes(6));
+    File::ensureDirectoryExists($root.'/Backups/.cliniq');
+    File::put($root.'/cliniq-2026-12-18_at_16-00.zip.enc', 'x');
+    File::put($root.'/backup-private.key', 'x');
+    File::put($root.'/notes.txt', 'x');
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+    $url = 'http://localhost/cliniq-dev/files';
+
+    $names = fn (string $kind): array => array_column($this->getJson($url.'?'.http_build_query(['kind' => $kind, 'path' => $root]))->assertOk()->json('entries'), 'name');
+    expect($names('folder'))->toBe(['Backups'])
+        ->and($names('archive'))->toBe(['Backups', 'cliniq-2026-12-18_at_16-00.zip.enc'])
+        ->and($names('key'))->toBe(['Backups', 'backup-private.key']);
+    $inside = $this->getJson($url.'?'.http_build_query(['kind' => 'folder', 'path' => $root.'/Backups']))->assertOk();
+    expect($inside->json('parent'))->toBe(realpath($root))
+        ->and(array_column($inside->json('entries'), 'name'))->toBe(['.cliniq']);
+
+    expect($this->getJson($url.'?kind=folder')->assertOk()->json('entries'))->not->toBeEmpty();
+    $this->getJson($url.'?'.http_build_query(['kind' => 'folder', 'path' => 'relative\\folder']))->assertNotFound();
+    $this->getJson($url.'?'.http_build_query(['kind' => 'folder', 'path' => $root.'/Backups/../Backups']))->assertNotFound();
+    $this->getJson($url.'?'.http_build_query(['kind' => 'secrets', 'path' => $root]))->assertUnprocessable();
+});
+
+it('reports each setup check on its own so one unreadable item does not hide the rest', function (): void {
+    User::factory()->admin()->create();
+    DB::table('backup_locations')->insert(['label' => 'Fixture', 'path' => sys_get_temp_dir(), 'enabled' => true]);
+    $setup = $this->getJson('http://localhost/cliniq-dev/setup')->assertOk();
+    expect($setup->json())->toMatchArray(['connected' => true, 'admin' => true, 'location' => true, 'backup' => false, 'pendingMigrations' => 0]);
+
+    DB::statement('ALTER TABLE backup_logs DROP COLUMN encrypted');
+    $setup = $this->getJson('http://localhost/cliniq-dev/setup')->assertOk();
+    expect($setup->json())->toMatchArray(['connected' => true, 'admin' => true, 'location' => true, 'backup' => null]);
+});

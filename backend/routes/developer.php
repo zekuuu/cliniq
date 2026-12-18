@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\DeveloperConsole\DeveloperAccountsController;
 use App\DeveloperConsole\DeveloperAuthenticationController;
 use App\DeveloperConsole\DeveloperDiagnosticsController;
+use App\DeveloperConsole\DeveloperFilesController;
 use App\DeveloperConsole\DeveloperLocalRequest;
 use App\DeveloperConsole\DeveloperOperationsController;
 use App\DeveloperConsole\DeveloperRestoreController;
@@ -25,6 +26,7 @@ Route::prefix('cliniq-dev')->middleware(DeveloperLocalRequest::class)->group(fun
         Route::get('sessions', [DeveloperAuthenticationController::class, 'sessions']);
         Route::delete('sessions/{session}', [DeveloperAuthenticationController::class, 'revoke'])->where('session', '[a-f0-9]{64}');
         Route::get('status', DeveloperStatusController::class);
+        Route::get('files', DeveloperFilesController::class);
         Route::get('ui', [DeveloperUiController::class, 'console']);
         Route::get('ui/assets/{asset}', [DeveloperUiController::class, 'asset'])->where('asset', '[a-zA-Z0-9][a-zA-Z0-9._-]+');
         Route::get('accounts', [DeveloperAccountsController::class, 'index']);
