@@ -46,6 +46,13 @@ const groups: { label: string; items: { key: Section; label: string; icon: IconN
 ]
 const sectionKeys = groups.flatMap((group) => group.items.map((item) => item.key))
 
+/** Back to sign-in, which shows the reason. The sample-data console has no sign-in page. */
+function signInAgain(reason: 'ended' | 'out') {
+  if (mockConsole) return false
+  window.location.replace(`/cliniq-dev?signin=${reason}`)
+  return true
+}
+
 function sectionFromHash(): Section {
   const key = window.location.hash.slice(1) as Section
   return sectionKeys.includes(key) ? key : 'status'
@@ -82,9 +89,15 @@ export function DeveloperConsole() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  function expired() {
+  /** Back to sign-in with the reason shown there. The sample-data console has no sign-in page. */
+  function leave(reason: 'ended' | 'out') {
     setSession(undefined)
-    setError('Your developer session has ended.')
+    if (!signInAgain(reason))
+      setError(reason === 'out' ? 'You signed out.' : 'Your developer session has ended.')
+  }
+
+  function expired() {
+    leave('ended')
   }
 
   async function endView() {
@@ -100,7 +113,7 @@ export function DeveloperConsole() {
     setSigningOut(true)
     try {
       await developerRequest('sign-out', 'POST')
-      expired()
+      leave('out')
     } catch (failure) {
       setError(message(failure))
     } finally {
@@ -150,8 +163,10 @@ export function DeveloperConsole() {
         }
       } catch (failure) {
         if (!current) return
-        if (failure instanceof DeveloperRequestError && failure.status === 401) expired()
-        else setError(message(failure))
+        if (failure instanceof DeveloperRequestError && failure.status === 401) {
+          setSession(undefined)
+          if (!signInAgain('ended')) setError('Your developer session has ended.')
+        } else setError(message(failure))
       }
     }
     window.addEventListener('pointerdown', activity)
@@ -171,8 +186,7 @@ export function DeveloperConsole() {
 
   if (!session) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-surface px-4">
-        <Toaster />
+      <main className="flex min-h-dvh items-center justify-center bg-surface px-4">
         <div className="w-full max-w-md rounded-xl border border-border bg-background p-8 text-center shadow-raised">
           <img src="/brand/mca-logo.webp" alt="" className="mx-auto size-14 object-contain" />
           <p className="mt-3 font-brand text-xl font-bold tracking-wide text-brand-green-dark">
@@ -322,9 +336,8 @@ export function DeveloperConsole() {
               >
                 <Icon name="eye" size={18} className="text-warning-text" />
                 <span className="min-w-0 flex-1">
-                  <strong>Read-only View as</strong>
-                  {viewing ? ` ${viewing.name}` : ''}. Changes are blocked until it ends · ends in{' '}
-                  {remaining(view.expiresAt, now)}
+                  <strong>Viewing as {viewing?.name ?? 'another account'}</strong> · read only,
+                  changes are blocked · {remaining(view.expiresAt, now)} left
                 </span>
                 <Button size="sm" variant="neutral" onClick={() => void endView()}>
                   End View as
@@ -353,7 +366,7 @@ export function DeveloperConsole() {
               <div className="space-y-6">
                 <SectionHeading
                   title="Backup & restore"
-                  description="Where backups are written, and how to restore one. Restores run in the background and use the same safety checks as the command line."
+                  description="Choose where backups are saved, and restore the database from a backup."
                 />
                 <BackupLocationsPanel readOnly={Boolean(view)} />
                 <RestorePanel readOnly={Boolean(view)} />
