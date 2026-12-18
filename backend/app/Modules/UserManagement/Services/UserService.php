@@ -14,6 +14,10 @@ use App\Shared\Http\BusinessRuleViolation;
 use App\Shared\Support\ClinicTime;
 use App\Shared\Support\Row;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\Repository;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -51,7 +55,7 @@ final class UserService
      * @param  array<string, mixed>  $in
      * @return array<string, mixed>
      */
-    public function save(array $in, ?int $id, int $actorId): array
+    public function save(array $in, ?int $id, ?int $actorId, bool $requireAuthenticator = false): array
     {
         $existing = $id === null ? null : $this->user($id);
         $name = trim((string) preg_replace('/\s+/u', ' ', Row::text($in['name'] ?? '')));
@@ -87,11 +91,15 @@ final class UserService
             throw self::lastAdmin();
         }
 
-        $savedId = DB::transaction(function () use ($existing, $name, $username, $role, $picture, $temporary, $actorId): int {
+        $savedId = DB::transaction(function () use ($existing, $name, $username, $role, $picture, $temporary, $actorId, $requireAuthenticator): int {
             $now = CarbonImmutable::now();
             $row = ['name' => $name, 'username' => $username, 'role' => $role, 'profile_picture' => $picture];
             if ($existing === null) {
-                $id = DB::table('users')->insertGetId($row + ['password_hash' => Hash::make($temporary), 'must_change_password' => 1]);
+                $id = DB::table('users')->insertGetId($row + [
+                    'password_hash' => Hash::make($temporary),
+                    'must_change_password' => 1,
+                    ...($requireAuthenticator ? ['requires_authenticator_setup' => true] : []),
+                ]);
                 $this->log($actorId, AuditAction::Create, $id, null, $now);
 
                 return $id;
@@ -114,7 +122,7 @@ final class UserService
      *
      * @return array<string, mixed>
      */
-    public function setActive(int $id, bool $active, int $actorId): array
+    public function setActive(int $id, bool $active, ?int $actorId): array
     {
         $user = $this->user($id);
         if (! $active && $this->isLastActiveAdmin($user)) {
@@ -133,7 +141,7 @@ final class UserService
     }
 
     /** A temporary password that must be changed at the next sign-in; clears the history and the lock. */
-    public function resetPassword(int $id, string $temporary, int $actorId): void
+    public function resetPassword(int $id, #[\SensitiveParameter] string $temporary, ?int $actorId): void
     {
         $user = $this->user($id);
         $temporary = trim($temporary);
@@ -153,10 +161,41 @@ final class UserService
      */
     public function createFirstAdmin(string $name, string $username): string
     {
-        $password = self::generatePassword();
-        $this->save(['name' => $name, 'username' => $username, 'role' => 'admin', 'temporaryPassword' => $password], null, 0);
+        $lock = self::firstAdminLock();
+        try {
+            $password = self::generatePassword();
+            $this->save(['name' => $name, 'username' => $username, 'role' => 'admin', 'temporaryPassword' => $password], null, 0);
 
-        return $password;
+            return $password;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function createDeveloperFirstAdmin(string $name, string $username, #[\SensitiveParameter] string $password): void
+    {
+        $lock = self::firstAdminLock();
+        try {
+            if (User::query()->where('role', 'admin')->exists()) {
+                throw new BusinessRuleViolation('admin_exists', 'An Admin/Principal account already exists.');
+            }
+
+            $this->save(['name' => $name, 'username' => $username, 'role' => 'admin', 'temporaryPassword' => $password], null, null, requireAuthenticator: true);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private static function firstAdminLock(): Lock
+    {
+        $repository = Cache::store('file');
+        if (! $repository instanceof Repository || ! $repository->getStore() instanceof LockProvider) {
+            throw new BusinessRuleViolation('admin_setup_unavailable', 'First Admin setup is unavailable.');
+        }
+        $lock = $repository->getStore()->lock('cliniq.first-admin', 30);
+        $lock->block(5);
+
+        return $lock;
     }
 
     /**
@@ -228,12 +267,14 @@ final class UserService
         return new BusinessRuleViolation('last_admin', 'This is the only active Admin/Principal account. Add or enable another Admin first.');
     }
 
-    /** `$actorId` 0 is the console (the first Admin), which has no account to name. */
-    private function log(int $actorId, AuditAction $action, int $id, ?string $summary, CarbonImmutable $now): void
+    /** The CLI first-Admin command uses zero. A provisioned developer has a null actor ID. */
+    private function log(?int $actorId, AuditAction $action, int $id, ?string $summary, CarbonImmutable $now): void
     {
+        $ordinaryActor = $actorId !== null && $actorId !== 0;
         $this->audit->record(new AuditEvent(
-            actorId: $actorId === 0 ? null : (string) $actorId, actorRole: $actorId === 0 ? null : 'admin', action: $action,
+            actorId: $ordinaryActor ? (string) $actorId : null, actorRole: $ordinaryActor ? 'admin' : null, action: $action,
             targetType: AuditTarget::User, targetId: (string) $id, targetLabel: null, at: $now, summary: $actorId === 0 ? 'Created from the console' : $summary,
+            developerActor: $actorId === null,
         ));
     }
 }
