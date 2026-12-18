@@ -331,7 +331,8 @@ export function DeveloperConsole() {
             </nav>
             {view && (
               <div
-                role="status"
+                role="region"
+                aria-label="View as"
                 className="flex flex-wrap items-center gap-3 border-t border-warning/50 bg-warning-fill px-4 py-2.5 text-sm text-text-primary sm:px-8"
               >
                 <Icon name="eye" size={18} className="text-warning-text" />

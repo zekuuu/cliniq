@@ -35,7 +35,7 @@ it('keeps the section in the address so a reload returns to it', async () => {
 it('runs a command only after the exact phrase is typed, with a separate migration login', async () => {
   render(<DeveloperConsole />)
   const user = await openSection('Commands')
-  const card = (await screen.findByRole('heading', { name: /^Apply pending migrations/ })).closest(
+  const card = (await screen.findByRole('heading', { name: /^Apply database updates/ })).closest(
     'li',
   )!
   await user.click(within(card).getByRole('button', { name: 'Run' }))
@@ -57,7 +57,7 @@ it('runs a command only after the exact phrase is typed, with a separate migrati
   })
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(
-    await screen.findByRole('heading', { name: 'Apply pending migrations', level: 3 }),
+    await screen.findByRole('heading', { name: 'Apply database updates', level: 3 }),
   ).toBeVisible()
 })
 
@@ -91,13 +91,15 @@ it('uses the local archive path when backup history is unavailable', async () =>
     await user.click(screen.getByRole('radio', { name: /Check backup key/ }))
     // Both paths are chosen by browsing this PC's folders, not typed.
     await user.click(screen.getAllByRole('button', { name: 'Browse' })[0])
-    await user.click(await screen.findByRole('button', { name: /^E:/ }))
+    await user.click(await screen.findByRole('button', { name: 'Drive E:' }))
     await user.click(
       await screen.findByRole('button', { name: /cliniq-2026-12-18_at_16-00\.zip\.enc/ }),
     )
+    await user.click(screen.getByRole('button', { name: 'Use this file' }))
     await user.click(screen.getByRole('button', { name: 'Browse' }))
-    await user.click(await screen.findByRole('button', { name: /^E:/ }))
+    await user.click(await screen.findByRole('button', { name: 'Drive E:' }))
     await user.click(await screen.findByRole('button', { name: /backup-private\.key/ }))
+    await user.click(screen.getByRole('button', { name: 'Use this file' }))
     await user.click(screen.getByRole('button', { name: 'Review and confirm' }))
     const dialog = screen.getByRole('dialog')
     await user.type(

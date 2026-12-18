@@ -20,15 +20,42 @@ interface Listing {
   truncated?: boolean
 }
 
-const noun: Record<PathKind, string> = {
-  folder: 'folder',
-  archive: 'encrypted backup (.zip.enc)',
-  key: 'key file (.key)',
+const what: Record<PathKind, { empty: string; pick: string; files: string }> = {
+  folder: { empty: 'No folder chosen', pick: 'Use this folder', files: '' },
+  archive: {
+    empty: 'No backup file chosen',
+    pick: 'Use this file',
+    files: 'encrypted backups (.zip.enc)',
+  },
+  key: { empty: 'No key file chosen', pick: 'Use this file', files: 'key files (.key)' },
+}
+
+/** `E:\CliniqBackups\2026` becomes clickable steps: E:\, E:\CliniqBackups, E:\CliniqBackups\2026. */
+function crumbs(path: string | null) {
+  if (!path) return []
+  const separator = path.includes('\\') ? '\\' : '/'
+  const parts = path.split(/[\\/]/).filter(Boolean)
+  const root = path.startsWith('/') ? '/' : `${parts.shift()}${separator}`
+  const steps = [{ label: root.replace(/[\\/]$/, '') || '/', path: root }]
+  let current = root
+  for (const part of parts) {
+    current = current.endsWith(separator) ? `${current}${part}` : `${current}${separator}${part}`
+    steps.push({ label: part, path: current })
+  }
+  return steps
+}
+
+function splitPath(path: string) {
+  const at = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'))
+  return at < 0
+    ? { name: path, folder: '' }
+    : { name: path.slice(at + 1), folder: path.slice(0, at + 1) }
 }
 
 /**
  * Picks a path on this PC by browsing it. A browser never tells a page where a chosen file lives,
  * so the console asks the clinic PC for its drives and folders (read-only, names only).
+ * Folders open with one click; a file is highlighted, then confirmed with "Use this file".
  */
 export function PathPicker({
   label,
@@ -55,6 +82,7 @@ export function PathPicker({
   const [open, setOpen] = useState(false)
   const [at, setAt] = useState('')
   const [listing, setListing] = useState<Listing>()
+  const [chosen, setChosen] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -82,15 +110,27 @@ export function PathPicker({
 
   function go(path: string) {
     setLoading(true)
+    setChosen('')
     setAt(path)
   }
 
   function start() {
-    const folder = kind === 'folder' ? value : value.replace(/[\\/][^\\/]*$/, '')
+    // Reopen where the current choice lives, so changing it is one step.
+    const folder = kind === 'folder' ? value : splitPath(value).folder
     setLoading(true)
+    setChosen(kind === 'folder' ? '' : value)
     setAt(folder)
     setOpen(true)
   }
+
+  function use(path: string) {
+    onChange(path)
+    setOpen(false)
+  }
+
+  const picked = kind === 'folder' ? (listing?.path ?? '') : chosen
+  const shown = value ? splitPath(value.replace(/[\\/]+$/, '')) : null
+  const steps = crumbs(listing?.path ?? null)
 
   return (
     <div className="grid gap-1.5">
@@ -101,110 +141,142 @@ export function PathPicker({
       {name && <input type="hidden" name={name} value={value} />}
       <div
         className={cn(
-          'flex min-h-10 items-center gap-2 rounded-md border bg-background pr-1 pl-3',
-          value ? 'border-border' : 'border-dashed border-border',
+          'flex min-h-12 items-center gap-3 rounded-md border bg-background py-1.5 pr-1.5 pl-3',
+          value ? 'border-border' : 'border-dashed border-text-muted',
           disabled && 'opacity-60',
         )}
       >
         <Icon
           name={kind === 'folder' ? 'folder' : 'fileText'}
-          size={16}
-          className="shrink-0 text-text-secondary"
+          size={18}
+          className={cn('shrink-0', value ? 'text-brand-green-dark' : 'text-text-secondary')}
         />
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate py-2 text-sm',
-            value ? 'font-mono text-text-primary' : 'text-text-secondary',
+        <span className="min-w-0 flex-1" aria-labelledby={`${id}-label`}>
+          {shown ? (
+            <>
+              <span className="block truncate text-sm font-medium text-text-primary" title={value}>
+                {shown.name || value}
+              </span>
+              {shown.folder && (
+                <span className="block truncate font-mono text-xs text-text-secondary">
+                  {shown.folder}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="text-sm text-text-secondary">{what[kind].empty}</span>
           )}
-          title={value || undefined}
-          aria-labelledby={`${id}-label`}
-        >
-          {value || `No ${noun[kind]} chosen`}
         </span>
+        {value && !disabled && !open && (
+          <button
+            type="button"
+            aria-label={`Clear ${label}`}
+            onClick={() => onChange('')}
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary hover:bg-surface hover:text-text-primary focus-visible:outline-2 focus-visible:outline-brand-green-dark"
+          >
+            <Icon name="x" size={16} />
+          </button>
+        )}
         <Button
           size="sm"
           variant="neutral"
-          icon="search"
+          icon={open ? 'x' : 'folder'}
           disabled={disabled}
           aria-expanded={open}
+          aria-controls={`${id}-browser`}
           data-autofocus={autoFocus || undefined}
           onClick={() => (open ? setOpen(false) : start())}
         >
-          {open ? 'Close' : value ? 'Change' : 'Browse'}
+          {open ? 'Cancel' : value ? 'Change' : 'Browse'}
         </Button>
       </div>
       {hint && <p className="text-xs text-text-secondary">{hint}</p>}
       {open && (
-        <div className="rounded-md border border-border bg-background">
-          <div className="flex items-center gap-2 border-b border-border px-2 py-1.5">
-            <Button
-              size="sm"
-              variant="neutral"
-              icon="chevronLeft"
-              disabled={!listing?.path}
-              onClick={() => go(listing?.parent ?? '')}
-            >
-              Up
-            </Button>
-            <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-secondary">
-              {listing?.path ?? 'This PC'}
-            </span>
-            {kind === 'folder' && listing?.path && (
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => {
-                  onChange(listing.path ?? '')
-                  setOpen(false)
-                }}
-              >
-                Use this folder
-              </Button>
-            )}
-          </div>
-          {error && <p className="px-3 py-2 text-sm text-error-text">{error}</p>}
-          <ul
-            aria-label={`Folders${kind === 'folder' ? '' : ' and files'} in ${listing?.path ?? 'This PC'}`}
-            aria-busy={loading}
-            className={cn('max-h-60 overflow-y-auto py-1', loading && 'opacity-60')}
+        <div
+          id={`${id}-browser`}
+          className="overflow-hidden rounded-md border border-border bg-background"
+        >
+          <nav
+            aria-label="Folder path"
+            className="flex flex-wrap items-center gap-1 border-b border-border bg-surface px-2 py-1.5 text-sm"
           >
-            {listing?.entries.map((entry) => (
-              <li key={entry.path}>
+            <button
+              type="button"
+              onClick={() => go('')}
+              className={cn(
+                'cursor-pointer rounded px-1.5 py-0.5 hover:bg-background',
+                !listing?.path && 'font-semibold',
+              )}
+            >
+              This PC
+            </button>
+            {steps.map((step, index) => (
+              <span key={step.path} className="flex items-center gap-1">
+                <Icon name="chevronRight" size={14} className="text-text-muted" />
                 <button
                   type="button"
-                  onClick={() => {
-                    if (entry.type === 'file') {
-                      onChange(entry.path)
-                      setOpen(false)
-                    } else go(entry.path)
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm text-text-primary hover:bg-surface focus-visible:bg-surface focus-visible:outline-none"
-                >
-                  <Icon
-                    name={
-                      entry.type === 'file'
-                        ? 'fileText'
-                        : entry.type === 'drive'
-                          ? 'archive'
-                          : 'folder'
-                    }
-                    size={16}
-                    className={
-                      entry.type === 'file' ? 'text-brand-green-dark' : 'text-text-secondary'
-                    }
-                  />
-                  <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                  {entry.type === 'file' ? (
-                    <span className="text-xs text-text-secondary">{bytes(entry.size)}</span>
-                  ) : (
-                    <Icon name="chevronRight" size={14} className="text-text-muted" />
+                  aria-current={index === steps.length - 1 ? 'location' : undefined}
+                  onClick={() => go(step.path)}
+                  className={cn(
+                    'cursor-pointer rounded px-1.5 py-0.5 hover:bg-background',
+                    index === steps.length - 1 && 'font-semibold',
                   )}
+                >
+                  {step.label}
                 </button>
-              </li>
+              </span>
             ))}
-            {listing && listing.entries.length === 0 && (
-              <li className="px-3 py-2 text-sm text-text-secondary">
-                {kind === 'folder' ? 'No folders here.' : `No folders or ${noun[kind]} files here.`}
+          </nav>
+          {error && <p className="px-3 py-2 text-sm text-error-text">{error}</p>}
+          <ul
+            aria-label={listing?.path ? `Contents of ${listing.path}` : 'Drives on this PC'}
+            aria-busy={loading}
+            className={cn('max-h-64 overflow-y-auto py-1', loading && 'opacity-60')}
+          >
+            {listing?.entries.map((entry) => {
+              const selected = entry.type === 'file' && entry.path === chosen
+              return (
+                <li key={entry.path}>
+                  <button
+                    type="button"
+                    aria-pressed={entry.type === 'file' ? selected : undefined}
+                    onClick={() => (entry.type === 'file' ? setChosen(entry.path) : go(entry.path))}
+                    onDoubleClick={() => entry.type === 'file' && use(entry.path)}
+                    className={cn(
+                      'flex min-h-10 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-green-dark',
+                      selected
+                        ? 'bg-brand-green-fill font-medium text-text-primary'
+                        : 'text-text-primary hover:bg-surface',
+                    )}
+                  >
+                    <Icon
+                      name={entry.type === 'file' ? 'fileText' : 'folder'}
+                      size={16}
+                      className={
+                        entry.type === 'file' ? 'text-brand-green-dark' : 'text-text-secondary'
+                      }
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {entry.type === 'drive' ? `Drive ${entry.name}` : entry.name}
+                    </span>
+                    {entry.type === 'file' ? (
+                      selected ? (
+                        <Icon name="check" size={16} className="text-brand-green-dark" />
+                      ) : (
+                        <span className="text-xs text-text-secondary">{bytes(entry.size)}</span>
+                      )
+                    ) : (
+                      <Icon name="chevronRight" size={14} className="text-text-muted" />
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+            {listing && listing.entries.length === 0 && !loading && (
+              <li className="px-3 py-3 text-sm text-text-secondary">
+                {kind === 'folder'
+                  ? 'No folders inside. You can use this folder.'
+                  : `No folders or ${what[kind].files} here.`}
               </li>
             )}
           </ul>
@@ -213,6 +285,20 @@ export function PathPicker({
               Showing the first 500 items.
             </p>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-text-secondary">
+              {picked
+                ? kind === 'folder'
+                  ? picked
+                  : splitPath(picked).name
+                : kind === 'folder'
+                  ? 'Open a drive, then the folder to use.'
+                  : `Open the folder that holds it, then pick one of the ${what[kind].files}.`}
+            </span>
+            <Button size="sm" variant="primary" disabled={!picked} onClick={() => use(picked)}>
+              {what[kind].pick}
+            </Button>
+          </div>
         </div>
       )}
     </div>
@@ -253,7 +339,7 @@ export function NewFileField({
         autoFocus
       />
       <label className="grid gap-1.5 text-sm font-semibold text-text-primary">
-        File name
+        File name for the new key
         <input
           value={file}
           onChange={(event) => setFile(event.target.value)}
