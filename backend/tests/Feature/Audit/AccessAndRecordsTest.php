@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
 uses(RefreshDatabase::class);
@@ -67,12 +68,27 @@ function everyRoute(): array
     return $out;
 }
 
+function isDeveloperRoute(string $uri): bool
+{
+    return $uri === 'cliniq-dev' || str_starts_with($uri, 'cliniq-dev/');
+}
+
+/** An empty storage folder, so a Developer Console enrolled on this machine does not count as configured. */
+function withoutDeveloperInstallation(): void
+{
+    $folder = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cliniq-unconfigured-'.bin2hex(random_bytes(6));
+    File::ensureDirectoryExists($folder);
+    test()->beforeApplicationDestroyed(fn () => File::deleteDirectory($folder));
+    app()->useStoragePath($folder);
+}
+
 it('requires the ordinary sign-in and hides an unconfigured developer console', function () {
+    withoutDeveloperInstallation();
     $this->withoutMiddleware(ThrottleRequests::class);
     $wrong = [];
     foreach (everyRoute() as [$method, $uri, $path]) {
         $status = $this->json($method, $path)->status();
-        $expected = str_starts_with($uri, 'api/dev/') ? 404 : 401;
+        $expected = isDeveloperRoute($uri) ? 404 : 401;
         if ($status !== $expected) {
             $wrong[] = "{$method} {$uri} → {$status}";
         }
@@ -81,6 +97,7 @@ it('requires the ordinary sign-in and hides an unconfigured developer console', 
 });
 
 it('lets the Admin call only what the access matrix allows, and refuses the rest with 403', function () {
+    withoutDeveloperInstallation();
     $this->travelTo('2026-11-10 09:00:00');
     $this->withoutMiddleware(ThrottleRequests::class);
     signIn(User::factory()->admin()->create());
@@ -90,7 +107,7 @@ it('lets the Admin call only what the access matrix allows, and refuses the rest
             continue; // would end this test's session
         }
         $status = $this->json($method, $path)->status();
-        if (str_starts_with($uri, 'api/dev/') || str_starts_with($uri, 'api/audit/developer-activity')) {
+        if (isDeveloperRoute($uri) || str_starts_with($uri, 'api/audit/developer-activity')) {
             if ($status !== 404) {
                 $wrong[] = "{$method} {$uri} returned {$status} (expected 404)";
             }
