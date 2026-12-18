@@ -57,18 +57,23 @@ function everyRoute(): array
         if (in_array($uri, PUBLIC_ROUTES, true)) {
             continue;
         }
-        $out[] = [$method, $uri, '/'.str_replace(['{id}', '{kind}', '{index}', '{transactionId}'], ['999999', 'student', '0', '999999'], $uri)];
+        $out[] = [$method, $uri, '/'.str_replace(
+            ['{id}', '{kind}', '{index}', '{transactionId}', '{session}', '{operation}', '{resource}', '{id?}', '{job}', '{asset}', '{command}', '{table}'],
+            ['999999', 'student', '0', '999999', str_repeat('a', 64), 'unlock', 'students', '999999', str_repeat('a', 32), 'bundle.js', 'backup-now', 'grade_levels'],
+            $uri,
+        )];
     }
 
     return $out;
 }
 
-it('answers 401 to every guarded route without a sign-in', function () {
+it('requires the ordinary sign-in and hides an unconfigured developer console', function () {
     $this->withoutMiddleware(ThrottleRequests::class);
     $wrong = [];
     foreach (everyRoute() as [$method, $uri, $path]) {
         $status = $this->json($method, $path)->status();
-        if ($status !== 401) {
+        $expected = str_starts_with($uri, 'api/dev/') ? 404 : 401;
+        if ($status !== $expected) {
             $wrong[] = "{$method} {$uri} → {$status}";
         }
     }
@@ -85,6 +90,13 @@ it('lets the Admin call only what the access matrix allows, and refuses the rest
             continue; // would end this test's session
         }
         $status = $this->json($method, $path)->status();
+        if (str_starts_with($uri, 'api/dev/') || str_starts_with($uri, 'api/audit/developer-activity')) {
+            if ($status !== 404) {
+                $wrong[] = "{$method} {$uri} returned {$status} (expected 404)";
+            }
+
+            continue;
+        }
         $allowed = in_array("{$method} {$uri}", ADMIN_MAY, true);
         if ($allowed === ($status === 403)) {
             $wrong[] = "{$method} {$uri} → {$status} (".($allowed ? 'should be allowed' : 'should be 403').')';
@@ -99,6 +111,7 @@ it('never deletes a record: only lists that a save replaces, drafts, and calenda
         'student_health_entries', 'emergency_contacts', 'personnel_health_entries', 'personnel_emergency_contacts', 'visit_extra_complaints',
         'treatment_item_lines', 'sports_report_students', 'inventory_item_allergy_words', 'inventory_item_symptom_tags', 'recovery_codes',
         'password_histories', 'hospital_referrals', 'holidays', 'calendar_events',
+        'personal_access_tokens', // credential revocation, not a clinic record
         'excuse_letters', // a draft only (`saveDraft` with null); approved, voided and superseded letters stay
     ];
     $found = [];
