@@ -7,7 +7,9 @@ import {
   CardHeader,
   Icon,
   Input,
+  DataTable,
   Modal,
+  Pagination,
   Skeleton,
   type BadgeTone,
 } from '../../components'
@@ -15,6 +17,7 @@ import { cn } from '../../lib/cn'
 import type { RestoreJob } from './developerApi'
 import { when } from './developerDisplay'
 import { isFinished, jobStates } from './developerJobs'
+import { useTable } from './developerTable'
 
 export function Panel({
   title,
@@ -325,9 +328,11 @@ export interface JobSummary {
   job: string
   updatedAt: number
   state: string
+  /** What the job did, such as "Back up now". Older jobs have none. */
+  label?: string | null
 }
 
-/** Earlier maintenance and restore jobs, newest first, so one can be reopened. */
+/** Earlier maintenance and restore jobs, so one can be reopened. */
 export function RecentJobs({
   jobs,
   current,
@@ -337,41 +342,79 @@ export function RecentJobs({
   current: string
   onOpen: (job: string) => void
 }) {
+  const table = useTable<JobSummary, 'when' | 'job' | 'result'>(
+    jobs,
+    { key: 'when', direction: 'descending' },
+    (item, key) =>
+      key === 'when'
+        ? item.updatedAt
+        : key === 'job'
+          ? (item.label ?? '')
+          : (jobStates[item.state as RestoreJob['state']]?.label ?? item.state),
+  )
   if (!jobs.length) return null
   return (
-    <details className="group mt-4">
-      <summary className="cursor-pointer text-sm font-medium text-text-secondary hover:text-text-primary">
-        Recent jobs ({jobs.length})
-      </summary>
-      <ul className="mt-2 divide-y divide-border rounded-md border border-border">
-        {jobs.map((item) => {
-          const state = jobStates[item.state as RestoreJob['state']] ?? {
-            label: item.state,
-            tone: 'neutral' as const,
-          }
-          return (
-            <li
-              key={item.job}
-              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-            >
-              <span className="text-sm text-text-primary">{when(item.updatedAt)}</span>
-              <span className="flex items-center gap-2">
+    <section className="mt-6">
+      <h2 className="mb-2 text-lg font-semibold text-text-primary">Recent jobs</h2>
+      <DataTable
+        caption="Recent jobs"
+        hideCaption
+        rows={table.pageRows}
+        rowKey={(item) => item.job}
+        columns={[
+          {
+            key: 'when',
+            header: 'Last update',
+            width: '13rem',
+            cell: (item) => when(item.updatedAt),
+            sort: table.sortColumn('when', 'Last update'),
+          },
+          {
+            key: 'job',
+            header: 'Job',
+            rowHeader: true,
+            cell: (item) =>
+              item.label ?? <span className="text-text-secondary">Earlier job (not named)</span>,
+            sort: table.sortColumn('job', 'Job'),
+          },
+          {
+            key: 'result',
+            header: 'Result',
+            width: '9rem',
+            sort: table.sortColumn('result', 'Result'),
+            cell: (item) => {
+              const state = jobStates[item.state as RestoreJob['state']] ?? {
+                label: item.state,
+                tone: 'neutral' as const,
+              }
+              return (
                 <Badge tone={state.tone} variant="soft">
                   {state.label}
                 </Badge>
-                <Button
-                  size="sm"
-                  variant="neutral"
-                  disabled={item.job === current}
-                  onClick={() => onOpen(item.job)}
-                >
-                  {item.job === current ? 'Shown' : 'Show'}
-                </Button>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </details>
+              )
+            },
+          },
+          {
+            key: 'open',
+            header: <span className="sr-only">Actions</span>,
+            width: '7rem',
+            align: 'right',
+            cell: (item) => (
+              <Button
+                size="sm"
+                variant="neutral"
+                disabled={item.job === current}
+                onClick={() => onOpen(item.job)}
+              >
+                {item.job === current ? 'Shown above' : 'Show'}
+              </Button>
+            ),
+          },
+        ]}
+      />
+      <div className="mt-4">
+        <Pagination {...table.pagination} itemLabel="jobs" />
+      </div>
+    </section>
   )
 }
