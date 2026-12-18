@@ -1,5 +1,7 @@
 # Changelog
 
+| Friday, December 18, 2026 — 18:13 PHT | Developer Console redesigned to match the clinic app: grouped sidebar, section kept in the address, session countdown, View-as warning banner. Typed confirmations (ADR-108) now open one shared dialog that shows the phrase and enables the action only on an exact match. Status and Setup use colored states and progress; Accounts is a table with per-row actions; Commands are cards; Restore uses described choices; Diagnostics uses tables. The sign-in page uses CLINIQ's colors and logo, has a styled key-file drop area, and keeps the key after a wrong code. | [session](Agent-Sessions/2026-12-18-developer-console-redesign.md) |
+
 | Friday, December 18, 2026 — 11:37:57 PHT | ADR-108 recovery follow-up: migration-account credentials and local encrypted archive selection are available in the Developer Console, with an automatic path option if history is unavailable. | [session](Agent-Sessions/2026-12-18-backend-developer-recovery-choices.md) |
 
 | Friday, December 18, 2026 — 11:14:30 PHT | ADR-108 adds the protected Developer Console, including account security, maintenance and restore progress, diagnostics, setup, View as, session revocation and Test toasts. Designated readers receive Developer activity under Audit Log. | [session](Agent-Sessions/2026-12-18-backend-developer-console.md) |
