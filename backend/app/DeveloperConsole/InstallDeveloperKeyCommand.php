@@ -58,8 +58,11 @@ final class InstallDeveloperKeyCommand extends Command
         if (file_exists($path) !== $replacing || is_link($path) || ! $this->input->isInteractive()) {
             throw new RuntimeException('Run setup interactively. Use --replace only to replace an installed developer identity.');
         }
-        if ($replacing && $this->ask('Type REPLACE DEV KEY to continue') !== 'REPLACE DEV KEY') {
-            throw new RuntimeException('Developer key replacement cancelled.');
+        while ($replacing && ($typed = $this->ask('Type REPLACE DEV KEY to continue (leave empty to cancel)')) !== 'REPLACE DEV KEY') {
+            if (! is_string($typed) || trim($typed) === '') {
+                throw new RuntimeException('Developer key replacement cancelled.');
+            }
+            $this->warn('That did not match. Type REPLACE DEV KEY exactly, in capital letters.');
         }
 
         $public = @file_get_contents((string) $this->argument('public-key'), length: 128);
@@ -74,9 +77,19 @@ final class InstallDeveloperKeyCommand extends Command
         $secret = Totp::secret();
         try {
             $this->line('Enter this setup key in your authenticator: '.$secret);
-            $proof = $this->output->askQuestion((new Question('Current authenticator code'))->setHidden(true)->setHiddenFallback(false));
-            if (! is_string($proof) || Totp::matchStep($secret, $proof, now()->getTimestamp()) === null) {
-                throw new RuntimeException('The authenticator code did not match.');
+            while (true) {
+                $proof = $this->output->askQuestion((new Question('Current authenticator code'))->setHidden(true)->setHiddenFallback(false));
+                if (is_string($proof) && Totp::matchStep($secret, trim($proof), now()->getTimestamp()) !== null) {
+                    break;
+                }
+                $this->warn('The authenticator code did not match. Type the newest 6-digit code, and check that the phone sets its time automatically.');
+                $next = $this->choice('What would you like to do?', ['Try another code', 'Show the setup key again', 'Cancel enrollment'], 0);
+                if ($next === 'Cancel enrollment') {
+                    throw new RuntimeException('Enrollment cancelled.');
+                }
+                if ($next === 'Show the setup key again') {
+                    $this->line('Setup key: '.$secret);
+                }
             }
 
             $machinePath = $installation->machineKeyPath();
