@@ -44,6 +44,12 @@ return [
 
     'enforce_windows_backup_permissions' => (bool) env('CLINIQ_ENFORCE_WINDOWS_BACKUP_PERMISSIONS', false),
 
+    'developer_operator_sid' => (string) env('CLINIQ_DEVELOPER_OPERATOR_SID', ''),
+
+    'developer_apache_sid' => (string) env('CLINIQ_DEVELOPER_APACHE_SID', ''),
+
+    'developer_activity_readers' => (string) env('CLINIQ_DEVELOPER_ACTIVITY_READERS', ''),
+
     'windows_backup_trusted_sids' => (string) env('CLINIQ_WINDOWS_BACKUP_TRUSTED_SIDS', ''),
 
 ];
