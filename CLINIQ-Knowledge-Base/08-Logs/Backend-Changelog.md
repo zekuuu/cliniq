@@ -1,5 +1,7 @@
 # Backend Changelog
 
+| Friday, December 18, 2026 — 13:43 PHT | `cliniq:dev-setup` and `cliniq:dev-key-install` no longer exit on a recoverable mistake: Scan again for a missing NTFS USB, Apache or Windows account; Choose another folder for an unusable USB folder; retry for a mistyped phrase; Try another code or Show the setup key again for a wrong authenticator code. Cancel is always offered. | [session](Agent-Sessions/2026-12-18-backend-dev-setup-retries.md) |
+
 | Friday, December 18, 2026 — 13:00 PHT | Added `npm run xampp:config` (`scripts/xampp-config.ps1`), which backs up and applies the clinic `php.ini`, `my.ini`, `httpd.conf` and vhost settings and checks them with `httpd -t`. Reorganized `INSTALL-COMMANDS.md` into ten ordered steps with the `.env` lines, Windows settings and firewall rules. Fixed Environment-Setup's ADR-082 snippet, which needs `mod_filter`. | [session](Agent-Sessions/2026-12-18-backend-xampp-config-script.md) |
 
 | Friday, December 18, 2026 — 12:42 PHT | Added `cliniq:db-setup`: one guided first-installation command that secures a blank root, creates the database and both MariaDB accounts, migrates with `cliniq_migrate`, grants `cliniq_app` its restricted rights and writes `.env`. It refuses a database with tables. Tested end to end on a disposable MariaDB. | [session](Agent-Sessions/2026-12-18-backend-db-setup-command.md) |
