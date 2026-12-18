@@ -132,6 +132,7 @@ final class AuditLogController
             ->leftJoin('students as s', 's.id', '=', 'a.subject_student_id')
             ->leftJoin('personnel as p', 'p.id', '=', 'a.subject_personnel_id')
             ->select(['a.*', 'u.name as user_name', 'u.role as user_role', 's.lrn', 'p.staff_number'])
+            ->where('a.developer_actor', false)
             ->whereBetween('a.occurred_at', [$request->string('from').' 00:00:00', $request->string('to').' 23:59:59'])
             ->when($request->integer('userId'), fn ($w, int $id) => $w->where('a.actor_user_id', $id))
             ->when($actions, fn ($w, array $types) => $w->whereIn('a.action_type', $types))
