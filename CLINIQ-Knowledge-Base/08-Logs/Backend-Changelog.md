@@ -1,5 +1,11 @@
 # Backend Changelog
 
+| Friday, December 18, 2026 — 16:24 PHT | `xampp:config` now preloads `libsodium.dll` in `httpd-xampp.conf`. XAMPP's Apache could not load the `sodium` extension without it ("Unable to load dynamic library 'sodium'"), so the Developer Console answered 404 under Apache while the command line worked. | [session](Agent-Sessions/2026-12-18-backend-apache-sodium.md) |
+
+| Friday, December 18, 2026 — 16:11 PHT | The Developer Console moved from `/api/dev` to `/cliniq-dev`: sign-in at `http://localhost/cliniq-dev`, console at `/cliniq-dev/ui/`, with the session cookie limited to `/cliniq-dev`. The security headers, JSON errors and Apache rule now cover `cliniq-dev`. The enrollment QR is compact. Two access tests no longer read a real enrollment in `storage/`. | [session](Agent-Sessions/2026-12-18-backend-cliniq-dev-path.md) |
+
+| Friday, December 18, 2026 — 14:13 PHT | Developer enrollment shows a terminal QR code for the authenticator app (new `scripts/terminal-qr.mjs`, reusing the frontend's `qrcode` package; the secret goes in on stdin) and clearer instructions, with the setup key as the fallback. | [session](Agent-Sessions/2026-12-18-backend-dev-enrollment-qr.md) |
+
 | Friday, December 18, 2026 — 13:43 PHT | `cliniq:dev-setup` and `cliniq:dev-key-install` no longer exit on a recoverable mistake: Scan again for a missing NTFS USB, Apache or Windows account; Choose another folder for an unusable USB folder; retry for a mistyped phrase; Try another code or Show the setup key again for a wrong authenticator code. Cancel is always offered. | [session](Agent-Sessions/2026-12-18-backend-dev-setup-retries.md) |
 
 | Friday, December 18, 2026 — 13:00 PHT | Added `npm run xampp:config` (`scripts/xampp-config.ps1`), which backs up and applies the clinic `php.ini`, `my.ini`, `httpd.conf` and vhost settings and checks them with `httpd -t`. Reorganized `INSTALL-COMMANDS.md` into ten ordered steps with the `.env` lines, Windows settings and firewall rules. Fixed Environment-Setup's ADR-082 snippet, which needs `mod_filter`. | [session](Agent-Sessions/2026-12-18-backend-xampp-config-script.md) |
