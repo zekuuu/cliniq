@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DeveloperConsole } from './DeveloperConsole'
 import { developerRequest } from './developerApi'
@@ -16,28 +16,66 @@ vi.mock('./developerApi', async (importOriginal) => {
   }
 })
 
-it('requires a separate migration login and clears the password after submission', async () => {
+beforeEach(() => window.history.replaceState(null, '', '/'))
+
+/** The sidebar and the small-screen bar both link each section; either one opens it. */
+async function openSection(name: string) {
   const user = userEvent.setup()
+  await user.click((await screen.findAllByRole('link', { name }))[0])
+  return user
+}
+
+it('keeps the section in the address so a reload returns to it', async () => {
   render(<DeveloperConsole />)
-  await user.click(await screen.findByRole('button', { name: 'Commands' }))
-  await screen.findByRole('option', { name: 'Apply pending migrations' })
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Command' }), 'apply-migrations')
-  await user.type(screen.getByLabelText(/Migration account username/), 'fixture_migrator')
-  const password = screen.getByLabelText(/Migration account password/)
-  await user.type(password, 'fixture-secret')
-  await user.type(screen.getByLabelText(/Type MIGRATE DATABASE/), 'MIGRATE DATABASE')
-  await user.click(screen.getByRole('button', { name: 'Run command' }))
+  await openSection('Diagnostics')
+  expect(window.location.hash).toBe('#diagnostics')
+  expect(await screen.findByRole('heading', { name: 'Diagnostics', level: 1 })).toBeVisible()
+})
+
+it('runs a command only after the exact phrase is typed, with a separate migration login', async () => {
+  render(<DeveloperConsole />)
+  const user = await openSection('Commands')
+  const card = (await screen.findByRole('heading', { name: 'Apply pending migrations' })).closest(
+    'li',
+  )!
+  await user.click(within(card).getByRole('button', { name: 'Run' }))
+  const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByText('2026_12_18_000000_sample_change')).toBeVisible()
+  await user.type(within(dialog).getByLabelText(/Migration account username/), 'fixture_migrator')
+  await user.type(within(dialog).getByLabelText(/Migration account password/), 'fixture-secret')
+  const run = within(dialog).getByRole('button', { name: 'Run' })
+  await user.type(within(dialog).getByLabelText('Confirmation'), 'migrate database')
+  expect(run).toBeDisabled()
+  await user.clear(within(dialog).getByLabelText('Confirmation'))
+  await user.type(within(dialog).getByLabelText('Confirmation'), 'MIGRATE DATABASE')
+  await user.click(run)
   expect(developerRequest).toHaveBeenCalledWith('commands/apply-migrations', 'POST', {
     username: 'fixture_migrator',
     password: 'fixture-secret',
     confirmation: 'MIGRATE DATABASE',
-    approvedMigrations: [],
+    approvedMigrations: ['2026_12_18_000000_sample_change'],
   })
-  expect(password).toHaveValue('')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: 'Apply pending migrations', level: 3 }),
+  ).toBeVisible()
+})
+
+it('offers only the account actions that apply and shows the security state', async () => {
+  render(<DeveloperConsole />)
+  const user = await openSection('Accounts')
+  const row = (await screen.findByText('Sample Clinician')).closest('tr')!
+  expect(within(row).getByText('Locked')).toBeVisible()
+  expect(within(row).getByText('No authenticator')).toBeVisible()
+  await user.click(within(row).getByRole('button', { name: 'More actions for Sample Clinician' }))
+  expect(screen.getByRole('menuitem', { name: /Unlock/ })).toBeVisible()
+  expect(screen.queryByRole('menuitem', { name: /Reset authenticator/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('menuitem', { name: /Enable account/ })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('menuitem', { name: /Unlock/ }))
+  expect(within(screen.getByRole('dialog')).getByText('UNLOCK ACCOUNT 1')).toBeVisible()
 })
 
 it('uses the local archive path when backup history is unavailable', async () => {
-  const user = userEvent.setup()
   vi.mocked(developerRequest).mockImplementation((path, method, body) =>
     path === 'restore/archives'
       ? (Promise.resolve({ data: [], historyAvailable: false }) as ReturnType<
@@ -47,20 +85,26 @@ it('uses the local archive path when backup history is unavailable', async () =>
   )
   try {
     render(<DeveloperConsole />)
-    await user.click(await screen.findByRole('button', { name: 'Restore' }))
+    const user = await openSection('Backup & restore')
     await screen.findByText(/Backup history is unavailable/)
     const archive = 'E:\\backups\\cliniq-2026-12-18_at_16-00.zip.enc'
-    await user.type(screen.getByLabelText(/Encrypted archive path/), archive)
-    await user.selectOptions(screen.getByLabelText('Operation'), 'key-check')
-    await user.type(screen.getByLabelText(/Offline backup key path/), 'E:\\fixture.key')
-    await user.type(screen.getByLabelText(/Confirmation/), 'CHECK KEY cliniq-2026-12-18_at_16-00')
-    await user.click(screen.getByRole('button', { name: 'Start operation' }))
+    await user.click(screen.getByRole('radio', { name: /Check backup key/ }))
+    await user.type(screen.getByLabelText(/Encrypted backup file/), archive)
+    await user.type(screen.getByLabelText(/Offline backup key file/), 'E:\\fixture.key')
+    await user.click(screen.getByRole('button', { name: 'Review and confirm' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(
+      within(dialog).getByLabelText('Confirmation'),
+      'CHECK KEY cliniq-2026-12-18_at_16-00',
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Start' }))
     expect(developerRequest).toHaveBeenCalledWith(
       'restore/jobs',
       'POST',
       expect.objectContaining({
         archivePath: archive,
         mode: 'key-check',
+        keyPath: 'E:\\fixture.key',
         confirmation: 'CHECK KEY cliniq-2026-12-18_at_16-00',
       }),
     )
@@ -76,19 +120,18 @@ it('uses the local archive path when backup history is unavailable', async () =>
   }
 })
 
-it('opens a synthetic read-only view, displays the masked LRN and ends the view', async () => {
-  const user = userEvent.setup()
+it('opens a read-only view with a warning banner, shows the masked LRN and ends the view', async () => {
   render(<DeveloperConsole />)
-  await screen.findByText('Signed in as Developer. Developer activity is audited.')
-  await user.click(screen.getByRole('button', { name: /^View as$/ }))
-  await screen.findByRole('option', { name: 'Sample Clinician' })
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Account' }), '1')
+  const user = await openSection('View as')
+  await user.click(await screen.findByRole('button', { name: /Account/ }))
+  await user.click(await screen.findByRole('option', { name: /Sample Clinician/ }))
   await user.click(screen.getByRole('button', { name: 'Start read-only view' }))
-  await screen.findByText('Read-only View as is active. End View as before making changes.')
+  expect(await screen.findByText('Read-only View as')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Open records' }))
   await user.click(await screen.findByRole('button', { name: /^Open$/ }))
   expect(await screen.findByText('●●●●●●●●1234')).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'End View as' }))
+  await user.click(screen.getAllByRole('button', { name: 'End View as' })[0])
   await screen.findByRole('button', { name: 'Start read-only view' })
   expect(screen.queryByText('●●●●●●●●1234')).not.toBeInTheDocument()
+  expect(screen.queryByText('Read-only View as')).not.toBeInTheDocument()
 })
