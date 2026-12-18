@@ -2,6 +2,8 @@
 
 The commands worth remembering in this repository: the ones that delete or overwrite data, need a special setup, or are easy to get wrong. Every `npm` and `composer` script is also listed once, with what it does, under [All scripts](#all-scripts) (added Saturday, November 28, 2026); `npm install` and Git are left out.
 
+Commands used only to install CLINIQ on the clinic PC, or to replace or recover what installation set up, are also gathered in order in [INSTALL-COMMANDS.md](INSTALL-COMMANDS.md).
+
 Where to run them:
 - **Frontend** commands: from `frontend/`.
 - **Backend** commands (`php`, `composer`, `vendor/bin/...`): from `backend/`, with XAMPP's PHP (`C:\xampp\php\php.exe`) on PATH.
@@ -35,8 +37,11 @@ Databases:
 | `php artisan migrate:fresh --seed --env=testing --force` | backend | ⚠ Wipe `cliniq_testing` with the migration account, then seed five linked fictional records per daily-use list |
 | `php artisan migrate:fresh` | backend | ⚠ Drop every table and migrate again |
 | `php artisan migrate:rollback` | backend | ⚠ Undo the last migration batch |
+| `C:\xampp\php\php.exe artisan cliniq:db-setup` | backend | First installation only: set the root password if blank, create the database, `cliniq_migrate` and `cliniq_app`, create the tables and write `.env`. Refuses a database that already has tables. |
 | `php artisan cliniq:create-admin <username> --name="Full Name"` | backend | Create the first Admin with a one-time password |
 | `php artisan cliniq:reset-admin-password` | backend | Break-glass Admin password reset |
+| `C:\xampp\php\php.exe artisan cliniq:dev-setup` | backend | Guided Developer Console setup (elevated PowerShell): choose the Windows accounts and USB folder, generate the key, enroll the authenticator. Add `--replace` to recover or rotate the key. |
+| `C:\xampp\php\php.exe artisan cliniq:dev-readers` | backend | Choose the Principal and privacy officer who can review Developer activity (elevated PowerShell, after both enroll authenticators) |
 | `C:\xampp\php\php.exe artisan cliniq:backup` | backend | Back up to every enabled location now |
 | `php artisan cliniq:sync-holidays --force` | backend | Sync PH holidays now |
 | `php artisan cache:clear` | backend | Clear app cache and rate limits ("Too many requests") |
@@ -63,6 +68,7 @@ Every script in `package.json` (root), `frontend/package.json` and `backend/comp
 | `npm run scheduler:install` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 install` | Install or update the clinic PC's one-minute Windows scheduler task (ADR-103) |
 | `npm run scheduler:status` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 status` | Read the task, app heartbeat, services, time zones and queue setting without changing them |
 | `npm run scheduler:remove` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.ps1 remove` | Ask before removing only the Windows scheduler task |
+| `npm run xampp:config` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/xampp-config.ps1` | Clinic PC only: back up and apply the CLINIQ settings to `php.ini`, `my.ini`, `httpd.conf` and the CLINIQ vhost, then check them (`-- -WhatIf` for a dry run) |
 | `npm run scheduler:test` | root | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduler.test.ps1` | Check the scheduler scripts without installing a task |
 | `npm run docs:facts` | root | `docs-facts.mjs` | Regenerate the Facts sheet (`-- --tests` also runs both suites and `db-checks.php`: ⚠ database) |
 | `npm run docs:check` | root | `docs-check.mjs` | Check numbers, links, Mermaid, "Last checked" dates, removed features, AGENTS = CLAUDE |
@@ -73,6 +79,7 @@ Every script in `package.json` (root), `frontend/package.json` and `backend/comp
 | `npm run docs:clear-markers` | root | `docs-clear-markers.mjs` | Clear the reviewed change markers in the Project Plan and SRS section files |
 | `npm run dev` | frontend | `vite --host localhost --port 5173` | Dev server at `http://localhost:5173` |
 | `npm run build` | frontend | `tsc -b && vite build` | Type-check and build into `dist/` (for Apache use `npm run prod` from the root) |
+| `npm run build:developer` | frontend | `vite build --config vite.developer.config.ts` | Build the private console into `dist-developer/`; the production script installs it outside the web root |
 | `npm run preview` | frontend | `vite preview` | Serve the last build locally |
 | `npm run test` | frontend | `vitest run` | All Vitest tests once; run from `D:\` with a capital D |
 | `npm run test:watch` | frontend | `vitest` | Vitest in watch mode |
@@ -135,7 +142,7 @@ composer check
 `composer check` runs Pint, then PHPStan, then Pest, and stops at the first failure. One file: `vendor/bin/pest tests/Feature/SomeTest.php`; by name: `vendor/bin/pest --filter="creates a visit"` (same warning).
 
 ### `php tools/db-checks.php`
-Loads `Reference-Schema.sql` into `cliniq_check_ref`, migrates into `cliniq_check_mig`, compares tables, columns, indexes and CHECK constraints (expects 47 tables, 453 columns), and runs the constraint tests. Uses `.env.testing` and drops both scratch databases at the end.
+Loads `Reference-Schema.sql` into `cliniq_check_ref`, migrates into `cliniq_check_mig`, compares tables, columns, indexes and CHECK constraints (expects 46 tables, 446 columns), and runs the constraint tests. Uses `.env.testing` and drops both scratch databases at the end.
 
 ---
 
