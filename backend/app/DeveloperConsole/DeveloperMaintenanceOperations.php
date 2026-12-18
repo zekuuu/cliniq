@@ -13,6 +13,7 @@ use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use RuntimeException;
 
 final readonly class DeveloperMaintenanceOperations
@@ -43,10 +44,40 @@ final readonly class DeveloperMaintenanceOperations
                 'apply-migrations' => $this->migrate($request, $output),
                 'setup-backup-key', 'rotate-backup-key' => $this->keys($command, Row::text($request['keyPath'] ?? null), $output),
                 'check-backup-readiness' => Artisan::call('cliniq:security-check', [], $output),
+                'install-scheduler' => $this->installScheduler(Row::text($request['account'] ?? null), $output),
             };
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * ADR-109: the same installer IT runs (scripts/scheduler.ps1, ADR-103), started by the worker. It works
+     * only when Apache runs with administrator rights (as a Windows service it runs as SYSTEM); otherwise the
+     * script refuses, and the job says to use an administrator terminal instead.
+     */
+    private function installScheduler(string $account, DeveloperRestoreOutput $output): int
+    {
+        $script = realpath(base_path('../scripts/scheduler.ps1'));
+        if (PHP_OS_FAMILY !== 'Windows' || $script === false) {
+            throw new RuntimeException('The scheduler installer runs only on the Windows clinic PC.');
+        }
+        $arguments = [
+            'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractive',
+            '-ExecutionPolicy', 'Bypass', '-File', $script, 'install', '-PhpPath', config()->string('cliniq.php_path'),
+        ];
+        if ($account !== '') {
+            array_push($arguments, '-User', $account);
+        }
+        $result = Process::timeout(120)->run($arguments);
+        foreach (preg_split('/\R/', trim($result->output()."\n".$result->errorOutput())) ?: [] as $line) {
+            $line = trim(str_replace('CLINIQ scheduler: ', '', $line));
+            if ($line !== '') {
+                $output->writeln(mb_substr($line, 0, 300));
+            }
+        }
+
+        return $result->exitCode() ?? 1;
     }
 
     private function clearCaches(DeveloperRestoreOutput $output): int

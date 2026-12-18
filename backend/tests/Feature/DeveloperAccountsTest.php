@@ -7,6 +7,8 @@ use App\DeveloperConsole\DeveloperAuthenticationController;
 use App\DeveloperConsole\DeveloperDeploymentSettings;
 use App\DeveloperConsole\DeveloperIdentity;
 use App\DeveloperConsole\DeveloperInstallation;
+use App\DeveloperConsole\DeveloperMaintenanceOperations;
+use App\DeveloperConsole\DeveloperRestoreOutput;
 use App\DeveloperConsole\DeveloperRestoreTransport;
 use App\DeveloperConsole\DeveloperSessionStore;
 use App\Modules\UserManagement\Models\User;
@@ -228,4 +230,29 @@ it('reports each setup check on its own so one unreadable item does not hide the
     DB::statement('ALTER TABLE backup_logs DROP COLUMN encrypted');
     $setup = $this->getJson('http://localhost/cliniq-dev/setup')->assertOk();
     expect($setup->json())->toMatchArray(['connected' => true, 'admin' => true, 'location' => true, 'backup' => null]);
+});
+
+it('installs the Windows scheduler through the same installer IT runs (ADR-109)', function (): void {
+    $base = 'http://localhost/cliniq-dev';
+    $this->postJson($base.'/commands/install-scheduler', ['confirmation' => 'INSTALL SCHEDULER', 'account' => 'Nurse'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['account']);
+    $this->postJson($base.'/commands/backup-now', ['confirmation' => 'BACK UP CLINIC', 'account' => 'CLINIC\\Nurse'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['account']);
+    if (PHP_OS_FAMILY !== 'Windows') {
+        return;
+    }
+
+    Process::fake(fn () => Process::result(output: "Installed the task 'CLINIQ Scheduler': every minute, as CLINIC\\Nurse, no window, no stored password."));
+    $installation = app(DeveloperInstallation::class);
+    $job = bin2hex(random_bytes(16));
+    $output = new DeveloperRestoreOutput(app(DeveloperRestoreTransport::class), $job);
+    expect(app(DeveloperMaintenanceOperations::class)->run('install-scheduler', ['confirmation' => 'INSTALL SCHEDULER', 'account' => 'CLINIC\\Nurse'], $output))->toBe(0);
+    Process::assertRan(function (PendingProcess $process): bool {
+        $command = (array) $process->command;
+
+        return str_ends_with((string) $command[0], 'powershell.exe')
+            && in_array('install', $command, true)
+            && array_slice($command, -2) === ['-User', 'CLINIC\\Nurse'];
+    });
+    expect(File::exists($installation->runtimeDirectory()))->toBeTrue();
 });

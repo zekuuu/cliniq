@@ -22,6 +22,7 @@ final readonly class DeveloperOperationsController
         'setup-backup-key' => 'Set up backup key',
         'rotate-backup-key' => 'Rotate backup key',
         'check-backup-readiness' => 'Check backup readiness',
+        'install-scheduler' => 'Install the Windows scheduler',
     ];
 
     public const PHRASES = [
@@ -33,6 +34,7 @@ final readonly class DeveloperOperationsController
         'setup-backup-key' => 'SET UP BACKUP KEY',
         'rotate-backup-key' => 'ROTATE BACKUP KEY',
         'check-backup-readiness' => 'CHECK BACKUP READINESS',
+        'install-scheduler' => 'INSTALL SCHEDULER',
     ];
 
     public function __construct(private DeveloperRestoreTransport $worker, private DeveloperAudit $audit) {}
@@ -48,13 +50,17 @@ final readonly class DeveloperOperationsController
     {
         abort_unless(isset(self::PHRASES[$command]), 404);
         $migration = $command === 'apply-migrations';
-        Validator::make($request->only(['confirmation', 'keyPath', 'approvedMigrations', 'username', 'password']), [
+        Validator::make($request->only(['confirmation', 'keyPath', 'approvedMigrations', 'username', 'password', 'account']), [
             'confirmation' => ['required', 'string', 'in:'.self::PHRASES[$command]],
             'keyPath' => in_array($command, ['setup-backup-key', 'rotate-backup-key'], true) ? ['required', 'string', 'max:240'] : ['prohibited'],
             'approvedMigrations' => $migration ? ['present', 'array', 'list', 'max:150'] : ['prohibited'],
             'approvedMigrations.*' => ['string', 'max:150', 'regex:/\A\d{4}_\d{2}_\d{2}_[a-z0-9_]+\z/'],
             'username' => $migration ? ['required', 'string', 'max:64'] : ['prohibited'],
             'password' => $migration ? ['required', 'string', 'max:255'] : ['prohibited'],
+            // ADR-109: optional DOMAIN\name; empty means the person signed in at the clinic PC's screen.
+            'account' => $command === 'install-scheduler'
+                ? ['nullable', 'string', 'max:121', 'regex:#\A[^\\\\/:*?"<>|@\x00-\x1f]{1,60}\\\\[^\\\\/:*?"<>|@\x00-\x1f]{1,60}\z#']
+                : ['prohibited'],
         ])->validate();
 
         $this->audit->record($command, 'queued');
@@ -65,6 +71,7 @@ final readonly class DeveloperOperationsController
             'approvedMigrations' => $request->array('approvedMigrations'),
             'username' => $request->string('username')->value(),
             'password' => $request->string('password')->value(),
+            'account' => $request->string('account')->trim()->value(),
         ], self::LABELS[$command]);
 
         return response()->json(['job' => $id], 202);

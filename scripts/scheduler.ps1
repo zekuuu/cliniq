@@ -93,6 +93,10 @@ function Get-DefaultUser {
     # The person signed in at the screen, even when this window was elevated with an IT account.
     try { $console = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).UserName } catch { $console = $null }
     if ($console) { return $console }
+    # Started by the Developer Console's worker as SYSTEM (ADR-109): never fall back to the computer account.
+    if ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -eq 'S-1-5-18') {
+        throw 'Nobody is signed in at this PC. Sign in as the clinician, or name the Windows account to use.'
+    }
     return "$env:USERDOMAIN\$env:USERNAME"
 }
 
