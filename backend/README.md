@@ -1,6 +1,6 @@
 # backend
 
-Last checked against the current working tree on Wednesday, December 16, 2026 — 00:20:50 PHT for backup cleanup and the approved ADR-105 scope.
+Last checked on Friday, December 18, 2026 — 11:24:18 PHT for the ADR-108 feature branch. The localhost Developer API and protected identity, session, audit, and background restore worker are implemented. See the [Developer Console setup](../CLINIQ-Knowledge-Base/04-Development/Environment-Setup.md#developer-console-on-the-clinic-pc) for deployment acceptance.
 
 Earlier checked against `staging` on Thursday, November 26, 2026 — 22:47 PHT, including the varied default seed, student states, bundled holidays, and disposable database verification; earlier checks remain recorded below.
 
