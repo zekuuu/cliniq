@@ -134,6 +134,7 @@ export async function mockDeveloperRequest(
           'setup-backup-key': 'SET UP BACKUP KEY',
           'rotate-backup-key': 'ROTATE BACKUP KEY',
           'clear-compiled-caches': 'CLEAR COMPILED CACHES',
+          'install-scheduler': 'INSTALL SCHEDULER',
           'sync-holidays': 'SYNC HOLIDAYS',
           'close-missed-follow-ups': 'CLOSE MISSED FOLLOW-UPS',
           'apply-migrations': 'MIGRATE DATABASE',

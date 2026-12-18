@@ -112,9 +112,10 @@ export function setupSteps(data: SetupState): Step[] {
         : data.scheduler === null
           ? unreadable
           : 'The Windows scheduler is not running.',
+      action: data.scheduler === false ? { label: 'Install it', section: 'commands' } : undefined,
       help:
         data.scheduler === false
-          ? 'IT installs it once in an administrator terminal, in the CLINIQ folder:'
+          ? 'If installing from here fails, IT runs this in an administrator terminal in the CLINIQ folder:'
           : undefined,
       command: data.scheduler === false ? 'npm run scheduler:install' : undefined,
     },

@@ -50,9 +50,9 @@ const commandInfo: Record<string, { label: string; description: string; icon: Ic
     icon: 'refresh',
   },
   'apply-migrations': {
-    label: 'Apply pending migrations',
+    label: 'Apply database updates',
     description:
-      'Updates the database structure after a CLINIQ update. Needs the migration account.',
+      'Brings the database up to date after a CLINIQ update. Needs the migration account.',
     icon: 'table',
   },
   'setup-backup-key': {
@@ -65,6 +65,12 @@ const commandInfo: Record<string, { label: string; description: string; icon: Ic
     description: 'Replaces the backup key. Keep the old key: older backups still need it.',
     icon: 'repeat',
   },
+  'install-scheduler': {
+    label: 'Install the Windows scheduler',
+    description:
+      'Creates the Windows task that runs automatic backups and daily jobs every minute. Running it again repairs it.',
+    icon: 'clock',
+  },
   'check-backup-readiness': {
     label: 'Check backup readiness',
     description: 'Checks disk protection and the Windows scheduler task.',
@@ -75,6 +81,7 @@ const commandInfo: Record<string, { label: string; description: string; icon: Ic
 const order = [
   'backup-now',
   'check-backup-readiness',
+  'install-scheduler',
   'apply-migrations',
   'setup-backup-key',
   'rotate-backup-key',
@@ -108,6 +115,10 @@ function commandState(
         : { badge: { label: 'Not installed', tone: 'warning' } }
     case 'rotate-backup-key':
       return setup && !setup.backupKey ? { blocked: 'Set up a backup key first.' } : {}
+    case 'install-scheduler':
+      return setup?.scheduler
+        ? { badge: { label: 'Running', tone: 'success' } }
+        : { badge: { label: 'Not running', tone: 'warning' } }
     case 'backup-now':
       if (setup && !setup.location) return { blocked: 'Add a backup location first.' }
       if (setup && !setup.backupKey) return { blocked: 'Set up the backup key first.' }
@@ -275,6 +286,24 @@ export function CommandsPanel({ readOnly }: { readOnly: boolean }) {
               autoComplete="off"
               hint="Used for this run only and never saved."
             />
+          </>
+        )}
+        {operation === 'install-scheduler' && (
+          <>
+            <Input
+              data-autofocus
+              label="Windows account (optional)"
+              name="account"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="PC-NAME\\clinician"
+              hint="Leave empty to use the person signed in at this PC. The task runs as this account, with no stored password."
+            />
+            <Note tone="warning">
+              This works only when Apache runs as a Windows service (Svc ticked in the XAMPP Control
+              Panel). Otherwise the job fails, and IT runs <code>npm run scheduler:install</code> in
+              an administrator terminal instead.
+            </Note>
           </>
         )}
         {(operation === 'setup-backup-key' || operation === 'rotate-backup-key') && (
@@ -565,64 +594,6 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
         </div>
       )}
       <form onSubmit={review} className="grid max-w-3xl gap-5">
-        <fieldset disabled={running || readOnly}>
-          <legend className="mb-2 text-sm font-medium text-text-primary">What to do</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {modes.map((item) => (
-              <label
-                key={item.value}
-                className={cn(
-                  'flex cursor-pointer gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-brand-green-dark',
-                  mode === item.value
-                    ? item.value === 'replace'
-                      ? 'border-error bg-error-fill'
-                      : 'border-brand-green-dark bg-brand-green-fill'
-                    : 'border-border hover:bg-surface',
-                )}
-              >
-                <input
-                  type="radio"
-                  name="mode-choice"
-                  className="peer sr-only"
-                  checked={mode === item.value}
-                  onChange={() => {
-                    setMode(item.value)
-                    setApproved([])
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
-                    mode === item.value
-                      ? item.value === 'replace'
-                        ? 'border-error'
-                        : 'border-brand-green-dark'
-                      : 'border-text-muted',
-                  )}
-                >
-                  {mode === item.value && (
-                    <span
-                      className={cn(
-                        'size-2 rounded-full',
-                        item.value === 'replace' ? 'bg-error' : 'bg-brand-green-dark',
-                      )}
-                    />
-                  )}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-text-primary">
-                    {item.label}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-text-secondary">
-                    {item.description}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         {historyUnavailable && (
           <Note tone="warning">
             Backup history is unavailable. Enter the path of an encrypted backup on this PC or a
@@ -687,6 +658,63 @@ export function RestorePanel({ readOnly }: { readOnly: boolean }) {
           required
           disabled={running || readOnly}
         />
+        <fieldset disabled={running || readOnly}>
+          <legend className="mb-2 text-sm font-medium text-text-primary">What to do</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {modes.map((item) => (
+              <label
+                key={item.value}
+                className={cn(
+                  'flex cursor-pointer gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-brand-green-dark',
+                  mode === item.value
+                    ? item.value === 'replace'
+                      ? 'border-error bg-error-fill'
+                      : 'border-brand-green-dark bg-brand-green-fill'
+                    : 'border-border hover:bg-surface',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="mode-choice"
+                  className="peer sr-only"
+                  checked={mode === item.value}
+                  onChange={() => {
+                    setMode(item.value)
+                    setApproved([])
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
+                    mode === item.value
+                      ? item.value === 'replace'
+                        ? 'border-error'
+                        : 'border-brand-green-dark'
+                      : 'border-text-muted',
+                  )}
+                >
+                  {mode === item.value && (
+                    <span
+                      className={cn(
+                        'size-2 rounded-full',
+                        item.value === 'replace' ? 'bg-error' : 'bg-brand-green-dark',
+                      )}
+                    />
+                  )}
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-text-primary">
+                    {item.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-text-secondary">
+                    {item.description}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {mode !== 'key-check' && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
