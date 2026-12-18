@@ -148,7 +148,7 @@ Point Apache at Laravel's `public` folder only, never at `backend/` itself: `.en
         RewriteCond %{HTTP:x-xsrf-token} .
         RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
         # The API goes to Laravel.
-        RewriteCond %{REQUEST_URI} ^/(api|sanctum)(/|$)
+        RewriteCond %{REQUEST_URI} ^/(api|sanctum|cliniq-dev)(/|$)
         RewriteRule ^ index.php [L]
         # Real files (the built frontend) are served as they are.
         RewriteCond %{REQUEST_FILENAME} -f
@@ -291,7 +291,7 @@ The wizard:
 3. Lists the connected NTFS USB drives and asks for the key folder on the chosen drive (default `<drive>:\DeveloperKeys`). Use a new or empty folder.
 4. Asks for the typed phrase `PROVISION DEVELOPER`. It then creates and protects the server folders (`backend/storage/app/keys/developer`, `developer-machine`, `developer-runtime`, `developer-deployment`, and `backend/storage/logs/developer`). It saves the two Windows account IDs in `developer-deployment/settings.json`.
 5. Generates the key pair on the USB and runs authenticator enrollment.
-6. Prints the console address, `http://localhost/api/dev/console`. Choose `developer-private.pk8` from the USB and enter the authenticator code.
+6. Prints the console address, `http://localhost/cliniq-dev`. Choose `developer-private.pk8` from the USB and enter the authenticator code.
 
 If enrollment fails, the USB keys are kept. Run the command again and choose the same folder; the wizard offers to reuse the matching pair.
 
